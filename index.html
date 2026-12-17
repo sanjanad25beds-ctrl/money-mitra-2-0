@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
 button,input,select,textarea{font:inherit}
-.wrap{max-width:880px;margin:0 auto;padding:0 14px 110px}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 210px}
 header.top{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0d5c33);color:#fff;padding:20px 0 16px}
 header.top .wrap{padding-bottom:0}
 h1{margin:0;font-size:30px}
@@ -70,7 +70,7 @@ section.mod{display:none}section.mod.on{display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1 1 200px}
 label.f{display:block;font-weight:700;color:var(--navy);margin:10px 0 4px}
-input[type=number],input[type=text],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=number],input[type=text],input[type=url],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 textarea{min-height:110px}
 .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;text-align:left}
 .bar{height:16px;background:#e3ece5;border-radius:999px;overflow:hidden}
@@ -100,7 +100,7 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 .qlisten.speaking-now{background:var(--red);border-color:var(--red)}
 .chipwrap{display:inline-flex;align-items:center;gap:6px}
 .bub .listenbtn{min-height:44px;padding:7px 16px;font-size:15px;margin-top:8px;box-shadow:none}
-#globalStop{position:fixed;right:14px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;display:none;align-items:center;gap:8px;min-height:60px;padding:12px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(185,28,28,.4)}
+#globalStop{position:fixed;right:14px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;display:none;align-items:center;gap:8px;min-height:60px;padding:12px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(185,28,28,.4)}
 .langrow button.voicetgl{border-color:#ffd166;color:#ffd166}
 .langrow button.voicetgl.on{background:#ffd166;color:var(--navy);border-color:#ffd166}
 .voicerow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -132,7 +132,22 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 .quizvoice{margin:10px 0}
 @media(max-width:560px){.fieldmic{min-width:82px;padding:8px 10px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.fieldmic{animation:none}}
-@media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:40px}h1{font-size:36px}#globalStop{bottom:24px}}
+.ttssettings{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 14px}
+.ttssettings summary{color:#ffd166;font-weight:800;cursor:pointer;min-height:36px;padding:4px 0}
+.ttssettings label{display:block;font-weight:700;margin:8px 0 4px}
+.ttsbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ttsbtns button{min-height:48px;padding:10px 14px;border-radius:999px;border:2px solid #ffd166;background:transparent;color:#ffd166;font-weight:800;cursor:pointer}
+.ttsbtns button:first-child{background:#ffd166;color:var(--navy)}
+#ttsSettingsMsg{font-weight:700;margin:10px 0 4px}
+.ttssettings .small{opacity:.92}
+#ttsPlayer{position:fixed;left:10px;right:10px;bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:25;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 10px 28px rgba(11,42,74,.35)}
+#ttsPlayerLabel{flex:1 1 100%;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttscontrols{display:flex;gap:8px;flex-wrap:wrap}
+.ttscontrols button{min-height:48px;padding:9px 14px;border-radius:999px;border:0;background:#fff;color:var(--navy);font-weight:900;cursor:pointer;font-size:15px}
+.ttscontrols button:disabled{opacity:.4;cursor:default}
+#ttsStopBtn{background:var(--red);color:#fff}
+#ttsErrorClose{float:right;min-width:44px;min-height:44px;border:0;border-radius:999px;background:#fff;color:var(--red);font-weight:900;cursor:pointer;margin-left:8px}
+@media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:120px}h1{font-size:36px}#globalStop{bottom:96px}#ttsPlayer{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 28px));bottom:16px}#ttsPlayerLabel{flex:1 1 150px}}
 </style>
 </head>
 <body>
@@ -148,17 +163,40 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 <button id="knVoiceTest" type="button">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ · Test Kannada voice</button>
 <span id="voiceStatus" aria-live="polite"></span>
 </div>
+<details class="ttssettings" id="ttsSettings">
+<summary>⚙️ Cloud voice server · ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್ <span id="ttsSettingsState"></span></summary>
+<label for="ttsBackendInput">Backend URL — base URL only, never paste an API key here</label>
+<input id="ttsBackendInput" type="url" inputmode="url" placeholder="https://your-tts-backend.example.com" autocomplete="off" spellcheck="false">
+<div class="ttsbtns">
+<button id="ttsSaveBtn" type="button">Save</button>
+<button id="ttsTestBtn" type="button">Test connection</button>
+<button id="ttsClearBtn" type="button">Clear</button>
+</div>
+<p id="ttsSettingsMsg" aria-live="polite"></p>
+<p class="small">When connected, every voice — ಕನ್ನಡ (kn-IN), English (en-IN), हिन्दी (hi-IN) — is generated by your secure backend using Google Cloud Text-to-Speech, so Kannada sounds native even if this phone has no Kannada voice. The API key stays only on the server; this page sends text and plays the returned audio. The backend must be https. The saved URL stays in this browser.</p>
+</details>
 </div></header>
 <div class="wrap">
 <div class="knwarn" id="knVoiceWarn" style="display:none" role="alert"><b>⚠️ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ.</b> ಅದಕ್ಕೆ ಮಿತ್ರ ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಲ್ಲ — ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಿದ್ರೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲ್ಲ, ಅರ್ಥ ಆಗಲ್ಲ.<br>
 <b>ಕನ್ನಡ ಧ್ವನಿ ಹಾಕೋದು ಹೇಗೆ:</b> ಫೋನ್ <b>Settings</b> → <b>Language / General management</b> → <b>Text-to-speech</b> → <b>Google Text-to-speech</b> → <b>Install voice data</b> → <b>ಕನ್ನಡ (Kannada)</b> ಆರಿಸಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. ಆಮೇಲೆ ಈ ಪೇಜ್ ಮತ್ತೆ ತೆಗೆಯಿರಿ, ಮೇಲೆ ಇರೋ <b>ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ</b> ಬಟನ್ ಒತ್ತಿ ಕೇಳಿ.<br>
-<b>No Kannada voice found on this phone,</b> so Mitra will not read Kannada in an English voice. Install it: <b>Settings → Language → Text-to-speech → Google Text-to-speech → Install voice data → Kannada</b>, then reopen this page and tap <b>Test Kannada voice</b> above.</div>
+<b>No Kannada voice found on this phone,</b> so Mitra will not read Kannada in an English voice. Install it: <b>Settings → Language → Text-to-speech → Google Text-to-speech → Install voice data → Kannada</b>, then reopen this page and tap <b>Test Kannada voice</b> above. ಇಲ್ಲಾಂದ್ರೆ ಮೇಲೆ ಇರೋ <b>ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್</b> ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಸರ್ವರ್ ಲಿಂಕ್ ಹಾಕಿ — ಆಗ ಕನ್ನಡ ಕ್ಲೌಡ್ ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿಸುತ್ತೆ, ಫೋನ್ ಧ್ವನಿ ಬೇಡ. <b>Or connect the cloud voice server</b> in the header settings — then Kannada is spoken by the native kn-IN cloud voice and no phone voice is needed.</div>
+<div class="knwarn" id="ttsError" style="display:none" role="alert"><button id="ttsErrorClose" type="button" aria-label="Close voice error">✕</button><span id="ttsErrorText"></span></div>
+<div class="banner" id="ttsNotice" style="display:none" role="status"></div>
 <div class="banner"><b>Welcome to Money Mitra.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. <b>Every box on every screen also has a green 🎙️ mic beside it</b> — tap it, hear the question, then say your name, age, income, amount or answer instead of typing. Typing still works if you prefer. Enter your own income, expenses and savings — your entries are <b>saved on this device</b>, so they are here when you come back. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
 </div>
 <button id="globalStop" aria-label="Stop voice">⏹ Stop voice</button>
+<div id="ttsPlayer" style="display:none" role="region" aria-label="Voice playback controls">
+<span id="ttsPlayerLabel">☁️ Voice</span>
+<div class="ttscontrols">
+<button id="ttsPlayBtn" type="button">▶ Play</button>
+<button id="ttsPauseBtn" type="button">⏸ Pause</button>
+<button id="ttsStopBtn" type="button">⏹ Stop</button>
+<button id="ttsReplayBtn" type="button">↺ Replay</button>
+</div>
+</div>
 <nav class="bottomnav" id="bottomnav"></nav>
 <script>
 "use strict";
@@ -836,6 +874,17 @@ function kannadaVoiceMissing(){
 function updateVoiceStatus(){
   var st=$("voiceStatus"),warn=$("knVoiceWarn");
   if(!st&&!warn)return;
+  if(ttsBackendUrl()){
+    /* Cloud voice: Kannada kn-IN / English en-IN / Hindi hi-IN from
+       the secure backend; the phone voice list no longer matters,
+       and Kannada is never read by an English phone voice. */
+    if(st)st.textContent=ttsVerified
+      ?"✅ ಕ್ಲೌಡ್ ಧ್ವನಿ ಕೆಲಸ ಮಾಡ್ತಿದೆ · Cloud voice working — ಕನ್ನಡ kn-IN · English en-IN · हिन्दी hi-IN"
+      :"☁️ ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್ ಹಾಕಿದ್ದೀರಾ · Cloud voice server set — ಕನ್ನಡ kn-IN · English en-IN · हिन्दी hi-IN";
+    if(warn)warn.style.display="none";
+    updateTtsSettingsState();
+    return;
+  }
   var kv=pickVoice("kn-IN");
   if(st){
     if(kv&&voicesSettled)st.textContent="✅ ಕನ್ನಡ ಧ್ವನಿ: "+kv.name+" ("+(kv.lang||"kn-IN")+")";
@@ -847,11 +896,304 @@ function updateVoiceStatus(){
     var show=kannadaVoiceMissing()&&(S.lang==="kn"||knWarnForced);
     warn.style.display=show?"":"none";
   }
+  updateTtsSettingsState();
 }
-/* Sample for native listeners to judge: a natural spoken-Kannada
-   financial explanation, numbers as Kannada words, no English. */
-var KN_VOICE_TEST="ನಮಸ್ಕಾರ. ನಾನು ಮಿತ್ರ. ನಿಮ್ಮ ತಿಂಗಳ ಸಂಬಳ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ ಅಂತ ಇಟ್ಟುಕೊಳ್ಳೋಣ. ಅದರಲ್ಲಿ ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಉಳಿತಾಯಕ್ಕೆ ಬೇರೆ ಇಡಿ. ಸಾಲ ತಗೊಂಡ್ರೆ, ಕಂತು ಕಟ್ಟೋ ಮುಂಚೆ ಬಡ್ಡಿ ಎಷ್ಟು ಅಂತ ಚೆನ್ನಾಗಿ ಕೇಳಿ ತಿಳ್ಕೊಳ್ಳಿ. ಯಾರಾದ್ರೂ ಒ ಟಿ ಪಿ ಕೇಳಿದ್ರೆ, ಎಂದೂ ಹೇಳಬೇಡಿ.";
+/* Sample for native listeners to judge: natural conversational
+   Kannada (not textbook style), original Kannada script preserved. */
+var KN_VOICE_TEST="ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಹಣಕಾಸಿನ ನಿರ್ವಹಣೆಗೆ ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ನಿಮಗೆ ಎಷ್ಟು ಆದಾಯ ಬರುತ್ತದೆ?";
 /* SPEECH-CLEAR-END */
+
+/* ============ cloud voice: Google Cloud TTS via secure backend ============
+   The backend (FastAPI) holds the Google Cloud API key in its server
+   environment — NO credential ever appears in this frontend. Contract:
+     POST {backend}/api/tts  {text, language:"kn"|"en"|"hi"}
+       -> {audio_base64, mime, voice}  or  {error, message}
+     GET  {backend}/health
+   Server voices are natural native voices: Kannada kn-IN, Indian
+   English en-IN, Hindi hi-IN. Language is routed per spoken part by
+   detected script/language: Kannada -> kn, Hindi -> hi, else en.
+   HARD RULE: when a backend is configured, Kannada NEVER falls back
+   to browser speechSynthesis (an English voice must not pronounce
+   Kannada). If audio generation fails, a Kannada+English error is
+   shown and the text stays on screen. English/Hindi may fall back
+   to the phone voice only if the backend fails, and that is labelled.
+   Until a backend URL is set, the previous behaviour remains: the
+   phone's native kn-IN voice only, never an English voice reading
+   Kannada, with install guidance if no Kannada voice exists. */
+var TTS_BACKEND_URL=""; /* <-- PASTE the deployed TTS backend base URL here,
+  for example "https://money-mitra-tts.example.com". No API key here, ever.
+  The URL can also be pasted in the "Cloud voice server" settings in the
+  header; that saves it in this browser (localStorage) and overrides this
+  constant, so the deployed URL can be set without a code change. */
+var TTS_LS_KEY="moneyMitraTtsBackendUrl.v1";
+var ttsCache={},ttsQueue=[],ttsMode="idle",ttsSeq=0,ttsAbort=null;
+var ttsAudio=null,ttsCurrentLang="",ttsCurrentVoice="",ttsVerified=false;
+var lastSpeakParts=null,lastSpeakOnDone=null;
+try{ttsAudio=new Audio();ttsAudio.preload="auto";}catch(e){ttsAudio=null;}
+function normalizeTtsUrl(u){
+  u=String(u||"").trim().replace(/\/+$/,"");
+  u=u.replace(/\/api\/tts$/i,"").replace(/\/+$/,"");
+  if(!u)return "";
+  try{
+    var parsed=new URL(u);
+    if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return "";
+    return (parsed.origin+parsed.pathname).replace(/\/+$/,"");
+  }catch(e){return "";}
+}
+function ttsBackendUrl(){
+  var saved="";
+  try{saved=localStorage.getItem(TTS_LS_KEY)||"";}catch(e){}
+  return normalizeTtsUrl(saved)||normalizeTtsUrl(TTS_BACKEND_URL);
+}
+function ttsRouteLang(part){
+  var text=String(part.text||"");
+  if(/[ಀ-೿]/.test(text))return "kn";   /* Kannada script -> kn-IN voice */
+  if(/[ऀ-ॿ]/.test(text))return "hi";   /* Devanagari -> hi-IN voice */
+  var l=part.lang||S.lang;
+  return (l==="kn"||l==="hi"||l==="en")?l:"en";
+}
+function cloudChunks(parts){
+  var out=[];
+  parts.forEach(function(p){
+    var lang=ttsRouteLang(p);
+    /* speechText preserves the original script and pronunciation:
+       numbers become words in the same language, no English word is
+       left inside a Kannada sentence. */
+    var clean=speechText(p.text,lang);
+    if(!clean)return;
+    /* Pack sentences into <=450-character requests: natural prosody,
+       few backend calls, long lessons still work. */
+    var sentences=clean.match(/[^.!?।]+[.!?।]*/g)||[clean],cur="";
+    sentences.forEach(function(sent){
+      sent=sent.trim();if(!sent)return;
+      if(cur&&(cur.length+sent.length+1)>450){out.push({text:cur,lang:lang});cur=sent;}
+      else cur=cur?cur+" "+sent:sent;
+      while(cur.length>450){out.push({text:cur.slice(0,450),lang:lang});cur=cur.slice(450).trim();}
+    });
+    if(cur)out.push({text:cur,lang:lang});
+  });
+  return out;
+}
+function ttsLangLabel(lang){
+  return lang==="kn"?"ಕನ್ನಡ ಧ್ವನಿ · Kannada (kn-IN)"
+    :lang==="hi"?"हिन्दी आवाज़ · Hindi (hi-IN)":"English voice (en-IN)";
+}
+function showTtsError(detail){
+  var box=$("ttsError"),txt=$("ttsErrorText");if(!box||!txt)return;
+  txt.innerHTML="<b>⚠️ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ.</b> ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್‌ನಿಂದ ಆಡಿಯೋ ಬರಲಿಲ್ಲ, ಅದಕ್ಕೆ ಮಿತ್ರ ಈಗ ಮಾತಾಡಕ್ಕಾಗಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಲ್ಲ — ಅದು ಸರಿಯಾಗಿ ಕೇಳಿಸಲ್ಲ, ಅರ್ಥ ಆಗಲ್ಲ. ಪಠ್ಯ ಪರದೆಯ ಮೇಲೆ ಇದೆ, ಓದಬಹುದು. ಇಂಟರ್ನೆಟ್ ನೋಡಿ, ಮತ್ತೆ 🔊 ಕೇಳಿ ಒತ್ತಿ.<br><b>Voice could not be generated.</b> The cloud voice server did not return audio, so Mitra cannot speak right now. Kannada is never read in an English voice. The text stays on screen to read — check your internet and tap Listen again."
+    +(detail?"<br><span class=\"small\">Server: "+esc(detail)+"</span>":"");
+  box.style.display="";
+  if(box.scrollIntoView)box.scrollIntoView({block:"nearest"});
+}
+function hideTtsError(){var b=$("ttsError");if(b)b.style.display="none";}
+function showTtsNotice(msg){var b=$("ttsNotice");if(!b)return;b.textContent=msg;b.style.display="";}
+function hideTtsNotice(){var b=$("ttsNotice");if(b)b.style.display="none";}
+function updateTtsPlayer(){
+  var bar=$("ttsPlayer");if(!bar)return;
+  var show=!!ttsBackendUrl()&&(!!lastSpeakParts||ttsMode!=="idle");
+  bar.style.display=show?"flex":"none";
+  var label=$("ttsPlayerLabel");
+  if(label){
+    var base="☁️ "+ttsLangLabel(ttsCurrentLang||S.lang)+(ttsCurrentVoice?" · "+ttsCurrentVoice:"");
+    label.textContent=ttsMode==="loading"?"☁️ ಧ್ವನಿ ತಯಾರಾಗ್ತಿದೆ… · Preparing voice…"
+      :ttsMode==="playing"?base+" · ▶"
+      :ttsMode==="paused"?base+" · ⏸ Paused"
+      :ttsMode==="pending"?base+" · Tap ▶ Play to hear"
+      :ttsMode==="browser"?"📱 Phone voice (cloud failed) · ಫೋನ್ ಧ್ವನಿ"
+      :base;
+  }
+  var play=$("ttsPlayBtn"),pause=$("ttsPauseBtn"),stop=$("ttsStopBtn"),replay=$("ttsReplayBtn");
+  if(play){
+    play.disabled=!(ttsMode==="paused"||ttsMode==="pending"||
+      ((ttsMode==="idle"||ttsMode==="finished"||ttsMode==="error")&&lastSpeakParts));
+    play.textContent=ttsMode==="paused"?"▶ Resume":"▶ Play";
+  }
+  if(pause)pause.disabled=ttsMode!=="playing";
+  if(stop)stop.disabled=!(ttsMode==="loading"||ttsMode==="playing"||ttsMode==="paused"||ttsMode==="pending"||ttsMode==="browser");
+  if(replay)replay.disabled=!lastSpeakParts||ttsMode==="loading";
+}
+function finishSpeaking(seq){
+  if(seq!==speakSeq)return;
+  restoreSpeakBtn();
+  if(voiceState==="speaking")setVoiceState("idle");
+  /* Mitra finished (or could not speak): if this was a question,
+     listening for the spoken answer still starts. */
+  var cb=speakDoneCb;speakDoneCb=null;
+  if(cb)cb();
+}
+function fetchCloudAudio(chunk){
+  var key=chunk.lang+"|"+chunk.text;
+  if(ttsCache[key])return Promise.resolve(ttsCache[key]); /* in-session cache */
+  var backend=ttsBackendUrl();
+  var ctrl=null,timer=null;
+  if(window.AbortController){
+    ctrl=new AbortController();ttsAbort=ctrl;
+    timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},25000);
+  }
+  return fetch(backend+"/api/tts",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:chunk.text,language:chunk.lang}),
+    signal:ctrl?ctrl.signal:undefined
+  }).then(function(res){
+    if(timer)clearTimeout(timer);
+    return res.text().then(function(body){
+      var data=null;try{data=JSON.parse(body);}catch(e){}
+      if(!res.ok)throw new Error((data&&(data.message||data.error))||("HTTP "+res.status));
+      if(!data||data.error||!data.audio_base64)
+        throw new Error((data&&(data.message||data.error))||"No audio returned by the voice server");
+      var bin=atob(data.audio_base64),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var blob=new Blob([bytes],{type:data.mime||"audio/mpeg"});
+      var entry={url:URL.createObjectURL(blob),voice:data.voice||""};
+      ttsCache[key]=entry;ttsVerified=true;
+      return entry;
+    });
+  }).catch(function(err){
+    if(timer)clearTimeout(timer);
+    throw err;
+  });
+}
+function cloudFailure(seq,chunk,err){
+  if(seq!==speakSeq)return;
+  var detail=err&&err.message?err.message:String(err||"");
+  if(err&&err.name==="AbortError")detail="request timed out — ಸಂಪರ್ಕ ತಡವಾಯಿತು";
+  var laterKn=ttsQueue.some(function(c){return c.lang==="kn";});
+  if(chunk.lang==="kn"||laterKn){
+    /* HARD RULE: Kannada never falls back to browser speechSynthesis.
+       Show a meaningful error; the text stays visible on screen. */
+    ttsQueue=[];ttsMode="error";updateTtsPlayer();updateVoiceStatus();
+    showTtsError(detail);
+    finishSpeaking(seq);
+    return;
+  }
+  /* English/Hindi only: phone-voice fallback, clearly labelled. */
+  if(!("speechSynthesis" in window)){
+    ttsMode="error";updateTtsPlayer();showTtsError(detail);finishSpeaking(seq);return;
+  }
+  showTtsNotice("☁️ Cloud voice failed ("+detail+"), so this English/Hindi is being read by the phone voice instead. Kannada is never read by the phone's English voice. · ಕ್ಲೌಡ್ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ, ಅದಕ್ಕೆ ಇಂಗ್ಲಿಷ್/ಹಿಂದಿ ಫೋನ್ ಧ್ವನಿಯಲ್ಲಿ ಓದ್ತಿದ್ದೀನಿ.");
+  ttsCurrentVoice="";ttsMode="browser";updateTtsPlayer();
+  speakQueue=[chunk].concat(ttsQueue);ttsQueue=[];
+  speakNext(seq);
+}
+function cloudNext(seq){
+  if(seq!==speakSeq)return;
+  var chunk=ttsQueue.shift();
+  if(!chunk){ttsMode="finished";updateTtsPlayer();finishSpeaking(seq);return;}
+  ttsCurrentLang=chunk.lang;ttsCurrentVoice="";ttsMode="loading";updateTtsPlayer();
+  if(!ttsAudio||typeof fetch!=="function"){
+    cloudFailure(seq,chunk,new Error("audio playback is not supported in this browser"));return;
+  }
+  fetchCloudAudio(chunk).then(function(entry){
+    if(seq!==speakSeq)return;
+    hideTtsError();hideTtsNotice();
+    ttsCurrentVoice=entry.voice||"";
+    ttsSeq=seq;
+    try{ttsAudio.pause();}catch(e){}
+    ttsAudio.src=entry.url;
+    try{ttsAudio.currentTime=0;}catch(e){}
+    var p=ttsAudio.play();
+    ttsMode="playing";updateTtsPlayer();updateVoiceStatus();
+    if(p&&p.catch)p.catch(function(err){
+      if(seq!==speakSeq)return;
+      if(err&&err.name==="NotAllowedError"){
+        /* Autoplay blocked (screen opened without a tap): the audio
+           is ready, one tap on Play hears it. */
+        ttsMode="pending";updateTtsPlayer();return;
+      }
+      cloudFailure(seq,chunk,err);
+    });
+  }).catch(function(err){
+    if(seq!==speakSeq)return;
+    cloudFailure(seq,chunk,err);
+  });
+}
+if(ttsAudio){
+  ttsAudio.onended=function(){
+    if(ttsMode==="playing"&&ttsSeq===speakSeq)cloudNext(ttsSeq);
+  };
+  ttsAudio.onerror=function(){
+    if((ttsMode==="playing"||ttsMode==="pending")&&ttsSeq===speakSeq)
+      cloudFailure(ttsSeq,{text:"",lang:ttsCurrentLang||S.lang},
+        new Error("returned audio could not be played"));
+  };
+}
+function wireTtsPlayer(){
+  var play=$("ttsPlayBtn"),pause=$("ttsPauseBtn"),stop=$("ttsStopBtn"),
+      replay=$("ttsReplayBtn"),close=$("ttsErrorClose");
+  if(play)play.onclick=function(){
+    if((ttsMode==="paused"||ttsMode==="pending")&&ttsAudio){
+      var p=ttsAudio.play();
+      ttsMode="playing";updateTtsPlayer();
+      if(p&&p.catch)p.catch(function(){ttsMode="pending";updateTtsPlayer();});
+    }else if(lastSpeakParts){
+      speakParts(lastSpeakParts,null,true,lastSpeakOnDone);
+    }
+  };
+  if(pause)pause.onclick=function(){
+    if(ttsAudio&&ttsMode==="playing"){
+      try{ttsAudio.pause();}catch(e){}
+      ttsMode="paused";updateTtsPlayer();
+    }
+  };
+  if(stop)stop.onclick=function(){stopAllVoice();};
+  if(replay)replay.onclick=function(){
+    /* Replay uses the in-session cache: no repeat backend call. */
+    if(lastSpeakParts)speakParts(lastSpeakParts,null,true,lastSpeakOnDone);
+  };
+  if(close)close.onclick=hideTtsError;
+}
+function updateTtsSettingsState(){
+  var state=$("ttsSettingsState");if(!state)return;
+  var url=ttsBackendUrl();
+  state.textContent=url?(ttsVerified?"· ✅ connected":"· set — tap Test connection")
+    :"· not connected yet";
+}
+function setTtsSettingsMsg(msg){var el=$("ttsSettingsMsg");if(el)el.textContent=msg||"";}
+function wireTtsSettings(){
+  var input=$("ttsBackendInput"),save=$("ttsSaveBtn"),
+      test=$("ttsTestBtn"),clear=$("ttsClearBtn");
+  if(!input)return;
+  input.value=ttsBackendUrl();
+  updateTtsSettingsState();
+  if(save)save.onclick=function(){
+    var raw=input.value.trim();
+    if(!raw){setTtsSettingsMsg("Paste the deployed backend base URL first, for example https://your-tts-backend.example.com");return;}
+    var url=normalizeTtsUrl(raw);
+    if(!url){setTtsSettingsMsg("That does not look like a valid URL. Paste the backend base URL only — no API key.");return;}
+    try{localStorage.setItem(TTS_LS_KEY,url);}catch(e){}
+    input.value=url;ttsVerified=false;ttsCache={};
+    hideTtsError();updateTtsSettingsState();updateVoiceStatus();updateTtsPlayer();
+    setTtsSettingsMsg(window.location.protocol==="https:"&&url.indexOf("http://")===0
+      ?"Saved, but this page is https and the backend is http — the browser will block it. Use the https backend URL."
+      :"Saved in this browser. Kannada, English and Hindi will now use the cloud voice. Tap Test connection, then Test Kannada voice.");
+  };
+  if(clear)clear.onclick=function(){
+    try{localStorage.removeItem(TTS_LS_KEY);}catch(e){}
+    input.value=normalizeTtsUrl(TTS_BACKEND_URL);ttsVerified=false;
+    updateTtsSettingsState();updateVoiceStatus();updateTtsPlayer();
+    setTtsSettingsMsg(ttsBackendUrl()
+      ?"Cleared the saved URL; using the URL set in code."
+      :"Cleared. Cloud voice is off; Mitra will use the phone's native Kannada voice only, never an English voice for Kannada.");
+  };
+  if(test)test.onclick=function(){
+    var url=normalizeTtsUrl(input.value)||ttsBackendUrl();
+    if(!url){setTtsSettingsMsg("Paste the backend URL first, then test.");return;}
+    setTtsSettingsMsg("Testing connection…");
+    fetch(url+"/health").then(function(res){
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      return res.text();
+    }).then(function(){
+      try{localStorage.setItem(TTS_LS_KEY,url);}catch(e){}
+      input.value=url;ttsVerified=true;
+      updateTtsSettingsState();updateVoiceStatus();updateTtsPlayer();
+      setTtsSettingsMsg("✅ Backend reachable and saved. Now tap Test Kannada voice above and listen.");
+    }).catch(function(err){
+      ttsVerified=false;updateTtsSettingsState();
+      setTtsSettingsMsg("⚠️ Could not reach the backend ("+((err&&err.message)||err)+"). Check the URL is the deployed https base URL and the server is running.");
+    });
+  };
+}
 
 var speakQueue=[],speakingBtn=null,speakSeq=0,speakDoneCb=null,utterWatchTimer=null;
 function restoreSpeakBtn(){
@@ -865,14 +1207,12 @@ function speakParts(parts,btn,force,onDone){
   parts=(parts||[]).filter(function(p){return p&&p.text&&String(p.text).trim();});
   if(!parts.length)return;
   if(!force&&S.voiceOn===false)return;
-  if(!("speechSynthesis" in window)){setVoiceState("idle");if(onDone)onDone();return;}
+  var backend=ttsBackendUrl();
+  if(!backend&&!("speechSynthesis" in window)){setVoiceState("idle");if(onDone)onDone();return;}
   stopSpeakingOnly();
   speakDoneCb=onDone||null;
+  lastSpeakParts=parts.slice();lastSpeakOnDone=onDone||null;
   var seq=++speakSeq;
-  speakQueue=[];
-  parts.forEach(function(p){
-    speechChunks(p.text,p.lang||S.lang).forEach(function(c){speakQueue.push(c);});
-  });
   if(btn){
     speakingBtn=btn;
     if(btn.dataset.orig===undefined)btn.dataset.orig=btn.innerHTML;
@@ -880,6 +1220,18 @@ function speakParts(parts,btn,force,onDone){
     btn.classList.add("speaking-now");
   }
   setVoiceState("speaking");
+  if(backend){
+    /* Cloud voice for every language, routed by detected language.
+       Play/pause/stop/replay controls are in the player bar. */
+    ttsQueue=cloudChunks(parts);
+    if(!ttsQueue.length){ttsMode="finished";updateTtsPlayer();finishSpeaking(seq);return;}
+    cloudNext(seq);
+    return;
+  }
+  speakQueue=[];
+  parts.forEach(function(p){
+    speechChunks(p.text,p.lang||S.lang).forEach(function(c){speakQueue.push(c);});
+  });
   /* Kannada script anywhere in the queue — even in a part labelled
      English — counts as Kannada speech and gets the strict rule. */
   var needKn=speakQueue.some(function(c){
@@ -908,6 +1260,7 @@ function speakNext(seq){
   var part=speakQueue.shift();
   if(!part){
     currentUtterance=null;restoreSpeakBtn();
+    if(ttsMode==="browser"){ttsMode="finished";updateTtsPlayer();}
     if(voiceState==="speaking")setVoiceState("idle");
     /* Mitra finished speaking: if this was a question, start
        listening for the spoken answer. */
@@ -965,6 +1318,11 @@ function speak(text,lang,btn,force,onDone){
 }
 function stopSpeakingOnly(){
   speakSeq++;speakQueue=[];speakDoneCb=null;autoListenToken++;
+  ttsQueue=[];
+  if(ttsAbort){try{ttsAbort.abort();}catch(e){}ttsAbort=null;}
+  if(ttsAudio){try{ttsAudio.pause();}catch(e){}try{ttsAudio.currentTime=0;}catch(e){}}
+  if(ttsMode==="loading"||ttsMode==="playing"||ttsMode==="paused"||ttsMode==="pending"||ttsMode==="browser")ttsMode="idle";
+  updateTtsPlayer();
   if(speakTimer){clearTimeout(speakTimer);speakTimer=null;}
   if(utterWatchTimer){clearTimeout(utterWatchTimer);utterWatchTimer=null;}
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
@@ -1250,7 +1608,7 @@ function startFieldVoice(field,btn,heardEl){
   var question=fieldQuestion(field);
   function askThenListen(){
     if(!recogTarget||recogTarget.btn!==btn)return;
-    if(S.voiceOn===false||!("speechSynthesis" in window)){beginFieldRecognition(field,btn,heardEl);return;}
+    if(S.voiceOn===false||(!ttsBackendUrl()&&!("speechSynthesis" in window))){beginFieldRecognition(field,btn,heardEl);return;}
     if(heardEl){heardEl.textContent=fieldMsg("skipHint");heardEl.className="fieldheard";heardEl.style.display="block";}
     updateFieldMic(recogTarget,"speaking");
     speak(question,S.lang,null,true,function(){
@@ -1285,7 +1643,7 @@ function startQuizVoice(lessonIdx,btn,heardEl){
   var l=LESSONS[lessonIdx];
   function askThenListen(){
     if(!recogTarget||recogTarget.btn!==btn)return;
-    if(S.voiceOn===false||!("speechSynthesis" in window)){beginQuizRecognition(lessonIdx,btn,heardEl);return;}
+    if(S.voiceOn===false||(!ttsBackendUrl()&&!("speechSynthesis" in window))){beginQuizRecognition(lessonIdx,btn,heardEl);return;}
     if(heardEl){heardEl.textContent=fieldMsg("skipHint");heardEl.className="fieldheard";heardEl.style.display="block";}
     updateFieldMic(recogTarget,"speaking");
     var q=(S.lang==="kn"?"ಪ್ರಶ್ನೆ: ":S.lang==="hi"?"सवाल: ":"Question: ");
@@ -2651,6 +3009,12 @@ if(vtBtn)vtBtn.onclick=function(){
 var knTestBtn=$("knVoiceTest");
 if(knTestBtn)knTestBtn.onclick=function(){
   if(speakingBtn===knTestBtn){stopAllVoice();return;}
+  if(ttsBackendUrl()){
+    /* Cloud kn-IN voice: no phone voice list wait, no English fallback. */
+    hideTtsError();
+    speak(KN_VOICE_TEST,"kn",knTestBtn,true);
+    return;
+  }
   knWarnForced=true;
   /* Wait for the full, settled voice list first (needKn=true);
      if no Kannada voice exists even then, speakParts shows the
@@ -2660,6 +3024,9 @@ if(knTestBtn)knTestBtn.onclick=function(){
     speak(KN_VOICE_TEST,"kn",knTestBtn,true);
   },true);
 };
+wireTtsPlayer();
+wireTtsSettings();
+updateTtsPlayer();
 refreshVoices();
 setTimeout(refreshVoices,800);
 setTimeout(refreshVoices,2500);
