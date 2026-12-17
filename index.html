@@ -61,6 +61,7 @@ section.mod{display:none}section.mod.on{display:block}
 .transcript{background:var(--soft);border-radius:12px;padding:12px 14px;min-height:52px;text-align:left}
 .lastreply{background:var(--softblue);border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}
 .lastreply b{color:var(--navy);display:block;font-size:13px;margin-bottom:2px}
+.langdetected{display:none;background:var(--softblue);border:1px solid #c3d4ea;color:var(--navy);border-radius:999px;padding:7px 16px;margin:10px auto 0;font-weight:800;font-size:15px;width:fit-content;max-width:100%}
 .chat{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:420px;overflow:auto}
 .bub{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap}
 .bub.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
@@ -112,11 +113,11 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 <div class="langrow" role="group" aria-label="Language">
 <button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
 <button id="voiceToggle" class="voicetgl on" aria-pressed="true">🔊 Voice: On</button>
-<span class="small" style="opacity:.9">Voice language follows this choice. Every question is spoken aloud.</span>
+<span class="small" style="opacity:.9">🌐 Speak or type in ಕನ್ನಡ, English or हिन्दी — Mitra detects your language and replies in it. Buttons still work.</span>
 </div>
 </div></header>
 <div class="wrap">
-<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
+<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
@@ -162,9 +163,9 @@ var SCREEN_Q={
 home:{en:"Welcome to Money Mitra. What would you like to do today? Tap the big microphone and talk to Mitra, or choose savings, budget, loan, government schemes, scam safety, or learning below.",
 kn:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ? ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ, ಅಥವಾ ಕೆಳಗೆ ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ವಂಚನೆ ಸುರಕ್ಷತೆ ಅಥವಾ ಕಲಿಕೆ ಆಯ್ಕೆ ಮಾಡಿ.",
 hi:"मनी मित्र में आपका स्वागत है। आज आप क्या करना चाहते हैं? बड़ा माइक दबाकर मित्र से बात करें, या नीचे बचत, बजट, ऋण, सरकारी योजनाएँ, धोखाधड़ी सुरक्षा या सीखना चुनें।"},
-mitra:{en:"Talk to Mitra. Tap the big microphone and tell me everything in one sentence. For example: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. I will make your full plan at once. When I ask you a question, just speak your answer — I will listen automatically, no typing needed.",
-kn:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ. ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ, ಎಲ್ಲವನ್ನೂ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ಒಂದೇ ಬಾರಿಗೆ ಪೂರ್ಣ ಯೋಜನೆ ಮಾಡುತ್ತೇನೆ. ನಾನು ಪ್ರಶ್ನೆ ಕೇಳಿದಾಗ, ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮಾತಿನಲ್ಲೇ ಹೇಳಿ — ನಾನು ತಾವಾಗಿಯೇ ಕೇಳುತ್ತೇನೆ, ಬರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ.",
-hi:"मित्र से बात करें। बड़ा माइक दबाएँ और सब कुछ एक ही वाक्य में बताएँ। जैसे: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। मैं एक बार में आपकी पूरी योजना बनाऊँगा। जब मैं सवाल पूछूँ, तो अपना जवाब बोलकर दें — मैं अपने आप सुनूँगा, लिखने की ज़रूरत नहीं।"},
+mitra:{en:"Talk to Mitra. Speak in Kannada, English or Hindi — I will detect your language and reply in the same language. Tap the big microphone and tell me everything in one sentence. For example: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. I will make your full plan at once. When I ask you a question, just speak your answer — I will listen automatically, no typing needed.",
+kn:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ. ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಹಿಂದಿಯಲ್ಲಿ ಮಾತನಾಡಿ — ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ನಾನು ಪತ್ತೆಹಚ್ಚಿ ಅದೇ ಭಾಷೆಯಲ್ಲಿ ಉತ್ತರಿಸುತ್ತೇನೆ. ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ, ಎಲ್ಲವನ್ನೂ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ಒಂದೇ ಬಾರಿಗೆ ಪೂರ್ಣ ಯೋಜನೆ ಮಾಡುತ್ತೇನೆ. ನಾನು ಪ್ರಶ್ನೆ ಕೇಳಿದಾಗ, ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮಾತಿನಲ್ಲೇ ಹೇಳಿ — ನಾನು ತಾವಾಗಿಯೇ ಕೇಳುತ್ತೇನೆ, ಬರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ.",
+hi:"मित्र से बात करें। कन्नड़, अंग्रेज़ी या हिन्दी में बोलें — मैं आपकी भाषा पहचानकर उसी भाषा में जवाब दूँगा। बड़ा माइक दबाएँ और सब कुछ एक ही वाक्य में बताएँ। जैसे: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। मैं एक बार में आपकी पूरी योजना बनाऊँगा। जब मैं सवाल पूछूँ, तो अपना जवाब बोलकर दें — मैं अपने आप सुनूँगा, लिखने की ज़रूरत नहीं।"},
 savings:{en:"Savings. What are you saving for, and how much do you want to save? Give your goal a name, a target amount, and how much you have already saved.",
 kn:"ಉಳಿತಾಯ. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರಿ, ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ? ನಿಮ್ಮ ಗುರಿಗೆ ಹೆಸರು, ಗುರಿ ಮೊತ್ತ ಮತ್ತು ಈಗಾಗಲೇ ಉಳಿಸಿರುವ ಮೊತ್ತ ನೀಡಿ.",
 hi:"बचत। आप किसके लिए बचत कर रहे हैं, और कितना बचाना चाहते हैं? अपने लक्ष्य का नाम, लक्ष्य रकम और अब तक की बचत बताएँ।"},
@@ -472,7 +473,7 @@ function micError(kind){
   else if(kind==="language-not-supported")
     msg="This phone's speech service does not support the selected voice language. Try English, or install the Kannada/Hindi voice pack in phone Settings → Language / Speech. You can also type your question.";
   else if(kind==="no-speech")
-    msg="I could not hear anything. Tap the mic and speak close to the phone, in the language selected at the top (ಕನ್ನಡ / English / हिन्दी).";
+    msg="I could not hear anything. Tap the mic and speak close to the phone, in ಕನ್ನಡ, English or हिन्दी — Mitra detects the language from your voice.";
   else if(kind==="start-timeout")
     msg="The microphone did not start. If you just tapped Allow, tap the mic once more and speak. If it still does not start, open this link directly in a Chrome tab (in-app browsers block the mic), or type your question below.";
   else
@@ -606,10 +607,80 @@ function startListening(){
 }
 
 /* ============ Mitra brain: deterministic, multi-turn, 3 languages ============ */
+/* AUTO-LANG-START */
+/* ---- automatic language detection (Kannada / English / Hindi) ----
+   Mitra replies in the language the user actually spoke or typed,
+   without a language button being tapped first. Detection uses:
+   - script: Kannada letters -> kn, Devanagari letters -> hi;
+   - vocabulary: romanised Kannada ("nanna sambala eshtu, nanage
+     ulisbeku"), romanised Hindi ("meri aamdani kitni hai, mujhe
+     bachat karna hai") and English function/finance words.
+   A detection is only trusted when it is clear: at least two
+   distinct marker words, a score of 3+, and a margin of 2+ over
+   the next language. Bare numbers ("5000", "five thousand"),
+   single words and mixed-language answers are NOT trusted — the
+   current language is kept, so a manual button choice stands
+   until the user clearly speaks another language. Loanwords used
+   in all three languages (income, loan, salary, bank, EMI) score
+   only 1 for English, so "nanage loan beku" stays Kannada and
+   "mujhe loan chahiye" stays Hindi. */
+var LANG_WORDS={
+kn:{nanna:2,nanage:2,nanu:2,naanu:2,namma:2,neevu:2,nimma:2,nimage:2,avaru:2,hege:2,hegide:2,eshtu:2,enu:2,yaake:2,yavaga:2,elli:2,yaaru:2,beku:2,beda:2,illa:2,ide:2,idhe:2,madbeku:2,maadbeku:2,madi:2,maadi:2,madthini:2,helu:2,heli:2,helthira:2,sambala:2,aadaya:2,adaya:2,kharchu:2,ulitaya:2,ulisbeku:2,ulisi:2,ulisthini:2,sala:2,tingalu:2,tingala:2,thingalu:2,varsha:2,duddu:2,hana:2,namaskara:2,dhanyavada:2,swalpa:2,tumba:2,chennagi:2,mattu:2,aadre:2,alli:2,inda:2,geleyare:2,houdu:2,illaandre:2,kodthira:2,baruthe:2,aguthe:2,agbeku:2,hodre:2},
+hi:{mera:2,meri:2,mere:2,mujhe:2,mujhko:2,aap:2,aapka:2,aapki:2,tum:2,kaise:2,kitna:2,kitni:2,kitne:2,kya:2,kyun:2,kyon:2,kab:2,kahan:2,kaun:2,chahiye:2,hai:1,hain:1,nahi:2,nahin:2,karna:2,karo:2,karunga:2,karungi:2,batao:2,bataiye:2,aamdani:2,amdani:2,tankha:2,tankhwah:2,kharcha:2,kharch:2,bachat:2,bachana:2,karz:2,udhar:2,mahina:2,mahine:2,mahino:2,saal:2,yojana:2,sarkari:2,madad:2,kripya:2,dhanyavaad:2,shukriya:2,rupaye:1,paisa:1,paise:1,ka:1,ki:1,ke:1,mein:1,se:1,ko:1,ne:1,par:1,bhi:1,aur:1,lekin:2,agar:2,toh:1,chahte:2,chahata:2,chahta:2,chahti:2,milta:2,milti:2,milega:2},
+en:{my:2,mine:2,i:2,me:2,we:2,you:2,your:2,how:2,much:2,many:2,what:2,when:2,where:2,why:2,which:2,can:2,could:2,should:2,would:2,please:2,tell:2,help:2,want:2,need:2,save:1,saving:1,savings:1,spend:1,spending:1,earn:1,earning:1,monthly:2,month:1,every:1,hello:2,thanks:2,thank:2,government:1,schemes:1,scheme:1,income:1,salary:1,loan:1,borrow:1,bank:1,account:1,interest:1,rate:1,years:1,year:1,money:1,budget:1,expenses:1,expense:1,is:1,are:1,the:1,and:1,family:1,household:1}};
+var NUMBER_WORDS={one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,eleven:1,twelve:1,thirteen:1,fourteen:1,fifteen:1,sixteen:1,seventeen:1,eighteen:1,nineteen:1,twenty:1,thirty:1,forty:1,fifty:1,sixty:1,seventy:1,eighty:1,ninety:1,hundred:1,thousand:1,lakh:1,lac:1,crore:1,
+ondu:1,eradu:1,mooru:1,naalku:1,aidu:1,aaru:1,elu:1,entu:1,ombattu:1,hatthu:1,hannondu:1,hanneradu:1,ippattu:1,moovattu:1,nalavattu:1,aivattu:1,aravattu:1,eppattu:1,embattu:1,tombattu:1,nooru:1,savira:1,laksha:1,
+ek:1,do:1,teen:1,chaar:1,char:1,paanch:1,panch:1,chhe:1,chhah:1,saat:1,aath:1,nau:1,dus:1,das:1,gyarah:1,barah:1,pandrah:1,bees:1,pachchees:1,pachis:1,tees:1,paintees:1,chalis:1,paintalis:1,pachas:1,pachpan:1,saath:1,sattar:1,assi:1,nabbe:1,sau:1,hazar:1,
+rupees:1,rupee:1,rs:1,percent:1};
+function detectLanguage(text){
+  var raw=String(text||"");
+  var knLetters=(raw.match(/[ಀ-೿]/g)||[]).filter(function(c){return !/[೦-೯]/.test(c);}).length;
+  var hiLetters=(raw.match(/[ऀ-ॿ]/g)||[]).filter(function(c){return !/[०-९]/.test(c);}).length;
+  var tokens=raw.toLowerCase().match(/[a-z]+/g)||[];
+  var seen={},scores={kn:0,hi:0,en:0},distinct={kn:0,hi:0,en:0},wordTokens=0;
+  tokens.forEach(function(w){
+    if(seen[w])return;seen[w]=1;
+    if(NUMBER_WORDS[w])return; /* amounts never decide the language */
+    wordTokens++;
+    ["kn","hi","en"].forEach(function(l){
+      var v=LANG_WORDS[l][w];
+      if(v){scores[l]+=v;distinct[l]++;}
+    });
+  });
+  var ranked=["kn","hi","en"].sort(function(a,b){return scores[b]-scores[a];});
+  var top=ranked[0],second=ranked[1];
+  var romanConfident=wordTokens>=2&&distinct[top]>=2&&scores[top]>=3&&scores[top]>=scores[second]+2;
+  /* Native script is decisive when it clearly dominates, unless a
+     long romanised passage in another language makes it mixed. */
+  if(knLetters>=3&&knLetters>hiLetters*2&&!(romanConfident&&top!=="kn"&&knLetters<10))
+    return{lang:"kn",confident:true,scores:scores,script:"kn"};
+  if(hiLetters>=3&&hiLetters>knLetters*2&&!(romanConfident&&top!=="hi"&&hiLetters<10))
+    return{lang:"hi",confident:true,scores:scores,script:"hi"};
+  if(knLetters>=3||hiLetters>=3)return{lang:null,confident:false,scores:scores,script:"mixed"};
+  if(romanConfident)return{lang:top,confident:true,scores:scores,script:null};
+  return{lang:null,confident:false,scores:scores,script:null};
+}
 function detectLang(text){
-  if(/[ಀ-೿]/.test(text))return "kn";
-  if(/[ऀ-ॿ]/.test(text))return "hi";
-  return S.lang;
+  var d=detectLanguage(text);
+  return d.confident?d.lang:S.lang;
+}
+/* AUTO-LANG-END */
+var LANG_DETECTED_MSG={
+en:"🌐 Language detected: English — Mitra is replying in English",
+kn:"🌐 ಭಾಷೆ ಪತ್ತೆಯಾಗಿದೆ: ಕನ್ನಡ — ಮಿತ್ರ ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಿಸುತ್ತಿದ್ದಾರೆ",
+hi:"🌐 भाषा पहचानी गई: हिन्दी — मित्र हिन्दी में जवाब दे रहा है"};
+/* Clear detection switches the whole app language: the selector
+   buttons, screen questions, the speech-synthesis voice for the
+   reply and the speech-recognition language for the next listen
+   (beginRecognition reads SPEECH[S.lang]) all follow S.lang.
+   Unclear input changes nothing, so a manual choice stands. */
+function applyAutoLanguage(text){
+  var d=detectLanguage(text);
+  if(d.confident&&d.lang!==S.lang){
+    S.lang=d.lang;save();
+    render(); /* selector, tabs and screen re-render in the new language; chat history is kept */
+  }
+  return d;
 }
 /* Speech recognition in Kannada/Hindi may return native digits
    (೫೦೦೦ / ५०००) for a spoken "5000" answer — normalise to ASCII. */
@@ -620,7 +691,9 @@ function normalizeDigits(text){
 var WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,a:1,an:1};
 var KNNUM={"ಒಂದು":1,"ಎರಡು":2,"ಮೂರು":3,"ನಾಲ್ಕು":4,"ಐದು":5,"ಆರು":6,"ಏಳು":7,"ಎಂಟು":8,"ಒಂಬತ್ತು":9,"ಹತ್ತು":10,"ಹನ್ನೊಂದು":11,"ಹನ್ನೆರಡು":12,"ಹದಿನೈದು":15,"ಇಪ್ಪತ್ತು":20,"ಇಪ್ಪತ್ತೈದು":25,"ಮೂವತ್ತು":30,"ಮೂವತ್ತೈದು":35,"ನಲವತ್ತು":40,"ನಲವತ್ತೈದು":45,"ಐವತ್ತು":50,"ಐವತ್ತೈದು":55,"ಅರವತ್ತು":60,"ಎಪ್ಪತ್ತು":70,"ಎಂಬತ್ತು":80,"ತೊಂಬತ್ತು":90};
 var HINUM={"एक":1,"दो":2,"तीन":3,"चार":4,"पाँच":5,"पांच":5,"छह":6,"सात":7,"आठ":8,"नौ":9,"दस":10,"ग्यारह":11,"बारह":12,"पंद्रह":15,"अठारह":18,"बीस":20,"पच्चीस":25,"तीस":30,"पैंतीस":35,"चालीस":40,"पैंतालीस":45,"पचास":50,"पचपन":55,"साठ":60,"सत्तर":70,"अस्सी":80,"नब्बे":90};
-var MULT={lakh:100000,lac:100000,crore:10000000,thousand:1000,k:1000,hundred:100,"ಲಕ್ಷ":100000,"ಸಾವಿರ":1000,"ನೂರು":100,"लाख":100000,"करोड़":10000000,"हज़ार":1000,"हजार":1000,"सौ":100};
+var ROMANNUM_KN={ondu:1,eradu:2,mooru:3,naalku:4,aidu:5,aaru:6,elu:7,entu:8,ombattu:9,hatthu:10,hannondu:11,hanneradu:12,hadinaidu:15,ippattu:20,ippattaidu:25,moovattu:30,moovattaidu:35,nalavattu:40,nalavattaidu:45,aivattu:50,aivattaidu:55,aravattu:60,eppattu:70,embattu:80,tombattu:90};
+var ROMANNUM_HI={ek:1,do:2,teen:3,chaar:4,paanch:5,panch:5,chhe:6,chhah:6,saat:7,aath:8,nau:9,dus:10,das:10,gyarah:11,barah:12,pandrah:15,atharah:18,bees:20,pachchees:25,pachis:25,tees:30,paintees:35,chalis:40,paintalis:45,pachas:50,pachpan:55,saath:60,sattar:70,assi:80,nabbe:90};
+var MULT={lakh:100000,lac:100000,crore:10000000,thousand:1000,k:1000,hundred:100,savira:1000,laksha:100000,nooru:100,hazar:1000,sau:100,"ಲಕ್ಷ":100000,"ಸಾವಿರ":1000,"ನೂರು":100,"लाख":100000,"करोड़":10000000,"हज़ार":1000,"हजार":1000,"सौ":100};
 function parseRate(text){
   var m=text.match(/(\d+(?:\.\d+)?)\s*(%|percent|ಶೇಕಡಾ?|प्रतिशत)/i);if(m)return parseFloat(m[1]);
   m=text.toLowerCase().match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|twenty[ -]four)\s*(percent|%)/);
@@ -655,11 +728,11 @@ function parseMonths(text){
 var FACT_KEYWORDS=[
 ["income",/\b(income|earn|earns|earning|earnings|salary|wages?|aamdani|amdani|tankha|aadaya|sambala)\b|(ಆದಾಯ|ಸಂಬಳ|ಗಳಿಕೆ|ಗಳಿಸ|आय|वेतन|कमाई|कमाता|कमाती|कमाते|मिलती|मिलता)/gi],
 ["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|kharcha|kharch|kharchu)\b|(ಖರ್ಚು|खर्च)/gi],
-["saveTarget",/\b(save|saves|saving|savings|bachat|ulitaya|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
-["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar)\b|(ಸಾಲ|ऋण|कर्ज़|कर्ज|उधार|लोन)/gi]];
+["saveTarget",/\b(save|saves|saving|savings|bachat|bachana|ulitaya|ulisbeku|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
+["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar|sala)\b|(ಸಾಲ|ऋण|कर्ज़|कर्ज|उधार|लोन)/gi]];
 function findAmounts(text){
   var out=[],m;
-  var digitRe=/₹?\s*(\d[\d,]*(?:\.\d+)?)(\s*)(lakh|lac|crore|thousand|k|ಲಕ್ಷ|ಸಾವಿರ|करोड़|लाख|हज़ार|हजार)?(?![\dA-Za-z])/gi;
+  var digitRe=/₹?\s*(\d[\d,]*(?:\.\d+)?)(\s*)(lakh|lac|crore|thousand|k|savira|laksha|hazar|ಲಕ್ಷ|ಸಾವಿರ|करोड़|लाख|हज़ार|हजार)?(?![\dA-Za-z])/gi;
   while((m=digitRe.exec(text))!==null){
     var digits=m[1].replace(/,/g,""),val=parseFloat(digits),mult=m[3]?MULT[m[3].toLowerCase()]:null;
     var after=text.slice(digitRe.lastIndex).replace(/^\s+/,"");
@@ -680,6 +753,18 @@ function findAmounts(text){
     var re=new RegExp("("+keys.join("|")+")\\s*"+spec[2],"g"),mm;
     while((mm=re.exec(text))!==null){
       out.push({value:spec[1][mm[1]]*MULT[mm[2]],start:mm.index,end:re.lastIndex,mult:MULT[mm[2]]});
+    }
+  });
+  /* Romanised amounts: "aidu savira" (₹5,000), "ippattu aidu savira"
+     (₹25,000), "paanch hazar", "do lakh" — so a sentence typed or
+     transcribed in roman Kannada/Hindi is understood, not only
+     detected. */
+  [[ROMANNUM_KN,"(savira|laksha|nooru)"],[ROMANNUM_HI,"(hazar|lakh|sau)"]].forEach(function(spec){
+    var keys=Object.keys(spec[0]).sort(function(a,b){return b.length-a.length;}).join("|");
+    var re=new RegExp("\\b((?:"+keys+")\\s+)?("+keys+")\\s+"+spec[1]+"\\b","gi"),mm;
+    while((mm=re.exec(text))!==null){
+      var v=(mm[1]?spec[0][mm[1].trim().toLowerCase()]||0:0)+(spec[0][mm[2].toLowerCase()]||0);
+      if(v>0)out.push({value:v*MULT[mm[3].toLowerCase()],start:mm.index,end:re.lastIndex,mult:MULT[mm[3].toLowerCase()]});
     }
   });
   out.sort(function(a,b){return a.start-b.start;});
@@ -790,7 +875,7 @@ function bareNumber(text){
     .replace(/\s*(rupees?|rs\.?|ರೂಪಾಯಿ|रुपये|रुपया|%|percent|ಶೇಕಡಾ?|प्रतिशत)\s*$/i,"")
     .trim();
   if(/^\d+(?:\.\d+)?$/.test(t))return parseFloat(t);
-  var maps=[WORDNUM,KNNUM,HINUM];
+  var maps=[WORDNUM,KNNUM,HINUM,ROMANNUM_KN,ROMANNUM_HI];
   for(var i=0;i<maps.length;i++)if(maps[i][t]!==undefined)return maps[i][t];
   var parts=t.split(/[ -]/);
   if(parts.length===2&&WORDNUM[parts[0]]&&WORDNUM[parts[1]])return WORDNUM[parts[0]]+WORDNUM[parts[1]];
@@ -886,6 +971,12 @@ function mitraReply(text){
 function askMitra(text,byVoice){
   text=(text||"").trim();if(!text)return;
   answerReady=false;
+  /* Auto language detection first: a clear Kannada/English/Hindi
+     message switches the app language before Mitra replies, so the
+     reply text, its spoken voice and the next auto-listen all use
+     the detected language. Bare numbers and mixed/short answers
+     keep the current (possibly manually chosen) language. */
+  var detected=applyAutoLanguage(text);
   S.chat.push({role:"user",text:text});
   setVoiceState("processing");
   var reply=mitraReply(text);
@@ -893,6 +984,11 @@ function askMitra(text,byVoice){
   if(S.chat.length>60)S.chat=S.chat.slice(-60);
   save();renderChat();
   var tr=$("transcript");if(tr)tr.textContent="🎧 "+text;
+  var ld=$("langDetected");
+  if(ld){
+    if(detected.confident){ld.textContent=LANG_DETECTED_MSG[detected.lang];ld.style.display="block";}
+    else{ld.textContent="";ld.style.display="none";}
+  }
   /* Always show the reply as text too, so it is never lost if the
      phone has no voice installed for the language. */
   var lr=$("lastReply");if(lr){lr.innerHTML="<b>Mitra</b>"+esc(reply.text);lr.style.display="";}
@@ -928,11 +1024,12 @@ function micBlock(){
   '<p class="mut small" style="margin:2px 0 10px">'+esc(t("talk"))+' · ಕನ್ನಡ / English / हिन्दी</p>'+
   '<p style="margin:6px 0 12px">'+listenBtn(screenQ(cur),S.lang)+'</p>'+
   '<div class="transcript" id="transcript">🎧 …</div>'+
+  '<div class="langdetected" id="langDetected" aria-live="polite"></div>'+
   '<div class="lastreply" id="lastReply" style="display:none"></div>'+
   '<div class="err" id="micErr" style="display:none"></div>'+
   '<p class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="stopSpeakBtn" style="display:none">⏹ '+esc(t("stop"))+'</button>'+
   '<button class="btn ghost" id="newConvBtn">↺ New conversation</button></p>'+
-  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. When Mitra asks a follow-up question, <b>just speak your answer</b> — listening starts by itself after the question, no typing needed. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
+  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in ಕನ್ನಡ, English or हिन्दी. Mitra detects your language from your voice and replies in the same language; the buttons at the top still work if you prefer to choose yourself. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. When Mitra asks a follow-up question, <b>just speak your answer</b> — listening starts by itself after the question, no typing needed. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
 }
 function bindMic(){
   var b=$("micBtn");if(b)b.onclick=startListening;
@@ -1157,6 +1254,7 @@ function viewLearn(){
 }
 var VIEWS={home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
 function render(){
+  document.documentElement.lang=S.lang;
   document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.lang===S.lang);});
   var vt=$("voiceToggle");
   if(vt){vt.textContent=S.voiceOn===false?t("voiceOff"):t("voiceOn");
