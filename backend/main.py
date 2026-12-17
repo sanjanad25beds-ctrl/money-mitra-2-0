@@ -1,21 +1,21 @@
-"""Money Mitra 2.0 — secure Google Cloud Text-to-Speech backend.
+"""Money Mitra 2.0 — free neural Text-to-Speech backend (Edge voices).
 
-Credentials live ONLY in this server's environment, never in the browser
-or GitHub. Two supported auth modes (service account preferred):
-  1. GOOGLE_SERVICE_ACCOUNT_JSON  — full service-account JSON (Render secret)
-  2. GOOGLE_TTS_API_KEY           — restricted API key (fallback)
+No API key, no billing account. Native neural voices:
+  Kannada  kn-IN-SapnaNeural  (female, Karnataka Kannada)
+  English  en-IN-NeerjaNeural (female, Indian English)
+  Hindi    hi-IN-SwaraNeural  (female)
+
+Optional Google Cloud upgrade: if GOOGLE_SERVICE_ACCOUNT_JSON or
+GOOGLE_TTS_API_KEY is set in the server environment, Google Cloud TTS
+(kn-IN-Wavenet-A / en-IN-Wavenet-D / hi-IN-Wavenet-A) is used instead.
+Credentials never reach the browser or GitHub.
 
 Endpoints:
-  GET  /health   -> {"ok": true, "tts_configured": bool, "auth_mode": str}
+  GET  /health   -> {"ok": true, "tts_configured": true, "engine": str}
   POST /tts      -> {"text": "...", "language": "kn"|"en"|"hi"}
-  POST /api/tts  -> same (frontend uses this path)
-  Returns {"audio_base64": "...", "mime": "audio/mpeg", "voice": "kn-IN-..."}
-  or a meaningful error JSON. Actual MP3 audio from Google Cloud.
-
-Voices (natural, native-sounding, verified Google Cloud voice names):
-  Kannada  kn-IN  kn-IN-Wavenet-A (female)
-  English  en-IN  en-IN-Wavenet-D (female, Indian English)
-  Hindi    hi-IN  hi-IN-Wavenet-A (female)
+  POST /api/tts  -> same (frontend path)
+  Returns {"audio_base64": "...", "mime": "audio/mpeg", "voice": "..."}
+  with actual MP3 audio, or a meaningful error JSON.
 """
 import base64
 import json
@@ -23,6 +23,7 @@ import os
 import time
 from collections import defaultdict, deque
 
+import edge_tts
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,7 +41,12 @@ ALLOWED_ORIGINS = [
 ]
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "30"))
 
-VOICES = {
+EDGE_VOICES = {
+    "kn": "kn-IN-SapnaNeural",
+    "en": "en-IN-NeerjaNeural",
+    "hi": "hi-IN-SwaraNeural",
+}
+GOOGLE_VOICES = {
     "kn": ("kn-IN", "kn-IN-Wavenet-A"),
     "en": ("en-IN", "en-IN-Wavenet-D"),
     "hi": ("hi-IN", "hi-IN-Wavenet-A"),
@@ -68,30 +74,8 @@ def rate_limited(ip: str) -> bool:
     return False
 
 
-def auth_mode() -> str:
-    if SA_JSON:
-        return "service_account"
-    if API_KEY:
-        return "api_key"
-    return "not_configured"
-
-
-def bearer_token() -> str | None:
-    """Mint an OAuth token from the service-account JSON, if configured."""
-    if not SA_JSON:
-        return None
-    try:
-        from google.auth.transport.requests import Request as GARequest
-        from google.oauth2 import service_account
-
-        info = json.loads(SA_JSON)
-        creds = service_account.Credentials.from_service_account_info(
-            info, scopes=["https://www.googleapis.com/auth/cloud-platform"]
-        )
-        creds.refresh(GARequest())
-        return creds.token
-    except Exception:
-        return None
+def engine() -> str:
+    return "google_cloud" if (SA_JSON or API_KEY) else "edge_neural_free"
 
 
 class TTSRequest(BaseModel):
@@ -101,12 +85,77 @@ class TTSRequest(BaseModel):
 
 @app.get("/health")
 def health():
+    voices = (
+        {k: v[1] for k, v in GOOGLE_VOICES.items()}
+        if engine() == "google_cloud"
+        else EDGE_VOICES
+    )
     return {
         "ok": True,
-        "tts_configured": auth_mode() != "not_configured",
-        "auth_mode": auth_mode(),
-        "voices": {k: v[1] for k, v in VOICES.items()},
+        "tts_configured": True,
+        "engine": engine(),
+        "voices": voices,
     }
+
+
+async def edge_synthesize(text: str, language: str) -> bytes:
+    voice = EDGE_VOICES[language]
+    rate = "-8%" if language == "kn" else "-5%"
+    communicate = edge_tts.Communicate(text, voice, rate=rate)
+    audio = bytearray()
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio.extend(chunk["data"])
+    return bytes(audio)
+
+
+def google_bearer_token() -> str | None:
+    if not SA_JSON:
+        return None
+    try:
+        from google.auth.transport.requests import Request as GARequest
+        from google.oauth2 import service_account
+
+        creds = service_account.Credentials.from_service_account_info(
+            json.loads(SA_JSON),
+            scopes=["https://www.googleapis.com/auth/cloud-platform"],
+        )
+        creds.refresh(GARequest())
+        return creds.token
+    except Exception:
+        return None
+
+
+async def google_synthesize(text: str, language: str) -> bytes | None:
+    lang_code, voice_name = GOOGLE_VOICES[language]
+    payload = {
+        "input": {"text": text},
+        "voice": {"languageCode": lang_code, "name": voice_name},
+        "audioConfig": {
+            "audioEncoding": "MP3",
+            "speakingRate": 0.92 if language == "kn" else 0.95,
+        },
+    }
+    headers = {"Content-Type": "application/json"}
+    params = {}
+    token = google_bearer_token()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    elif API_KEY:
+        params["key"] = API_KEY
+    else:
+        return None
+    async with httpx.AsyncClient(timeout=20) as client:
+        resp = await client.post(
+            "https://texttospeech.googleapis.com/v1/text:synthesize",
+            params=params,
+            headers=headers,
+            json=payload,
+        )
+    if resp.status_code != 200:
+        return None
+    audio_b64 = resp.json().get("audioContent", "")
+    return base64.b64decode(audio_b64) if audio_b64 else None
 
 
 async def synthesize(req: TTSRequest, request: Request):
@@ -119,86 +168,36 @@ async def synthesize(req: TTSRequest, request: Request):
                 "message": "Too many voice requests. Please wait a minute.",
             },
         )
-    if auth_mode() == "not_configured":
-        return JSONResponse(
-            status_code=503,
-            content={
-                "error": "tts_not_configured",
-                "message": "Kannada cloud voice is not configured on the server yet.",
-            },
-        )
     text = req.text.strip()
     if not text:
         return JSONResponse(
             status_code=422,
             content={"error": "empty_text", "message": "No text to speak."},
         )
-    lang_code, voice_name = VOICES[req.language]
-    payload = {
-        "input": {"text": text},
-        "voice": {"languageCode": lang_code, "name": voice_name},
-        "audioConfig": {
-            "audioEncoding": "MP3",
-            "speakingRate": 0.92 if req.language == "kn" else 0.95,
-            "pitch": 0.0,
-        },
-    }
-    url = "https://texttospeech.googleapis.com/v1/text:synthesize"
-    headers = {"Content-Type": "application/json"}
-    params = {}
-    token = bearer_token()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    elif API_KEY:
-        params["key"] = API_KEY
-    else:
-        return JSONResponse(
-            status_code=503,
-            content={
-                "error": "tts_auth_failed",
-                "message": "Voice service authentication failed on the server.",
-            },
-        )
     try:
-        async with httpx.AsyncClient(timeout=20) as client:
-            resp = await client.post(url, params=params, headers=headers, json=payload)
-    except httpx.HTTPError:
-        return JSONResponse(
-            status_code=502,
-            content={
-                "error": "tts_network_error",
-                "message": "Could not reach the voice service. Please try again.",
-            },
-        )
-    if resp.status_code != 200:
-        return JSONResponse(
-            status_code=502,
-            content={
-                "error": "tts_api_error",
-                "status": resp.status_code,
-                "message": "Voice generation failed. Please try again in a moment.",
-            },
-        )
-    audio = resp.json().get("audioContent", "")
+        if engine() == "google_cloud":
+            audio = await google_synthesize(text, req.language)
+            voice = GOOGLE_VOICES[req.language][1]
+        else:
+            audio = await edge_synthesize(text, req.language)
+            voice = EDGE_VOICES[req.language]
+    except Exception:
+        audio = None
+        voice = EDGE_VOICES[req.language]
     if not audio:
         return JSONResponse(
             status_code=502,
             content={
-                "error": "tts_empty_audio",
-                "message": "Voice generation returned no audio. Please try again.",
+                "error": "tts_failed",
+                "message": "Voice generation failed. Please try again in a moment.",
             },
         )
-    try:
-        base64.b64decode(audio, validate=True)
-    except Exception:
-        return JSONResponse(
-            status_code=502,
-            content={
-                "error": "tts_bad_audio",
-                "message": "Voice generation returned invalid audio.",
-            },
-        )
-    return {"audio_base64": audio, "mime": "audio/mpeg", "voice": voice_name}
+    return {
+        "audio_base64": base64.b64encode(audio).decode(),
+        "mime": "audio/mpeg",
+        "voice": voice,
+        "engine": engine(),
+    }
 
 
 @app.post("/tts")
