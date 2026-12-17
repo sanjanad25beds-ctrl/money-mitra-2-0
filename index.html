@@ -45,7 +45,18 @@ section.mod{display:none}section.mod.on{display:block}
 .mic.listening{background:radial-gradient(circle at 35% 30%,#e05252,var(--red) 65%);animation:pulse 1.1s infinite}
 .mic.speaking{background:radial-gradient(circle at 35% 30%,#2f6db3,var(--navy) 65%)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,28,28,.35)}70%{box-shadow:0 0 0 26px rgba(185,28,28,0)}100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}}
-@media (prefers-reduced-motion:reduce){.mic{animation:none}}
+@media (prefers-reduced-motion:reduce){.mic,.answermic{animation:none}}
+.voiceanswer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft);border:2px solid var(--green);border-radius:16px;padding:12px;margin:12px 0}
+.answermic{flex:1 1 240px;min-height:68px;padding:12px 20px;border-radius:999px;border:0;background:radial-gradient(circle at 35% 30%,var(--green2),var(--green) 65%);color:#fff;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(14,122,61,.35)}
+.answermic.listening{background:radial-gradient(circle at 35% 30%,#e05252,var(--red) 65%);animation:pulse 1.1s infinite}
+.answermic.speaking{background:radial-gradient(circle at 35% 30%,#2f6db3,var(--navy) 65%)}
+.answermic.ready{animation:answerPulse 1.2s infinite}
+@keyframes answerPulse{0%{box-shadow:0 0 0 0 rgba(14,122,61,.45)}70%{box-shadow:0 0 0 18px rgba(14,122,61,0)}100%{box-shadow:0 0 0 0 rgba(14,122,61,0)}}
+.answerhint{flex:1 1 170px}.answerhint b{display:block;color:var(--navy);font-size:17px}
+.answerhint span{color:var(--mut);font-size:14px}
+#answerStopBtn{min-height:60px;padding:12px 22px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.chatrow input{border-style:dashed}
+@media(max-width:560px){.answermic{flex-basis:100%}.answerhint{flex-basis:100%}}
 .state{font-weight:800;color:var(--navy);font-size:19px;margin:12px 0 2px;min-height:28px}
 .transcript{background:var(--soft);border-radius:12px;padding:12px 14px;min-height:52px;text-align:left}
 .lastreply{background:var(--softblue);border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}
@@ -105,7 +116,7 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 </div>
 </div></header>
 <div class="wrap">
-<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
+<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
@@ -124,9 +135,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function $(id){return document.getElementById(id);}
 var SPEECH={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
 var T={
-en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off"},
-kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ವಂಚನೆ ಸುರಕ್ಷತೆ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ — ಮಾತನಾಡಿ, ಯೋಜಿಸಿ, ಸುರಕ್ಷಿತವಾಗಿರಿ.",talk:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ಮಾತನಾಡಿ",processing:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಅಡ್ಡಿಪಡಿಸಲು ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್"},
-hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद"}};
+en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
+kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ವಂಚನೆ ಸುರಕ್ಷತೆ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ — ಮಾತನಾಡಿ, ಯೋಜಿಸಿ, ಸುರಕ್ಷಿತವಾಗಿರಿ.",talk:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ಮಾತನಾಡಿ",processing:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಅಡ್ಡಿಪಡಿಸಲು ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್",speakAnswer:"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮಾತಿನಲ್ಲಿ ಹೇಳಿ",listeningAnswer:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ನಿಮ್ಮ ಉತ್ತರ ಹೇಳಿ",startingAnswer:"ಮೈಕ್ ಆರಂಭವಾಗುತ್ತಿದೆ… ಕೇಳಿದರೆ Allow ಒತ್ತಿ",mitraAsking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಮುಂದೆ ನಿಮ್ಮ ಸರದಿ",thinkingAnswer:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",answerByVoice:"ಧ್ವನಿಯಲ್ಲೇ ಉತ್ತರಿಸಿ — ಬರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ",tapAnswer:"ಹಸಿರು ಗುಂಡಿ ಒತ್ತಿ ಮಾತನಾಡಿ. ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದಾಗ, ನಿಮ್ಮ ಮಾತಿನ ಉತ್ತರವನ್ನು ತಾವಾಗಿಯೇ ಕೇಳುತ್ತಾರೆ.",yourTurn:"ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ — ನಿಮ್ಮ ಉತ್ತರ ಹೇಳಿ",voiceFailedHint:"ಧ್ವನಿ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಗುಂಡಿ ಒತ್ತಿ, ಅಥವಾ ಕೆಳಗೆ ಬರೆಯಿರಿ."},
+hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद",speakAnswer:"अपना जवाब बोलकर दें",listeningAnswer:"सुन रहा हूँ… अब अपना जवाब बोलें",startingAnswer:"माइक शुरू हो रहा है… पूछे तो Allow दबाएँ",mitraAsking:"मित्र बोल रहा है… अगली बारी आपकी",thinkingAnswer:"मित्र सोच रहा है…",answerByVoice:"आवाज़ से जवाब दें — लिखने की ज़रूरत नहीं",tapAnswer:"हरा बटन दबाकर बोलें। जब मित्र सवाल पूछेगा, वह आपके बोले जवाब को अपने आप सुनेगा।",yourTurn:"मित्र ने सवाल पूछा है — अपना जवाब बोलें",voiceFailedHint:"आवाज़ काम नहीं की — फिर कोशिश के लिए बटन दबाएँ, या नीचे लिखें।"}};
 function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
 var MODS=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]];
 var cur="home";
@@ -151,9 +162,9 @@ var SCREEN_Q={
 home:{en:"Welcome to Money Mitra. What would you like to do today? Tap the big microphone and talk to Mitra, or choose savings, budget, loan, government schemes, scam safety, or learning below.",
 kn:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ? ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ, ಅಥವಾ ಕೆಳಗೆ ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ವಂಚನೆ ಸುರಕ್ಷತೆ ಅಥವಾ ಕಲಿಕೆ ಆಯ್ಕೆ ಮಾಡಿ.",
 hi:"मनी मित्र में आपका स्वागत है। आज आप क्या करना चाहते हैं? बड़ा माइक दबाकर मित्र से बात करें, या नीचे बचत, बजट, ऋण, सरकारी योजनाएँ, धोखाधड़ी सुरक्षा या सीखना चुनें।"},
-mitra:{en:"Talk to Mitra. Tap the big microphone and tell me everything in one sentence. For example: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. I will make your full plan at once.",
-kn:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ. ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ, ಎಲ್ಲವನ್ನೂ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ಒಂದೇ ಬಾರಿಗೆ ಪೂರ್ಣ ಯೋಜನೆ ಮಾಡುತ್ತೇನೆ.",
-hi:"मित्र से बात करें। बड़ा माइक दबाएँ और सब कुछ एक ही वाक्य में बताएँ। जैसे: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। मैं एक बार में आपकी पूरी योजना बनाऊँगा।"},
+mitra:{en:"Talk to Mitra. Tap the big microphone and tell me everything in one sentence. For example: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. I will make your full plan at once. When I ask you a question, just speak your answer — I will listen automatically, no typing needed.",
+kn:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ. ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ, ಎಲ್ಲವನ್ನೂ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ಒಂದೇ ಬಾರಿಗೆ ಪೂರ್ಣ ಯೋಜನೆ ಮಾಡುತ್ತೇನೆ. ನಾನು ಪ್ರಶ್ನೆ ಕೇಳಿದಾಗ, ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮಾತಿನಲ್ಲೇ ಹೇಳಿ — ನಾನು ತಾವಾಗಿಯೇ ಕೇಳುತ್ತೇನೆ, ಬರೆಯುವ ಅಗತ್ಯವಿಲ್ಲ.",
+hi:"मित्र से बात करें। बड़ा माइक दबाएँ और सब कुछ एक ही वाक्य में बताएँ। जैसे: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। मैं एक बार में आपकी पूरी योजना बनाऊँगा। जब मैं सवाल पूछूँ, तो अपना जवाब बोलकर दें — मैं अपने आप सुनूँगा, लिखने की ज़रूरत नहीं।"},
 savings:{en:"Savings. What are you saving for, and how much do you want to save? Give your goal a name, a target amount, and how much you have already saved.",
 kn:"ಉಳಿತಾಯ. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರಿ, ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ? ನಿಮ್ಮ ಗುರಿಗೆ ಹೆಸರು, ಗುರಿ ಮೊತ್ತ ಮತ್ತು ಈಗಾಗಲೇ ಉಳಿಸಿರುವ ಮೊತ್ತ ನೀಡಿ.",
 hi:"बचत। आप किसके लिए बचत कर रहे हैं, और कितना बचाना चाहते हैं? अपने लक्ष्य का नाम, लक्ष्य रकम और अब तक की बचत बताएँ।"},
@@ -287,10 +298,32 @@ var LESSONS=[
 var voiceState="idle", recog=null, interimText="", finalText="";
 var recogRetried=false, recogAnswered=false, recogErrored=false;
 var recogStartTimer=null, recogWatchTimer=null, currentUtterance=null, speakTimer=null;
+/* Voice-to-voice answers: after Mitra speaks a question, listening
+   starts by itself (once mic permission is granted) so the user just
+   speaks the answer — typing is only a fallback. */
+var micKnownGranted=false, answerReady=false, autoListenToken=0;
 function recogSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 function clearRecogTimers(){
   if(recogStartTimer){clearTimeout(recogStartTimer);recogStartTimer=null;}
   if(recogWatchTimer){clearTimeout(recogWatchTimer);recogWatchTimer=null;}
+}
+function updateAnswerBar(st){
+  var btn=$("answerMicBtn");if(!btn)return;
+  if(st==="listening"||st==="starting")answerReady=false;
+  btn.className="answermic"+((st==="listening"||st==="starting")?" listening":st==="speaking"?" speaking":answerReady?" ready":"");
+  btn.textContent=st==="listening"?"🎙️ "+t("listeningAnswer")
+    :st==="starting"?"🎙️ "+t("startingAnswer")
+    :st==="speaking"?"🔊 "+t("mitraAsking")
+    :st==="processing"?"💭 "+t("thinkingAnswer")
+    :"🎙️ "+t("speakAnswer");
+  btn.setAttribute("aria-label",btn.textContent);
+  var head=$("answerPrompt"),hint=$("answerHint");
+  if(head)head.textContent=(st==="listening"||st==="starting")?t("listeningAnswer")
+    :answerReady?t("yourTurn"):t("answerByVoice");
+  if(hint)hint.textContent=st==="speaking"?t("mitraAsking"):t("tapAnswer");
+  var stop=$("answerStopBtn");
+  if(stop){stop.style.display=(st==="speaking"||st==="listening"||st==="starting")?"":"none";
+    stop.textContent="⏹ "+t("stopVoice");}
 }
 function setVoiceState(st,msg){
   voiceState=st;
@@ -301,12 +334,43 @@ function setVoiceState(st,msg){
   var gs=$("globalStop");
   if(gs){gs.style.display=(st==="speaking"||st==="listening"||st==="starting")?"inline-flex":"none";
     gs.textContent="⏹ "+t("stopVoice");}
+  updateAnswerBar(st);
+}
+/* Mitra asked a question but we cannot auto-listen yet (permission not
+   granted, or voice off): make the big answer mic pulse and wait for
+   one tap — that tap asks for permission, then listening starts. */
+function offerVoiceAnswer(){
+  answerReady=true;
+  updateAnswerBar(voiceState);
+  var bar=$("voiceAnswer");
+  if(bar&&bar.scrollIntoView)bar.scrollIntoView({block:"nearest"});
+}
+function beginAutoListen(){
+  if(voiceState==="listening"||voiceState==="starting"||voiceState==="speaking")return;
+  if(window.isSecureContext===false){micError("insecure");return;}
+  if(!recogSupported()){micError("unsupported");return;}
+  var bar=$("voiceAnswer")||$("micBtn");
+  if(bar&&bar.scrollIntoView)bar.scrollIntoView({block:"nearest"});
+  if(micKnownGranted){startListening();return;}
+  var token=++autoListenToken;
+  if(navigator.permissions&&navigator.permissions.query){
+    try{
+      navigator.permissions.query({name:"microphone"}).then(function(st){
+        if(token!==autoListenToken||voiceState!=="idle")return;
+        if(st.state==="granted"){micKnownGranted=true;startListening();}
+        else if(st.state==="denied")micError("not-allowed");
+        else offerVoiceAnswer(); /* "prompt": one tap on the big mic asks Allow */
+      }).catch(function(){if(token===autoListenToken)offerVoiceAnswer();});
+      return;
+    }catch(e){}
+  }
+  offerVoiceAnswer();
 }
 /* One voice at a time, everywhere. speakParts reads a queue of
    {text,lang} parts in order (e.g. a Kannada intro, then English
    scheme details in an English voice). Auto-spoken questions respect
    the Voice On/Off toggle; a tapped Listen button always speaks. */
-var speakQueue=[],speakingBtn=null,speakSeq=0;
+var speakQueue=[],speakingBtn=null,speakSeq=0,speakDoneCb=null,utterWatchTimer=null;
 function restoreSpeakBtn(){
   if(speakingBtn&&speakingBtn.dataset&&speakingBtn.dataset.orig!==undefined){
     speakingBtn.innerHTML=speakingBtn.dataset.orig;
@@ -314,12 +378,13 @@ function restoreSpeakBtn(){
   }
   speakingBtn=null;
 }
-function speakParts(parts,btn,force){
+function speakParts(parts,btn,force,onDone){
   parts=(parts||[]).filter(function(p){return p&&p.text&&String(p.text).trim();});
   if(!parts.length)return;
   if(!force&&S.voiceOn===false)return;
-  if(!("speechSynthesis" in window)){setVoiceState("idle");return;}
+  if(!("speechSynthesis" in window)){setVoiceState("idle");if(onDone)onDone();return;}
   stopSpeakingOnly();
+  speakDoneCb=onDone||null;
   var seq=++speakSeq;
   speakQueue=parts.slice();
   if(btn){
@@ -337,6 +402,10 @@ function speakNext(seq){
   if(!part){
     currentUtterance=null;restoreSpeakBtn();
     if(voiceState==="speaking")setVoiceState("idle");
+    /* Mitra finished speaking: if this was a question, start
+       listening for the spoken answer. */
+    var cb=speakDoneCb;speakDoneCb=null;
+    if(cb)cb();
     return;
   }
   var text=String(part.text).replace(/₹/g," rupees ").replace(/\s+/g," ").trim();
@@ -348,8 +417,15 @@ function speakNext(seq){
         voices.filter(function(v){return v.lang.toLowerCase().indexOf(pref.slice(0,2))===0;})[0];
   if(m)u.voice=m;
   var done=false;
-  var advance=function(){if(done)return;done=true;if(currentUtterance===u)currentUtterance=null;speakNext(seq);};
+  var advance=function(){if(done)return;done=true;
+    if(utterWatchTimer){clearTimeout(utterWatchTimer);utterWatchTimer=null;}
+    if(currentUtterance===u)currentUtterance=null;speakNext(seq);};
   u.onend=advance;u.onerror=advance;
+  /* Chrome sometimes never fires onend for a long utterance; without
+     this the auto-listen after a question would never start. The
+     allowance is generous so real speech is not cut off. */
+  if(utterWatchTimer)clearTimeout(utterWatchTimer);
+  utterWatchTimer=setTimeout(advance,Math.min(90000,text.length*220+6000));
   if(speakTimer)clearTimeout(speakTimer);
   /* A short delay after cancel() stops Chrome/Android swallowing the reply. */
   speakTimer=setTimeout(function(){
@@ -358,12 +434,13 @@ function speakNext(seq){
     window.speechSynthesis.speak(u);
   },80);
 }
-function speak(text,lang,btn,force){
-  speakParts([{text:text,lang:lang||S.lang}],btn,force);
+function speak(text,lang,btn,force,onDone){
+  speakParts([{text:text,lang:lang||S.lang}],btn,force,onDone);
 }
 function stopSpeakingOnly(){
-  speakSeq++;speakQueue=[];
+  speakSeq++;speakQueue=[];speakDoneCb=null;autoListenToken++;
   if(speakTimer){clearTimeout(speakTimer);speakTimer=null;}
+  if(utterWatchTimer){clearTimeout(utterWatchTimer);utterWatchTimer=null;}
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   currentUtterance=null;restoreSpeakBtn();
 }
@@ -375,7 +452,7 @@ function stopAllVoice(){
   clearRecogTimers();
   if(recog){var r=recog;recog=null;try{r.abort();}catch(e){}}
   stopSpeakingOnly();
-  recogRetried=false;
+  recogRetried=false;answerReady=false;
   setVoiceState("idle");
 }
 function micError(kind){
@@ -402,7 +479,12 @@ function micError(kind){
     msg="I could not hear that clearly (error: "+kind+"). Please tap the mic and try again, or type your question below.";
   var e=$("micErr");if(e){e.textContent=msg;e.style.display="";}
   clearRecogTimers();
+  answerReady=false;
   setVoiceState("idle");
+  /* Clear fallback right where the answer mic is: retry by voice,
+     or type below. */
+  var hint=$("answerHint");if(hint)hint.textContent=t("voiceFailedHint");
+  var head=$("answerPrompt");if(head)head.textContent=t("answerByVoice");
 }
 function submitHeard(q){
   q=(q||"").trim();
@@ -421,6 +503,7 @@ function beginRecognition(langOverride){
   interimText="";finalText="";recogAnswered=false;recogErrored=false;
   r.onstart=function(){
     if(recogStartTimer){clearTimeout(recogStartTimer);recogStartTimer=null;}
+    micKnownGranted=true;
     setVoiceState("listening");
     var tr=$("transcript");if(tr)tr.textContent="🎧 …";
     /* Safety net: never leave the mic red forever. */
@@ -503,6 +586,7 @@ function startListening(){
      voice fail right after the user allowed it. */
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      micKnownGranted=true;
       stream.getTracks().forEach(function(tr){try{tr.stop();}catch(err){}});
       if(voiceState==="starting")beginRecognition();
     }).catch(function(err){
@@ -526,6 +610,12 @@ function detectLang(text){
   if(/[ಀ-೿]/.test(text))return "kn";
   if(/[ऀ-ॿ]/.test(text))return "hi";
   return S.lang;
+}
+/* Speech recognition in Kannada/Hindi may return native digits
+   (೫೦೦೦ / ५०००) for a spoken "5000" answer — normalise to ASCII. */
+function normalizeDigits(text){
+  return String(text).replace(/[೦-೯]/g,function(ch){return ch.charCodeAt(0)-0x0CE6;})
+                     .replace(/[०-९]/g,function(ch){return ch.charCodeAt(0)-0x0966;});
 }
 var WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,a:1,an:1};
 var KNNUM={"ಒಂದು":1,"ಎರಡು":2,"ಮೂರು":3,"ನಾಲ್ಕು":4,"ಐದು":5,"ಆರು":6,"ಏಳು":7,"ಎಂಟು":8,"ಒಂಬತ್ತು":9,"ಹತ್ತು":10,"ಹನ್ನೊಂದು":11,"ಹನ್ನೆರಡು":12,"ಹದಿನೈದು":15,"ಇಪ್ಪತ್ತು":20,"ಇಪ್ಪತ್ತೈದು":25,"ಮೂವತ್ತು":30,"ಮೂವತ್ತೈದು":35,"ನಲವತ್ತು":40,"ನಲವತ್ತೈದು":45,"ಐವತ್ತು":50,"ಐವತ್ತೈದು":55,"ಅರವತ್ತು":60,"ಎಪ್ಪತ್ತು":70,"ಎಂಬತ್ತು":80,"ತೊಂಬತ್ತು":90};
@@ -690,11 +780,42 @@ var FACT_LABELS={
 en:{income:"income",expenses:"spending",saveTarget:"savings target",loanAmount:"loan amount"},
 kn:{income:"ಆದಾಯ",expenses:"ಖರ್ಚು",saveTarget:"ಉಳಿತಾಯ ಗುರಿ",loanAmount:"ಸಾಲದ ಮೊತ್ತ"},
 hi:{income:"आय",expenses:"खर्च",saveTarget:"बचत लक्ष्य",loanAmount:"ऋण की रकम"}};
+/* A bare spoken answer with no meaning-word: "5000", "five",
+   "ಐದು", "पाँच", "twenty five", "12 percent". Small numbers are
+   skipped by findAmounts (stray counts), so catch them here when
+   the whole answer is just the number. */
+function bareNumber(text){
+  var t=normalizeDigits(text).trim().toLowerCase()
+    .replace(/[₹,]/g,"")
+    .replace(/\s*(rupees?|rs\.?|ರೂಪಾಯಿ|रुपये|रुपया|%|percent|ಶೇಕಡಾ?|प्रतिशत)\s*$/i,"")
+    .trim();
+  if(/^\d+(?:\.\d+)?$/.test(t))return parseFloat(t);
+  var maps=[WORDNUM,KNNUM,HINUM];
+  for(var i=0;i<maps.length;i++)if(maps[i][t]!==undefined)return maps[i][t];
+  var parts=t.split(/[ -]/);
+  if(parts.length===2&&WORDNUM[parts[0]]&&WORDNUM[parts[1]])return WORDNUM[parts[0]]+WORDNUM[parts[1]];
+  return null;
+}
 function mitraReply(text){
+  text=normalizeDigits(text);
   var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase();
   var f=extractFacts(text);
-  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|धोखा|ठग/.test(s))return{lang:lang,text:r.scam};
-  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)&&!f.captured.length)return{lang:lang,text:r.schemes};
+  if(!f.captured.length&&!f.unassigned.length){
+    var bn=bareNumber(text);
+    if(bn!==null)f.unassigned=[bn];
+  }
+  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|धोखा|ठग/.test(s)){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.scam};}
+  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)&&!f.captured.length){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.schemes};}
+  /* Answer to "Is ₹X your income, spending, savings or a loan?" —
+     the spoken reply may be just "income" / "ಉಳಿತಾಯ" / "बचत". */
+  if(c.awaiting==="whatAmount"&&c.pendingAmount){
+    var assigned=false;
+    if(f.income===null&&f.hasIncomeWord){c.income=c.pendingAmount;assigned=true;}
+    else if(f.expenses===null&&f.hasSpendWord){c.expenses=c.pendingAmount;assigned=true;}
+    else if(f.saveTarget===null&&f.hasSaveWord){c.saveTarget=c.pendingAmount;assigned=true;}
+    else if(f.hasLoan&&f.loanAmount===null){c.loanAmount=c.pendingAmount;assigned=true;}
+    if(assigned||f.captured.length){c.awaiting=null;c.pendingAmount=null;}
+  }
   /* Capture EVERY fact said in this one message first — income,
      spending, savings target and loan details together — and keep
      them in multi-turn memory. A loan amount is only ever set when
@@ -733,7 +854,7 @@ function mitraReply(text){
       c[c.awaiting==="spend"?"expenses":c.awaiting]=amt;c.awaiting=null;
     }else if(c.income&&!c.expenses)c.expenses=amt;
     else if(c.income&&c.expenses&&!c.saveTarget)c.saveTarget=amt;
-    else if(amt>=100)return{lang:lang,text:r.askWhatAmount(amt)};
+    else if(amt>=100){c.awaiting="whatAmount";c.pendingAmount=amt;return{lang:lang,text:r.askWhatAmount(amt)};}
   }
   var capturedParts=["income","expenses","saveTarget","loanAmount"].filter(function(cat){
     return f[cat]!==null;
@@ -755,14 +876,16 @@ function mitraReply(text){
     return{lang:lang,text:r.gotIt(capturedParts.length?capturedParts:[(FACT_LABELS[lang]||FACT_LABELS.en)[c.expenses?"expenses":"saveTarget"]+" "+rs(c.expenses||c.saveTarget)])+r.askIncome};
   }
   if(f.hasSaveWord||f.hasIncomeWord||f.hasSpendWord){c.awaiting="income";return{lang:lang,text:r.askIncome};}
-  if(/budget|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
-  if(/^(hi|hello|namaste|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s))return{lang:lang,text:r.hello};
-  if(/help|ಸಹಾಯ|मदद|what can you/.test(s))return{lang:lang,text:r.help};
-  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s))return{lang:lang,text:r.schemes};
+  if(/budget|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();c.awaiting=null;return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
+  if(/^(hi|hello|namaste|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s)){c.awaiting=null;return{lang:lang,text:r.hello};}
+  if(/help|ಸಹಾಯ|मदद|what can you/.test(s)){c.awaiting=null;return{lang:lang,text:r.help};}
+  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)){c.awaiting=null;return{lang:lang,text:r.schemes};}
+  c.awaiting=null;
   return{lang:lang,text:r.fallback};
 }
 function askMitra(text,byVoice){
   text=(text||"").trim();if(!text)return;
+  answerReady=false;
   S.chat.push({role:"user",text:text});
   setVoiceState("processing");
   var reply=mitraReply(text);
@@ -773,7 +896,21 @@ function askMitra(text,byVoice){
   /* Always show the reply as text too, so it is never lost if the
      phone has no voice installed for the language. */
   var lr=$("lastReply");if(lr){lr.innerHTML="<b>Mitra</b>"+esc(reply.text);lr.style.display="";}
-  speak(reply.text,reply.lang);
+  /* Voice-to-voice: if Mitra's reply asks a follow-up question, the
+     answer is spoken, not typed. Mitra speaks the question, then
+     listening starts by itself (or the big Speak-your-answer mic
+     pulses for one tap if permission is not granted yet). */
+  var isQuestion=!!S.ctx.awaiting||/[?？]/.test(reply.text);
+  if(isQuestion){
+    var bar=$("voiceAnswer");
+    if(bar&&bar.scrollIntoView)bar.scrollIntoView({block:"nearest"});
+  }
+  if(S.voiceOn===false){
+    setVoiceState("idle");
+    if(isQuestion)offerVoiceAnswer();
+    return;
+  }
+  speak(reply.text,reply.lang,null,false,isQuestion?function(){beginAutoListen();}:null);
 }
 function renderChat(){
   var el=$("chat");if(!el)return;
@@ -795,10 +932,12 @@ function micBlock(){
   '<div class="err" id="micErr" style="display:none"></div>'+
   '<p class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="stopSpeakBtn" style="display:none">⏹ '+esc(t("stop"))+'</button>'+
   '<button class="btn ghost" id="newConvBtn">↺ New conversation</button></p>'+
-  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
+  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. When Mitra asks a follow-up question, <b>just speak your answer</b> — listening starts by itself after the question, no typing needed. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
 }
 function bindMic(){
   var b=$("micBtn");if(b)b.onclick=startListening;
+  var ab=$("answerMicBtn");if(ab)ab.onclick=startListening;
+  var as=$("answerStopBtn");if(as)as.onclick=stopAllVoice;
   var st=$("stopSpeakBtn");if(st)st.onclick=stopAllVoice;
   var nc=$("newConvBtn");if(nc)nc.onclick=function(){stopAllVoice();S.chat=[];S.ctx={};save();renderChat();var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
 }
@@ -837,10 +976,16 @@ function viewHome(){
 }
 function viewMitra(){
   var sugg=["My monthly income is ₹15,000. How can I save?","I need a loan of two lakh rupees.","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ. ನಾನು ಹಣ ಉಳಿಸಬೇಕು.","मेरी आय ₹15,000 है, बचत कैसे करूँ?"];
+  var waiting=!!(S.ctx&&S.ctx.awaiting);
   return '<div class="card"><h2>🎙️ Mitra AI</h2>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
-  '<div class="row"><input class="grow" type="text" id="chatInput" placeholder="Or type your question here — ಕನ್ನಡ / English / हिन्दी" aria-label="Type your question">'+
-  '<button class="btn" id="chatSend">Send</button></div>'+
+  '<div class="voiceanswer" id="voiceAnswer">'+
+  '<button type="button" class="answermic'+(waiting?" ready":"")+'" id="answerMicBtn" aria-label="'+esc(t("speakAnswer"))+'">🎙️ '+esc(t("speakAnswer"))+'</button>'+
+  '<div class="answerhint"><b id="answerPrompt">'+esc(waiting?t("yourTurn"):t("answerByVoice"))+'</b>'+
+  '<span id="answerHint">'+esc(t("tapAnswer"))+'</span></div>'+
+  '<button type="button" id="answerStopBtn" style="display:none">⏹ '+esc(t("stopVoice"))+'</button></div>'+
+  '<div class="row chatrow"><input class="grow" type="text" id="chatInput" placeholder="Or type instead, only if you prefer — ಕನ್ನಡ / English / हिन्दी" aria-label="Type your question instead">'+
+  '<button class="btn ghost" id="chatSend">Send</button></div>'+
   '<h3>Try asking — tap 🔊 to hear, tap the question to ask Mitra</h3><div class="row">'+sugg.map(function(s){return '<span class="chipwrap"><button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>'+qListen(s,textLang(s))+'</span>';}).join("")+'</div>'+
   '<p class="mut small">Mitra remembers figures during this conversation and calculates with tested formulas. Educational guidance only — never share OTP, PIN or password.</p></div>';
 }
@@ -1028,7 +1173,9 @@ function render(){
     speak(screenQ(cur),S.lang);
   };});
   bindMic();bindDemo();bindModule();
-  if(cur==="mitra")renderChat();
+  if(cur==="mitra"){renderChat();
+    if(S.ctx&&S.ctx.awaiting&&voiceState==="idle")answerReady=true;
+    updateAnswerBar(voiceState);}
   if(cur==="budget")$("budgetOut").innerHTML=budgetOutHTML(S.budget.income||0,S.budget.cats||{});
   if(cur==="loan")$("loanOut").innerHTML=loanCompareHTML();
 }
@@ -1129,7 +1276,12 @@ document.addEventListener("click",function(e){
   if(btn.dataset.speakparts){
     try{speakParts(JSON.parse(decodeURIComponent(btn.dataset.speakparts)),btn,true);}catch(err){}
   }else{
-    speak(decodeURIComponent(btn.dataset.speak||""),btn.dataset.speaklang||S.lang,btn,true);
+    var spoken=decodeURIComponent(btn.dataset.speak||"");
+    /* Replaying one of Mitra's chat questions: when it finishes,
+       listen for the spoken answer, same as the first time. */
+    var chatQuestion=btn.closest&&btn.closest(".bub.mitra")&&/[?？]/.test(spoken);
+    speak(spoken,btn.dataset.speaklang||S.lang,btn,true,
+      chatQuestion?function(){beginAutoListen();}:null);
   }
 });
 var gsBtn=$("globalStop");if(gsBtn)gsBtn.onclick=stopAllVoice;
