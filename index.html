@@ -103,6 +103,12 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 #globalStop{position:fixed;right:14px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;display:none;align-items:center;gap:8px;min-height:60px;padding:12px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(185,28,28,.4)}
 .langrow button.voicetgl{border-color:#ffd166;color:#ffd166}
 .langrow button.voicetgl.on{background:#ffd166;color:var(--navy);border-color:#ffd166}
+.voicerow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.voicerow button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #ffd166;background:transparent;color:#ffd166;font-weight:800;cursor:pointer;font-size:15px}
+.voicerow button.speaking-now{background:var(--red);border-color:var(--red);color:#fff}
+#voiceStatus{color:#fff;font-size:14px;font-weight:700;opacity:.95}
+.knwarn{background:#fdecec;border:2px solid #e05252;color:#7a1414;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.55}
+.knwarn b{color:#7a1414}
 .optgroup{border-top:2px solid var(--line);margin-top:16px;padding-top:4px}
 .optgroup h4{margin:10px 0 2px;font-size:16px;color:var(--navy)}
 .optgroup .hint{color:var(--mut);font-size:14px;margin:2px 0 6px}
@@ -138,8 +144,15 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 <button id="voiceToggle" class="voicetgl on" aria-pressed="true">🔊 Voice: On</button>
 <span class="small" style="opacity:.9">🌐 Speak or type in ಕನ್ನಡ, English or हिन्दी — Mitra detects your language and replies in it. Buttons still work.</span>
 </div>
+<div class="voicerow">
+<button id="knVoiceTest" type="button">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ · Test Kannada voice</button>
+<span id="voiceStatus" aria-live="polite"></span>
+</div>
 </div></header>
 <div class="wrap">
+<div class="knwarn" id="knVoiceWarn" style="display:none" role="alert"><b>⚠️ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ.</b> ಅದಕ್ಕೆ ಮಿತ್ರ ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಲ್ಲ — ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಿದ್ರೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲ್ಲ, ಅರ್ಥ ಆಗಲ್ಲ.<br>
+<b>ಕನ್ನಡ ಧ್ವನಿ ಹಾಕೋದು ಹೇಗೆ:</b> ಫೋನ್ <b>Settings</b> → <b>Language / General management</b> → <b>Text-to-speech</b> → <b>Google Text-to-speech</b> → <b>Install voice data</b> → <b>ಕನ್ನಡ (Kannada)</b> ಆರಿಸಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. ಆಮೇಲೆ ಈ ಪೇಜ್ ಮತ್ತೆ ತೆಗೆಯಿರಿ, ಮೇಲೆ ಇರೋ <b>ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ</b> ಬಟನ್ ಒತ್ತಿ ಕೇಳಿ.<br>
+<b>No Kannada voice found on this phone,</b> so Mitra will not read Kannada in an English voice. Install it: <b>Settings → Language → Text-to-speech → Google Text-to-speech → Install voice data → Kannada</b>, then reopen this page and tap <b>Test Kannada voice</b> above.</div>
 <div class="banner"><b>Welcome to Money Mitra.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. <b>Every box on every screen also has a green 🎙️ mic beside it</b> — tap it, hear the question, then say your name, age, income, amount or answer instead of typing. Typing still works if you prefer. Enter your own income, expenses and savings — your entries are <b>saved on this device</b>, so they are here when you come back. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
@@ -254,7 +267,7 @@ function moneySummaryText(sm){
 function goalSummaryText(g){
   var pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
   var left=Math.max(0,g.target-g.saved);
-  if(S.lang==="kn")return "ಉಳಿತಾಯ ಗುರಿ "+g.name+". ಒಟ್ಟು "+rs(g.target)+". ಈಗಾಗಲೇ "+rs(g.saved)+" ಉಳಿಸಿದ್ದೀರಾ. ಅಂದ್ರೆ ಶೇಕಡಾ "+pct+". ಇನ್ನೂ "+rs(left)+" ಉಳಿಸಬೇಕು.";
+  if(S.lang==="kn")return "ಉಳಿತಾಯ ಗುರಿ "+g.name+". ಒಟ್ಟು "+rs(g.target)+". ಈಗಾಗಲೇ "+rs(g.saved)+" ಉಳಿಸಿದ್ದೀರಾ. ಅಂದ್ರೆ "+pct+" ಶೇಕಡಾ. ಇನ್ನೂ "+rs(left)+" ಉಳಿಸಬೇಕು.";
   if(S.lang==="hi")return "बचत लक्ष्य "+g.name+": "+rs(g.target)+" में से "+rs(g.saved)+" बचाया, यानी "+pct+" प्रतिशत। अभी "+rs(left)+" और बचाना है।";
   return "Savings goal "+g.name+": "+rs(g.saved)+" saved of "+rs(g.target)+", that is "+pct+" percent. "+rs(left)+" still to save.";
 }
@@ -611,10 +624,34 @@ function spokenNumber(numStr,lang){
 function speechText(text,lang){
   var t=String(text);
   if(lang==="kn"){
+    /* Natural spoken Kannada only: no English word reaches the voice.
+       Every English term is replaced by its Kannada word, or written
+       in Kannada script the way Karnataka speakers say it. */
     t=t.replace(/cybercrime\.gov\.in/gi,"ಸೈಬರ್ ಕ್ರೈಮ್ ಡಾಟ್ ಗವ್ ಡಾಟ್ ಇನ್")
-       .replace(/\bEMI\b/g,"ಇ ಎಂ ಐ").replace(/\bOTP\b/g,"ಒ ಟಿ ಪಿ")
-       .replace(/\bPIN\b/g,"ಪಿನ್").replace(/\bUPI\b/g,"ಯು ಪಿ ಐ")
-       .replace(/\bKYC\b/g,"ಕೆ ವೈ ಸಿ").replace(/\bAI\b/g,"ಎ ಐ")
+       .replace(/\bEMI\b/gi,"ಇ ಎಂ ಐ").replace(/\bOTP\b/gi,"ಒ ಟಿ ಪಿ")
+       .replace(/\bPIN\b/gi,"ಪಿನ್").replace(/\bUPI\b/gi,"ಯು ಪಿ ಐ")
+       .replace(/\bKYC\b/gi,"ಕೆ ವೈ ಸಿ").replace(/\bAI\b/gi,"ಎ ಐ")
+       .replace(/\bATM\b/gi,"ಎ ಟಿ ಎಂ").replace(/\bSMS\b/gi,"ಎಸ್ ಎಂ ಎಸ್")
+       .replace(/\bIFSC\b/gi,"ಐ ಎಫ್ ಎಸ್ ಸಿ").replace(/\bPM\b/g,"ಪಿ ಎಂ")
+       .replace(/\bbudget\b/gi,"ಬಜೆಟ್").replace(/\bloans?\b/gi,"ಸಾಲ")
+       .replace(/\bbank\b/gi,"ಬ್ಯಾಂಕ್").replace(/\baccounts?\b/gi,"ಖಾತೆ")
+       .replace(/\bsavings?\b/gi,"ಉಳಿತಾಯ").replace(/\bincome\b/gi,"ಆದಾಯ")
+       .replace(/\bexpenses?\b/gi,"ಖರ್ಚು").replace(/\binterest\b/gi,"ಬಡ್ಡಿ")
+       .replace(/\bschemes?\b/gi,"ಯೋಜನೆ").replace(/\bgovernment\b/gi,"ಸರ್ಕಾರ")
+       .replace(/\binsurance\b/gi,"ವಿಮೆ").replace(/\bpension\b/gi,"ಪಿಂಚಣಿ")
+       .replace(/\bpassword\b/gi,"ಪಾಸ್‌ವರ್ಡ್").replace(/\bmobile\b/gi,"ಮೊಬೈಲ್")
+       .replace(/\bphone\b/gi,"ಫೋನ್").replace(/\bmessages?\b/gi,"ಮೆಸೇಜ್")
+       .replace(/\b(scam|fraud)\b/gi,"ಮೋಸ").replace(/\bhelpline\b/gi,"ಸಹಾಯವಾಣಿ")
+       .replace(/\ballow\b/gi,"ಅಲೌ").replace(/\bchrome\b/gi,"ಕ್ರೋಮ್")
+       .replace(/\bgoogle\b/gi,"ಗೂಗಲ್").replace(/\bsettings?\b/gi,"ಸೆಟ್ಟಿಂಗ್ಸ್")
+       .replace(/\brupees?\b/gi,"ರೂಪಾಯಿ").replace(/\blakhs?\b/gi,"ಲಕ್ಷ")
+       .replace(/\bthousand\b/gi,"ಸಾವಿರ").replace(/\bcrores?\b/gi,"ಕೋಟಿ")
+       .replace(/\bmonths?\b/gi,"ತಿಂಗಳು").replace(/\byears?\b/gi,"ವರ್ಷ")
+       .replace(/\bmitra\b/gi,"ಮಿತ್ರ").replace(/\bmoney\b/gi,"ಮನಿ")
+       .replace(/\bkannada\b/gi,"ಕನ್ನಡ").replace(/\benglish\b/gi,"ಇಂಗ್ಲಿಷ್")
+       .replace(/\bhindi\b/gi,"ಹಿಂದಿ").replace(/\bonline\b/gi,"ಆನ್‌ಲೈನ್")
+       .replace(/\bapp\b/gi,"ಆಪ್").replace(/\bok\b/gi,"ಓಕೆ")
+       .replace(/\bvoice\b/gi,"ಧ್ವನಿ").replace(/\bfinding\b/gi,"ಹುಡುಕ್ತಿದ್ದೀನಿ")
        .replace(/&/g," ಮತ್ತು ");
   }else if(lang==="hi"){
     t=t.replace(/cybercrime\.gov\.in/gi,"साइबर क्राइम डॉट गव डॉट इन")
@@ -623,7 +660,11 @@ function speechText(text,lang){
        .replace(/\bKYC\b/g,"के वाई सी").replace(/\bAI\b/g,"ए आई")
        .replace(/&/g," और ");
   }
-  /* Money first: ₹15,000 -> "ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ". */
+  /* ₹2 ಲಕ್ಷ / ₹2 लाख first, so the unit stays before ರೂಪಾಯಿ. */
+  t=t.replace(/₹\s*(\d(?:[\d,]*\d)?)\s*(ಲಕ್ಷ|ಕೋಟಿ|ಸಾವಿರ|लाख|करोड़|हज़ार)/g,function(m,num,unit){
+    return spokenNumber(num,lang)+" "+unit+(lang==="kn"?" ರೂಪಾಯಿ":lang==="hi"?" रुपये":" rupees");
+  });
+  /* Money: ₹15,000 -> "ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ". */
   t=t.replace(/₹\s*(\d(?:[\d,]*\d)?(?:\.\d+)?)/g,function(m,num){
     var w=spokenNumber(num,lang);
     return lang==="kn"?w+" ರೂಪಾಯಿ":lang==="hi"?w+" रुपये":w+" rupees";
@@ -637,6 +678,10 @@ function speechText(text,lang){
   if(lang==="kn"||lang==="hi"){
     t=t.replace(/\d(?:[\d,]*\d)?(?:\.\d+)?/g,function(num){return spokenNumber(num,lang);});
   }
+  /* Emoji and symbols are never spoken. */
+  t=t.replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g," ")
+     .replace(/[\u2600-\u27BF\uFE0F\u00B7|\\/#*_=<>{}\[\]~^`]/g," ")
+     .replace(/[“”‘’"]/g," ");
   return t.replace(/\s+/g," ").trim();
 }
 /* Split into short spoken chunks: one idea at a time, with a pause
@@ -648,10 +693,10 @@ function speechChunks(text,lang){
   var chunks=[];
   sentences.forEach(function(sent){
     sent=sent.trim();if(!sent)return;
-    if(sent.length<=110){chunks.push(sent);return;}
+    if(sent.length<=95){chunks.push(sent);return;}
     var pieces=sent.replace(/([,;:—–])\s+/g,"$1\u0001").split("\u0001"),cur="";
     pieces.forEach(function(pc){
-      if(cur&&(cur.length+pc.length)>95){chunks.push(cur.trim());cur=pc;}
+      if(cur&&(cur.length+pc.length)>85){chunks.push(cur.trim());cur=pc;}
       else cur=cur?cur+" "+pc:pc;
     });
     if(cur.trim())chunks.push(cur.trim());
@@ -664,26 +709,148 @@ function speechChunks(text,lang){
   });
   return merged.map(function(c){return{text:c,lang:lang};});
 }
+/* Native voice selection — strict Kannada rule: Kannada is NEVER
+   pronounced with an English/default voice. Browsers load the voice
+   list asynchronously and often in pieces: getVoices() may first
+   return an empty or English-only list, with the Kannada voice
+   arriving later via voiceschanged. So the first Kannada speech
+   waits until the list has SETTLED — no change for a quiet period
+   after the last voiceschanged addition (polled too, because some
+   Android browsers fire the event unreliably), capped by a deadline
+   so it never hangs. If no real Kannada voice exists even then,
+   Kannada chunks are skipped and install guidance is shown instead
+   of letting a default voice read Kannada script. */
+var voiceCache=[],voicesLoaded=false,voiceWaiters=[],knWarnForced=false;
+var voiceSignature=null,voicesSettled=false,voiceWaitStartedAt=0,voiceRearmed=false;
+var voiceSettleTimer=null,voiceDeadlineTimer=null,voicePollTimer=null;
+var VOICE_QUIET_MS=1500;    /* quiet period after the last list change */
+var VOICE_MIN_WAIT_MS=3000; /* never settle before this, however quiet:
+                               late voiceschanged additions land here */
+var VOICE_DEADLINE_MS=7000; /* hard cap on waiting for the full list */
+function flushVoiceWaiters(){
+  var keep=[];
+  voiceWaiters.forEach(function(w){
+    if(voicesSettled||(!w.needKn&&voicesLoaded))w.fire();
+    else keep.push(w);
+  });
+  voiceWaiters=keep;
+}
+function settleVoices(){
+  if(voicesSettled)return;
+  voicesSettled=true;
+  if(voiceSettleTimer){clearTimeout(voiceSettleTimer);voiceSettleTimer=null;}
+  if(voiceDeadlineTimer){clearTimeout(voiceDeadlineTimer);voiceDeadlineTimer=null;}
+  if(voicePollTimer){clearInterval(voicePollTimer);voicePollTimer=null;}
+  flushVoiceWaiters();
+  updateVoiceStatus();
+}
+function refreshVoices(){
+  if(!("speechSynthesis" in window))return voiceCache;
+  if(!voiceWaitStartedAt)voiceWaitStartedAt=Date.now();
+  var v=[];
+  try{v=window.speechSynthesis.getVoices()||[];}catch(e){}
+  var sig=v.map(function(x){return (x.name||"")+"|"+(x.lang||"")+"|"+(x.voiceURI||"");}).join("\n");
+  if(sig!==voiceSignature){
+    voiceSignature=sig;
+    voiceCache=v;
+    voicesLoaded=v.length>0;
+    if(!voicesSettled&&v.length){
+      /* The list just changed (possibly a late Kannada addition):
+         restart the quiet period so speech waits for any further
+         additions instead of using this partial list. An empty
+         list never settles this way — the deadline covers it. */
+      if(voiceSettleTimer)clearTimeout(voiceSettleTimer);
+      var minLeft=VOICE_MIN_WAIT_MS-(Date.now()-voiceWaitStartedAt);
+      voiceSettleTimer=setTimeout(settleVoices,Math.max(VOICE_QUIET_MS,minLeft));
+    }
+    /* After settling, late additions still refresh the cache (and
+       clear the no-Kannada-voice warning if one finally arrives);
+       pickVoice then uses the best voice for the next chunk. */
+  }
+  if(!voicesSettled){
+    if(!voiceDeadlineTimer)voiceDeadlineTimer=setTimeout(settleVoices,VOICE_DEADLINE_MS);
+    if(!voicePollTimer)voicePollTimer=setInterval(refreshVoices,300);
+  }
+  flushVoiceWaiters();
+  updateVoiceStatus();
+  return voiceCache;
+}
+function ensureVoices(cb,needKn){
+  if(!("speechSynthesis" in window)){cb();return;}
+  refreshVoices();
+  if(needKn&&voicesSettled&&!pickVoice("kn-IN")&&!voiceRearmed){
+    /* Settled with no Kannada voice, but some browsers only load
+       their voice engine after the first user gesture. Re-wait once
+       for late additions before declaring Kannada unavailable. */
+    voiceRearmed=true;voicesSettled=false;
+    voiceWaitStartedAt=Date.now()-(VOICE_MIN_WAIT_MS-2500);
+    if(voiceSettleTimer)clearTimeout(voiceSettleTimer);
+    voiceSettleTimer=setTimeout(settleVoices,2500);
+    refreshVoices(); /* restarts deadline + polling */
+    updateVoiceStatus();
+  }
+  if(voicesSettled||(!needKn&&voicesLoaded)){cb();return;}
+  var w={needKn:!!needKn,done:false,timer:null,fire:function(){
+    if(w.done)return;w.done=true;
+    if(w.timer)clearTimeout(w.timer);
+    cb();
+  }};
+  voiceWaiters.push(w);
+  /* English/Hindi keep the old short wait. Kannada waits for the
+     settled list (deadline-capped in refreshVoices); the longer cap
+     here is only a safety net, and speakParts still refuses to
+     speak Kannada without a real Kannada voice after it. */
+  w.timer=setTimeout(w.fire,needKn?VOICE_DEADLINE_MS+1000:1500);
+}
 function pickVoice(langCode){
-  if(!("speechSynthesis" in window))return null;
-  var voices=window.speechSynthesis.getVoices()||[];
-  if(!voices.length)return null;
+  if(!voiceCache.length)return null;
   var pref=langCode.toLowerCase(),base=pref.slice(0,2);
-  var nameHint=base==="kn"?"kannada":base==="hi"?"hindi":"english";
+  var nameHints=base==="kn"?["kannada","ಕನ್ನಡ"]:base==="hi"?["hindi","हिन्दी","हिंदी"]:["english"];
   var best=null,bestScore=-1;
-  voices.forEach(function(v){
-    var vl=(v.lang||"").toLowerCase().replace("_","-"),score=0;
-    if(vl===pref)score+=100;
-    else if(vl.indexOf(base+"-")===0||vl===base)score+=70;
-    if((v.name||"").toLowerCase().indexOf(nameHint)>=0)score+=40;
+  voiceCache.forEach(function(v){
+    var vl=(v.lang||"").toLowerCase().replace("_","-");
+    var name=(v.name||"").toLowerCase();
+    var langMatch=vl===pref||vl.indexOf(base+"-")===0||vl===base;
+    var nameMatch=nameHints.some(function(h){return name.indexOf(h)>=0;});
+    /* A voice qualifies only if it truly is this language: its lang
+       tag says so, or its name does (Google ಕನ್ನಡ, Microsoft Kannada).
+       An English voice never qualifies for Kannada. */
+    if(!langMatch&&!nameMatch)return;
+    var score=0;
+    if(vl===pref)score+=200;               /* exact kn-IN / hi-IN / en-IN */
+    else if(langMatch)score+=150;
+    if(nameMatch)score+=80;
+    if(name.indexOf("google")>=0)score+=30; /* Google ಕನ್ನಡ: native quality */
+    if(name.indexOf("microsoft")>=0)score+=25;
+    if(/natural|neural|online|premium/.test(name))score+=20;
     if(v.localService)score+=5;
     if(score>bestScore){bestScore=score;best=v;}
   });
-  /* Never read Kannada/Hindi with an English voice: if no matching
-     voice exists, leave voice unset and let the browser use the
-     utterance lang (kn-IN) to find one. */
-  return bestScore>=40?best:null;
+  return best;
 }
+function kannadaVoiceMissing(){
+  /* Only judge once the full voice list has settled — a partial
+     early list without Kannada proves nothing. */
+  return voicesSettled&&!pickVoice("kn-IN");
+}
+function updateVoiceStatus(){
+  var st=$("voiceStatus"),warn=$("knVoiceWarn");
+  if(!st&&!warn)return;
+  var kv=pickVoice("kn-IN");
+  if(st){
+    if(kv&&voicesSettled)st.textContent="✅ ಕನ್ನಡ ಧ್ವನಿ: "+kv.name+" ("+(kv.lang||"kn-IN")+")";
+    else if(kv)st.textContent="ಕನ್ನಡ ಧ್ವನಿ ಸಿಕ್ಕಿದೆ, ಪೂರ್ತಿ ಪಟ್ಟಿಗಾಗಿ ಕಾಯ್ತಿದ್ದೀನಿ… · Kannada voice found — waiting for the full voice list…";
+    else if(!voicesSettled)st.textContent="ಕನ್ನಡ ಧ್ವನಿ ಹುಡುಕ್ತಿದ್ದೀನಿ… · Finding Kannada voice…";
+    else st.textContent="⚠️ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ · No Kannada voice on this phone";
+  }
+  if(warn){
+    var show=kannadaVoiceMissing()&&(S.lang==="kn"||knWarnForced);
+    warn.style.display=show?"":"none";
+  }
+}
+/* Sample for native listeners to judge: a natural spoken-Kannada
+   financial explanation, numbers as Kannada words, no English. */
+var KN_VOICE_TEST="ನಮಸ್ಕಾರ. ನಾನು ಮಿತ್ರ. ನಿಮ್ಮ ತಿಂಗಳ ಸಂಬಳ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ ಅಂತ ಇಟ್ಟುಕೊಳ್ಳೋಣ. ಅದರಲ್ಲಿ ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಉಳಿತಾಯಕ್ಕೆ ಬೇರೆ ಇಡಿ. ಸಾಲ ತಗೊಂಡ್ರೆ, ಕಂತು ಕಟ್ಟೋ ಮುಂಚೆ ಬಡ್ಡಿ ಎಷ್ಟು ಅಂತ ಚೆನ್ನಾಗಿ ಕೇಳಿ ತಿಳ್ಕೊಳ್ಳಿ. ಯಾರಾದ್ರೂ ಒ ಟಿ ಪಿ ಕೇಳಿದ್ರೆ, ಎಂದೂ ಹೇಳಬೇಡಿ.";
 /* SPEECH-CLEAR-END */
 
 var speakQueue=[],speakingBtn=null,speakSeq=0,speakDoneCb=null,utterWatchTimer=null;
@@ -713,7 +880,28 @@ function speakParts(parts,btn,force,onDone){
     btn.classList.add("speaking-now");
   }
   setVoiceState("speaking");
-  speakNext(seq);
+  /* Kannada script anywhere in the queue — even in a part labelled
+     English — counts as Kannada speech and gets the strict rule. */
+  var needKn=speakQueue.some(function(c){
+    return c.lang==="kn"||/[ಀ-೿]/.test(c.text);
+  });
+  /* First Kannada speech waits for the FULL voice list to settle,
+     including late voiceschanged additions, so the native Kannada
+     voice is chosen before the first word, not after it. */
+  ensureVoices(function(){
+    if(seq!==speakSeq)return;
+    if(needKn&&!pickVoice("kn-IN")){
+      /* Still no real Kannada voice after waiting for the full
+         list: never read Kannada script in an English/default
+         voice. Skip those chunks, show how to install the Kannada
+         voice instead; the answer mic still opens via onDone. */
+      speakQueue=speakQueue.filter(function(c){
+        return c.lang!=="kn"&&!/[ಀ-೿]/.test(c.text);
+      });
+      knWarnForced=true;updateVoiceStatus();
+    }
+    speakNext(seq);
+  },needKn);
 }
 function speakNext(seq){
   if(seq!==speakSeq)return;
@@ -728,22 +916,34 @@ function speakNext(seq){
     return;
   }
   var partLang=part.lang||S.lang;
+  /* Kannada script is Kannada speech whatever the part was labelled. */
+  if(/[ಀ-೿]/.test(part.text))partLang="kn";
   var text=speechText(part.text,partLang);
+  /* Re-check the live list per chunk: a Kannada voice that arrived
+     late (after settling) is used from the next chunk on. */
+  refreshVoices();
+  var m=pickVoice(SPEECH[partLang]||"en-IN");
+  if(partLang==="kn"&&!m){
+    /* HARD RULE: no real Kannada voice, no Kannada utterance.
+       Never fall through to the browser's English/default voice. */
+    knWarnForced=true;updateVoiceStatus();
+    speakNext(seq);
+    return;
+  }
   var u=new SpeechSynthesisUtterance(text);
   currentUtterance=u; /* retained: Chrome may drop speech if the utterance is GC'd */
   u.lang=SPEECH[partLang]||"en-IN";
   /* Kannada a little slower and at natural pitch, so every word is
      clear; Hindi/English slightly slower than default too. */
-  u.rate=partLang==="kn"?0.82:partLang==="hi"?0.88:0.92;
+  u.rate=partLang==="kn"?0.85:partLang==="hi"?0.88:0.92;
   u.pitch=1.0;
-  var m=pickVoice(u.lang);
   if(m)u.voice=m;
   var done=false;
   var advance=function(){if(done)return;done=true;
     if(utterWatchTimer){clearTimeout(utterWatchTimer);utterWatchTimer=null;}
     if(currentUtterance===u)currentUtterance=null;
     /* Short pause between chunks so sentences do not run together. */
-    var pause=speakQueue.length?(partLang==="kn"?260:160):0;
+    var pause=speakQueue.length?(partLang==="kn"?300:160):0;
     if(pause)setTimeout(function(){speakNext(seq);},pause);
     else speakNext(seq);};
   u.onend=advance;u.onerror=advance;
@@ -771,8 +971,13 @@ function stopSpeakingOnly(){
   currentUtterance=null;restoreSpeakBtn();
 }
 if("speechSynthesis" in window){
-  /* Voice list loads asynchronously; refresh it so Kannada/Hindi voices are found. */
-  window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();};
+  /* Voice list loads asynchronously, often in pieces; every
+     voiceschanged addition refreshes the cache and restarts the
+     settle wait, so first Kannada speech uses the full list. */
+  if(window.speechSynthesis.addEventListener)
+    window.speechSynthesis.addEventListener("voiceschanged",refreshVoices);
+  else
+    window.speechSynthesis.onvoiceschanged=function(){refreshVoices();};
 }
 function stopAllVoice(){
   if(recogTarget){resetFieldMic(recogTarget);recogTarget=null;}
@@ -2305,6 +2510,7 @@ function render(){
     vt.classList.toggle("on",S.voiceOn!==false);
     vt.setAttribute("aria-pressed",S.voiceOn!==false?"true":"false");}
   $("tagline").textContent=t("tag");
+  updateVoiceStatus();
   $("tabs").innerHTML=MODS.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'">'+m[1]+" "+esc(t(m[0]))+'</button>';}).join("");
   var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
   $("bottomnav").innerHTML=bn.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("");
@@ -2442,7 +2648,21 @@ if(vtBtn)vtBtn.onclick=function(){
   render();
   if(S.voiceOn)speak(lbl("voiceOnMsg"),S.lang,null,true);
 };
-if("speechSynthesis" in window)window.speechSynthesis.getVoices();
+var knTestBtn=$("knVoiceTest");
+if(knTestBtn)knTestBtn.onclick=function(){
+  if(speakingBtn===knTestBtn){stopAllVoice();return;}
+  knWarnForced=true;
+  /* Wait for the full, settled voice list first (needKn=true);
+     if no Kannada voice exists even then, speakParts shows the
+     install guidance instead of using an English voice. */
+  ensureVoices(function(){
+    updateVoiceStatus();
+    speak(KN_VOICE_TEST,"kn",knTestBtn,true);
+  },true);
+};
+refreshVoices();
+setTimeout(refreshVoices,800);
+setTimeout(refreshVoices,2500);
 render();
 </script>
 </body>
