@@ -79,7 +79,19 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 .bottomnav button{min-height:58px;border:0;background:none;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 2px}
 .bottomnav button .ic{display:block;font-size:22px}
 .bottomnav button.on{color:var(--green)}
-@media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:40px}h1{font-size:36px}}
+.listenbtn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:12px 22px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(11,42,74,.25)}
+.listenbtn:active{transform:scale(.98)}
+.listenbtn.speaking-now{background:var(--red)}
+.qlabel{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.qlabel label.f{margin:0;flex:1}
+.qlisten{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2px solid var(--navy);background:var(--softblue);font-size:22px;cursor:pointer;line-height:1}
+.qlisten.speaking-now{background:var(--red);border-color:var(--red)}
+.chipwrap{display:inline-flex;align-items:center;gap:6px}
+.bub .listenbtn{min-height:44px;padding:7px 16px;font-size:15px;margin-top:8px;box-shadow:none}
+#globalStop{position:fixed;right:14px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;display:none;align-items:center;gap:8px;min-height:60px;padding:12px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(185,28,28,.4)}
+.langrow button.voicetgl{border-color:#ffd166;color:#ffd166}
+.langrow button.voicetgl.on{background:#ffd166;color:var(--navy);border-color:#ffd166}
+@media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:40px}h1{font-size:36px}#globalStop{bottom:24px}}
 </style>
 </head>
 <body>
@@ -88,21 +100,23 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 <p class="tag" id="tagline">Your money friend — talk, plan and stay safe.</p>
 <div class="langrow" role="group" aria-label="Language">
 <button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
-<span class="small" style="opacity:.9">Voice language follows this choice.</span>
+<button id="voiceToggle" class="voicetgl on" aria-pressed="true">🔊 Voice: On</button>
+<span class="small" style="opacity:.9">Voice language follows this choice. Every question is spoken aloud.</span>
 </div>
 </div></header>
 <div class="wrap">
-<div class="banner"><b>Public voice-testing demo.</b> Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
+<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
 </div>
+<button id="globalStop" aria-label="Stop voice">⏹ Stop voice</button>
 <nav class="bottomnav" id="bottomnav"></nav>
 <script>
 "use strict";
 /* State persists only in this visitor's browser (localStorage), as labelled. */
 var LS="moneyMitraVoiceDemo.v1";
-var S={lang:"en",demo:false,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{}};
+var S={lang:"en",demo:false,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
@@ -110,13 +124,99 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function $(id){return document.getElementById(id);}
 var SPEECH={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
 var T={
-en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra"},
-kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ವಂಚನೆ ಸುರಕ್ಷತೆ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ — ಮಾತನಾಡಿ, ಯೋಜಿಸಿ, ಸುರಕ್ಷಿತವಾಗಿರಿ.",talk:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ಮಾತನಾಡಿ",processing:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಅಡ್ಡಿಪಡಿಸಲು ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ"},
-hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है"}};
+en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off"},
+kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ವಂಚನೆ ಸುರಕ್ಷತೆ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ — ಮಾತನಾಡಿ, ಯೋಜಿಸಿ, ಸುರಕ್ಷಿತವಾಗಿರಿ.",talk:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ಮಾತನಾಡಿ",processing:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಅಡ್ಡಿಪಡಿಸಲು ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್"},
+hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद"}};
 function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
 var MODS=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]];
 var cur="home";
 function summary(){var inc=0,exp=0;S.records.forEach(function(r){if(r.kind==="income")inc+=r.amount;else exp+=r.amount;});return{income:inc,expenses:exp,remaining:inc-exp};}
+
+/* ---- Listen buttons: voice on every question, result and card ---- */
+function listenBtn(text,lang,label){
+  return '<button type="button" class="listenbtn" data-speak="'+encodeURIComponent(text)+'" data-speaklang="'+(lang||S.lang)+'" aria-label="'+esc(t("listen"))+'">🔊 '+esc(label||t("listen"))+'</button>';
+}
+function listenPartsBtn(parts,label){
+  return '<button type="button" class="listenbtn" data-speakparts="'+encodeURIComponent(JSON.stringify(parts))+'" aria-label="'+esc(t("listen"))+'">🔊 '+esc(label||t("listen"))+'</button>';
+}
+function qListen(text,lang){
+  return '<button type="button" class="qlisten" data-speak="'+encodeURIComponent(text)+'" data-speaklang="'+(lang||S.lang)+'" aria-label="'+esc(t("listen"))+': '+esc(text)+'">🔊</button>';
+}
+function qLabel(forId,labelText,speakText,lang){
+  return '<div class="qlabel"><label class="f" for="'+forId+'">'+esc(labelText)+'</label>'+qListen(speakText||labelText,lang)+'</div>';
+}
+/* The main question of each screen, spoken when the screen opens
+   (Voice On) and readable any time with its big Listen button. */
+var SCREEN_Q={
+home:{en:"Welcome to Money Mitra. What would you like to do today? Tap the big microphone and talk to Mitra, or choose savings, budget, loan, government schemes, scam safety, or learning below.",
+kn:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ? ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ, ಅಥವಾ ಕೆಳಗೆ ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ವಂಚನೆ ಸುರಕ್ಷತೆ ಅಥವಾ ಕಲಿಕೆ ಆಯ್ಕೆ ಮಾಡಿ.",
+hi:"मनी मित्र में आपका स्वागत है। आज आप क्या करना चाहते हैं? बड़ा माइक दबाकर मित्र से बात करें, या नीचे बचत, बजट, ऋण, सरकारी योजनाएँ, धोखाधड़ी सुरक्षा या सीखना चुनें।"},
+mitra:{en:"Talk to Mitra. Tap the big microphone and tell me everything in one sentence. For example: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. I will make your full plan at once.",
+kn:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ. ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ, ಎಲ್ಲವನ್ನೂ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ನಾನು ಒಂದೇ ಬಾರಿಗೆ ಪೂರ್ಣ ಯೋಜನೆ ಮಾಡುತ್ತೇನೆ.",
+hi:"मित्र से बात करें। बड़ा माइक दबाएँ और सब कुछ एक ही वाक्य में बताएँ। जैसे: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। मैं एक बार में आपकी पूरी योजना बनाऊँगा।"},
+savings:{en:"Savings. What are you saving for, and how much do you want to save? Give your goal a name, a target amount, and how much you have already saved.",
+kn:"ಉಳಿತಾಯ. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರಿ, ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ? ನಿಮ್ಮ ಗುರಿಗೆ ಹೆಸರು, ಗುರಿ ಮೊತ್ತ ಮತ್ತು ಈಗಾಗಲೇ ಉಳಿಸಿರುವ ಮೊತ್ತ ನೀಡಿ.",
+hi:"बचत। आप किसके लिए बचत कर रहे हैं, और कितना बचाना चाहते हैं? अपने लक्ष्य का नाम, लक्ष्य रकम और अब तक की बचत बताएँ।"},
+budget:{en:"Budget planner. How much is your monthly income, and how much will you keep for food, household, education, health, transport and savings? First keep money for food, health and education. Then save. Then spend what is left.",
+kn:"ಬಜೆಟ್ ಯೋಜನೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಎಷ್ಟು? ಆಹಾರ, ಮನೆ, ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಸಾರಿಗೆ ಮತ್ತು ಉಳಿತಾಯಕ್ಕೆ ಎಷ್ಟು ಇಡುತ್ತೀರಿ? ಮೊದಲು ಆಹಾರ, ಆರೋಗ್ಯ, ಶಿಕ್ಷಣಕ್ಕೆ ಹಣ ಇಡಿ. ನಂತರ ಉಳಿಸಿ. ಉಳಿದದ್ದನ್ನು ಖರ್ಚು ಮಾಡಿ.",
+hi:"बजट योजना। आपकी मासिक आय कितनी है? भोजन, घर, शिक्षा, स्वास्थ्य, यात्रा और बचत के लिए कितना रखेंगे? पहले भोजन, स्वास्थ्य और शिक्षा के लिए पैसे रखें। फिर बचत करें। बचा हुआ खर्च करें।"},
+loan:{en:"Loan and EMI. How much loan do you need, what yearly interest rate did the lender quote, and for how many months? Compare two options. Remember, a flat rate costs much more than the same reducing rate.",
+kn:"ಸಾಲ ಮತ್ತು EMI. ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು, ಸಾಲದಾತರು ಎಷ್ಟು ವಾರ್ಷಿಕ ಬಡ್ಡಿ ಹೇಳಿದರು, ಎಷ್ಟು ತಿಂಗಳುಗಳಿಗೆ? ಎರಡು ಆಯ್ಕೆಗಳನ್ನು ಹೋಲಿಸಿ. ಫ್ಲಾಟ್ ದರವು ಅದೇ ರಿಡ್ಯೂಸಿಂಗ್ ದರಕ್ಕಿಂತ ಹೆಚ್ಚು ವೆಚ್ಚವಾಗುತ್ತದೆ ಎಂದು ನೆನಪಿಡಿ.",
+hi:"ऋण और EMI। आपको कितना ऋण चाहिए, ऋणदाता ने कितनी सालाना ब्याज दर बताई, और कितने महीनों के लिए? दो विकल्पों की तुलना करें। याद रखें, फ्लैट दर उसी रिड्यूसिंग दर से कहीं ज़्यादा महँगी पड़ती है।"},
+schemes:{en:"Government schemes. Answer a few questions. What is your age? What is your occupation? Do you have a bank account? Then tap Find my schemes, and I will read out which schemes may fit your family.",
+kn:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು. ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ. ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು? ನಿಮ್ಮ ಉದ್ಯೋಗ ಏನು? ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆಯೇ? ನಂತರ ನನ್ನ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ ಒತ್ತಿ, ಯಾವ ಯೋಜನೆಗಳು ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಹೊಂದಬಹುದು ಎಂದು ಹೇಳುತ್ತೇನೆ.",
+hi:"सरकारी योजनाएँ। कुछ सवालों के जवाब दें। आपकी उम्र क्या है? आपका काम क्या है? क्या आपके पास बैंक खाता है? फिर मेरी योजनाएँ खोजें दबाएँ, मैं बताऊँगा कौन सी योजनाएँ आपके परिवार के लिए हो सकती हैं।"},
+scam:{en:"Scam safety. Did someone ask for your OTP, PIN or password? A real bank will never ask. Paste the suspicious message here and tap Check this message. If money is lost, call 1930 immediately.",
+kn:"ವಂಚನೆ ಸುರಕ್ಷತೆ. ಯಾರಾದರೂ ನಿಮ್ಮ OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಿದರಾ? ನಿಜವಾದ ಬ್ಯಾಂಕ್ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಹಾಕಿ, ಈ ಸಂದೇಶವನ್ನು ಪರೀಕ್ಷಿಸಿ ಒತ್ತಿ. ಹಣ ಕಳೆದುಹೋದರೆ ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ.",
+hi:"धोखाधड़ी सुरक्षा। क्या किसी ने आपका OTP, PIN या पासवर्ड माँगा? असली बैंक कभी नहीं माँगता। संदिग्ध संदेश यहाँ डालकर यह संदेश जाँचें दबाएँ। पैसे गए हों तो तुरंत 1930 पर कॉल करें।"},
+learn:{en:"Learning centre. Choose a lesson, tap Listen to hear it, then answer the quiz question. You can hear every question and every option, and replay it any time.",
+kn:"ಕಲಿಕಾ ಕೇಂದ್ರ. ಒಂದು ಪಾಠ ಆಯ್ಕೆ ಮಾಡಿ, ಕೇಳಲು ಕೇಳಿ ಒತ್ತಿ, ನಂತರ ರಸಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿ. ಪ್ರತಿ ಪ್ರಶ್ನೆ ಮತ್ತು ಪ್ರತಿ ಆಯ್ಕೆಯನ್ನು ಕೇಳಬಹುದು, ಮತ್ತೆ ಮತ್ತೆ ಕೇಳಬಹುದು.",
+hi:"सीखने का केंद्र। एक पाठ चुनें, सुनने के लिए सुनें दबाएँ, फिर प्रश्न का जवाब दें। हर प्रश्न और हर विकल्प सुना जा सकता है, और फिर से भी सुना जा सकता है।"}};
+function screenQ(mod){var q=SCREEN_Q[mod]||SCREEN_Q.home;return q[S.lang]||q.en;}
+var CAT_L10N={Food:{kn:"ಆಹಾರ",hi:"भोजन"},Household:{kn:"ಮನೆ ಖರ್ಚು",hi:"घर खर्च"},Education:{kn:"ಶಿಕ್ಷಣ",hi:"शिक्षा"},Healthcare:{kn:"ಆರೋಗ್ಯ",hi:"स्वास्थ्य"},Transport:{kn:"ಸಾರಿಗೆ",hi:"यात्रा"},Farming:{kn:"ಕೃಷಿ",hi:"खेती"},Savings:{kn:"ಉಳಿತಾಯ",hi:"बचत"},Other:{kn:"ಇತರೆ",hi:"अन्य"}};
+function catName(c){return (CAT_L10N[c]&&CAT_L10N[c][S.lang])||c;}
+function textLang(text){if(/[ಀ-೿]/.test(text))return "kn";if(/[ऀ-ॿ]/.test(text))return "hi";return "en";}
+/* Spoken form questions, in the selected language. */
+var VOICE_LBL={
+goalName:{en:"Goal name. What are you saving for? For example, emergency fund.",kn:"ಗುರಿಯ ಹೆಸರು. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರಿ? ಉದಾಹರಣೆಗೆ ತುರ್ತು ನಿಧಿ.",hi:"लक्ष्य का नाम। आप किसके लिए बचत कर रहे हैं? जैसे आपातकालीन कोष।"},
+goalTarget:{en:"Target amount in rupees. How much do you want to save in total?",kn:"ಗುರಿ ಮೊತ್ತ ರೂಪಾಯಿಗಳಲ್ಲಿ. ಒಟ್ಟು ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ?",hi:"लक्ष्य रकम रुपये में। कुल कितना बचाना चाहते हैं?"},
+goalSaved:{en:"Already saved in rupees. How much have you saved so far?",kn:"ಈಗಾಗಲೇ ಉಳಿಸಿರುವ ಮೊತ್ತ. ಇದುವರೆಗೆ ಎಷ್ಟು ಉಳಿಸಿದ್ದೀರಿ?",hi:"अब तक की बचत रुपये में। अब तक कितना बचाया है?"},
+recType:{en:"Type. Is this income, or an expense?",kn:"ಪ್ರಕಾರ. ಇದು ಆದಾಯವೇ ಅಥವಾ ಖರ್ಚೇ?",hi:"प्रकार। यह आय है या खर्च?"},
+recCat:{en:"Category. What is this money for?",kn:"ವರ್ಗ. ಈ ಹಣ ಯಾವುದಕ್ಕಾಗಿ?",hi:"श्रेणी। यह पैसा किसके लिए है?"},
+recAmt:{en:"Amount in rupees. How much?",kn:"ಮೊತ್ತ ರೂಪಾಯಿಗಳಲ್ಲಿ. ಎಷ್ಟು?",hi:"रकम रुपये में। कितना?"},
+budIncome:{en:"Monthly income in rupees. How much do you earn every month?",kn:"ತಿಂಗಳ ಆದಾಯ ರೂಪಾಯಿಗಳಲ್ಲಿ. ಪ್ರತಿ ತಿಂಗಳು ಎಷ್ಟು ಗಳಿಸುತ್ತೀರಿ?",hi:"मासिक आय रुपये में। हर महीने कितना कमाते हैं?"},
+loanAmt:{en:"Loan amount in rupees. How much loan do you need?",kn:"ಸಾಲದ ಮೊತ್ತ ರೂಪಾಯಿಗಳಲ್ಲಿ. ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು?",hi:"ऋण की रकम रुपये में। कितना ऋण चाहिए?"},
+loanRate:{en:"Yearly interest rate in percent. What rate did the lender quote?",kn:"ವಾರ್ಷಿಕ ಬಡ್ಡಿದರ ಶೇಕಡಾದಲ್ಲಿ. ಸಾಲದಾತರು ಎಷ್ಟು ಬಡ್ಡಿ ಹೇಳಿದರು?",hi:"सालाना ब्याज दर प्रतिशत में। ऋणदाता ने कितनी दर बताई?"},
+loanMonths:{en:"Duration in months. For how many months will you repay?",kn:"ಅವಧಿ ತಿಂಗಳುಗಳಲ್ಲಿ. ಎಷ್ಟು ತಿಂಗಳು ಮರುಪಾವತಿ ಮಾಡುತ್ತೀರಿ?",hi:"अवधि महीनों में। कितने महीनों में चुकाएँगे?"},
+loanFee:{en:"Processing fee in rupees. Is there any fee to take this loan?",kn:"ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ರೂಪಾಯಿಗಳಲ್ಲಿ. ಈ ಸಾಲಕ್ಕೆ ಯಾವುದೇ ಶುಲ್ಕ ಇದೆಯೇ?",hi:"प्रोसेसिंग फीस रुपये में। क्या इस ऋण पर कोई फीस है?"},
+loanMethod:{en:"Interest method. Reducing balance, or flat rate? Reducing is usually cheaper.",kn:"ಬಡ್ಡಿ ವಿಧಾನ. ಕಡಿಮೆಯಾಗುವ ಬಾಕಿಯೇ ಅಥವಾ ಫ್ಲಾಟ್ ದರವೇ? ಕಡಿಮೆಯಾಗುವ ಬಾಕಿ ಸಾಮಾನ್ಯವಾಗಿ ಅಗ್ಗ.",hi:"ब्याज का तरीका। रिड्यूसिंग बैलेंस या फ्लैट दर? रिड्यूसिंग आमतौर पर सस्ता होता है।"},
+scAge:{en:"Your age. How old are you?",kn:"ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?",hi:"आपकी उम्र क्या है?"},
+scOcc:{en:"Occupation. What work do you do? Farmer, small business, worker, student, homemaker, or other?",kn:"ಉದ್ಯೋಗ. ನೀವು ಯಾವ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ? ರೈತ, ಸಣ್ಣ ವ್ಯಾಪಾರ, ಕೆಲಸಗಾರ, ವಿದ್ಯಾರ್ಥಿ, ಗೃಹಿಣಿ ಅಥವಾ ಇತರೆ?",hi:"काम। आप क्या काम करते हैं? किसान, छोटा व्यवसाय, मज़दूर, छात्र, गृहिणी या अन्य?"},
+scBank:{en:"Do you have a bank account? Yes or no?",kn:"ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ?",hi:"क्या आपके पास बैंक खाता है? हाँ या नहीं?"},
+scLand:{en:"Is there cultivable land in your family name? Yes or no?",kn:"ನಿಮ್ಮ ಕುಟುಂಬದ ಹೆಸರಿನಲ್ಲಿ ಕೃಷಿ ಭೂಮಿ ಇದೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ?",hi:"क्या आपके परिवार के नाम खेती की ज़मीन है? हाँ या नहीं?"},
+scGirl:{en:"Do you have a daughter below ten years? Yes or no?",kn:"ನಿಮಗೆ ಹತ್ತು ವರ್ಷದೊಳಗಿನ ಮಗಳು ಇದ್ದಾಳೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ?",hi:"क्या आपकी दस साल से छोटी बेटी है? हाँ या नहीं?"},
+scTax:{en:"Do you pay income tax? Yes or no?",kn:"ನೀವು ಆದಾಯ ತೆರಿಗೆ ಕಟ್ಟುತ್ತೀರಾ? ಹೌದು ಅಥವಾ ಇಲ್ಲ?",hi:"क्या आप आयकर देते हैं? हाँ या नहीं?"},
+scamMsg:{en:"Suspicious message. Paste the message here. Never type your OTP, PIN or password.",kn:"ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ. ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಹಾಕಿ. ನಿಮ್ಮ OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಎಂದಿಗೂ ಬರೆಯಬೇಡಿ.",hi:"संदिग्ध संदेश। संदेश यहाँ डालें। अपना OTP, PIN या पासवर्ड कभी न लिखें।"},
+correct:{en:"Correct!",kn:"ಸರಿ ಉತ್ತರ!",hi:"सही जवाब!"},
+notQuite:{en:"Not quite.",kn:"ಸರಿಯಲ್ಲ.",hi:"सही नहीं।"},
+budgetSaved:{en:"Budget saved in this browser.",kn:"ಬಜೆಟ್ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"बजट इस ब्राउज़र में सहेजा गया।"},
+loanSaved:{en:"Loan comparison saved in this browser.",kn:"ಸಾಲ ಹೋಲಿಕೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"ऋण तुलना इस ब्राउज़र में सहेजी गई।"},
+demoLoaded:{en:"Demo household loaded. This is fictional demo data: income fifteen thousand rupees, expenses ten thousand, savings target ten thousand, saved three thousand.",kn:"ಡೆಮೊ ಕುಟುಂಬ ಲೋಡ್ ಆಗಿದೆ. ಇದು ಕಾಲ್ಪನಿಕ ಡೆಮೊ ಮಾಹಿತಿ: ಆದಾಯ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ, ಖರ್ಚು ಹತ್ತು ಸಾವಿರ, ಉಳಿತಾಯ ಗುರಿ ಹತ್ತು ಸಾವಿರ, ಉಳಿಸಿದ್ದು ಮೂರು ಸಾವಿರ.",hi:"डेमो परिवार लोड हो गया। यह काल्पनिक डेमो जानकारी है: आय पंद्रह हज़ार रुपये, खर्च दस हज़ार, बचत लक्ष्य दस हज़ार, बचत तीन हज़ार।"},
+demoCleared:{en:"Demo data cleared.",kn:"ಡೆಮೊ ಮಾಹಿತಿ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",hi:"डेमो जानकारी हटा दी गई।"},
+voiceOnMsg:{en:"Voice is on. Every question will be spoken aloud.",kn:"ಧ್ವನಿ ಆನ್ ಆಗಿದೆ. ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನು ಗಟ್ಟಿಯಾಗಿ ಹೇಳಲಾಗುತ್ತದೆ.",hi:"आवाज़ चालू है। हर प्रश्न बोला जाएगा।"}};
+function lbl(k){var v=VOICE_LBL[k];return v?(v[S.lang]||v.en):k;}
+function moneySummaryText(sm){
+  if(S.lang==="kn")return "ನಿಮ್ಮ ಹಣ: ಆದಾಯ "+rs(sm.income)+", ಖರ್ಚು "+rs(sm.expenses)+", ಉಳಿದದ್ದು "+rs(sm.remaining)+".";
+  if(S.lang==="hi")return "आपका पैसा: आय "+rs(sm.income)+", खर्च "+rs(sm.expenses)+", बचा हुआ "+rs(sm.remaining)+"।";
+  return "Your money: income "+rs(sm.income)+", expenses "+rs(sm.expenses)+", remaining "+rs(sm.remaining)+".";
+}
+function goalSummaryText(g){
+  var pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
+  var left=Math.max(0,g.target-g.saved);
+  if(S.lang==="kn")return "ಉಳಿತಾಯ ಗುರಿ "+g.name+": "+rs(g.target)+" ರಲ್ಲಿ "+rs(g.saved)+" ಉಳಿಸಲಾಗಿದೆ, ಅಂದರೆ ಶೇಕಡಾ "+pct+". ಇನ್ನೂ "+rs(left)+" ಉಳಿಸಬೇಕಿದೆ.";
+  if(S.lang==="hi")return "बचत लक्ष्य "+g.name+": "+rs(g.target)+" में से "+rs(g.saved)+" बचाया, यानी "+pct+" प्रतिशत। अभी "+rs(left)+" और बचाना है।";
+  return "Savings goal "+g.name+": "+rs(g.saved)+" saved of "+rs(g.target)+", that is "+pct+" percent. "+rs(left)+" still to save.";
+}
 
 /* ---- deterministic finance (never AI-invented) ---- */
 function loanCalc(P,ratePct,months,method,fee){
@@ -198,26 +298,74 @@ function setVoiceState(st,msg){
   if(mic){mic.className="mic"+((st==="listening"||st==="starting")?" listening":st==="speaking"?" speaking":"");}
   if(stEl)stEl.textContent=msg||(st==="listening"?t("listening"):st==="starting"?"Starting microphone… tap Allow if asked":st==="processing"?t("processing"):st==="speaking"?t("speaking"):t("tap"));
   var stop=$("stopSpeakBtn");if(stop)stop.style.display=(st==="speaking"||st==="listening"||st==="starting")?"":"none";
+  var gs=$("globalStop");
+  if(gs){gs.style.display=(st==="speaking"||st==="listening"||st==="starting")?"inline-flex":"none";
+    gs.textContent="⏹ "+t("stopVoice");}
 }
-function speak(text,lang){
+/* One voice at a time, everywhere. speakParts reads a queue of
+   {text,lang} parts in order (e.g. a Kannada intro, then English
+   scheme details in an English voice). Auto-spoken questions respect
+   the Voice On/Off toggle; a tapped Listen button always speaks. */
+var speakQueue=[],speakingBtn=null,speakSeq=0;
+function restoreSpeakBtn(){
+  if(speakingBtn&&speakingBtn.dataset&&speakingBtn.dataset.orig!==undefined){
+    speakingBtn.innerHTML=speakingBtn.dataset.orig;
+    speakingBtn.classList.remove("speaking-now");
+  }
+  speakingBtn=null;
+}
+function speakParts(parts,btn,force){
+  parts=(parts||[]).filter(function(p){return p&&p.text&&String(p.text).trim();});
+  if(!parts.length)return;
+  if(!force&&S.voiceOn===false)return;
   if(!("speechSynthesis" in window)){setVoiceState("idle");return;}
-  window.speechSynthesis.cancel();
-  if(speakTimer)clearTimeout(speakTimer);
-  var u=new SpeechSynthesisUtterance(text.replace(/₹/g," rupees "));
+  stopSpeakingOnly();
+  var seq=++speakSeq;
+  speakQueue=parts.slice();
+  if(btn){
+    speakingBtn=btn;
+    if(btn.dataset.orig===undefined)btn.dataset.orig=btn.innerHTML;
+    btn.innerHTML="⏹ "+esc(t("stopVoice"));
+    btn.classList.add("speaking-now");
+  }
+  setVoiceState("speaking");
+  speakNext(seq);
+}
+function speakNext(seq){
+  if(seq!==speakSeq)return;
+  var part=speakQueue.shift();
+  if(!part){
+    currentUtterance=null;restoreSpeakBtn();
+    if(voiceState==="speaking")setVoiceState("idle");
+    return;
+  }
+  var text=String(part.text).replace(/₹/g," rupees ").replace(/\s+/g," ").trim();
+  var u=new SpeechSynthesisUtterance(text);
   currentUtterance=u; /* retained: Chrome may drop speech if the utterance is GC'd */
-  u.lang=SPEECH[lang||S.lang];u.rate=0.95;u.pitch=1.05;
+  u.lang=SPEECH[part.lang||S.lang]||"en-IN";u.rate=0.95;u.pitch=1.05;
   var voices=window.speechSynthesis.getVoices(),pref=u.lang.toLowerCase();
   var m=voices.filter(function(v){return v.lang.toLowerCase().indexOf(pref)===0;})[0]||
         voices.filter(function(v){return v.lang.toLowerCase().indexOf(pref.slice(0,2))===0;})[0];
   if(m)u.voice=m;
-  u.onend=function(){if(currentUtterance===u)currentUtterance=null;if(voiceState==="speaking")setVoiceState("idle");};
-  u.onerror=function(){if(currentUtterance===u)currentUtterance=null;if(voiceState==="speaking")setVoiceState("idle");};
-  setVoiceState("speaking");
+  var done=false;
+  var advance=function(){if(done)return;done=true;if(currentUtterance===u)currentUtterance=null;speakNext(seq);};
+  u.onend=advance;u.onerror=advance;
+  if(speakTimer)clearTimeout(speakTimer);
   /* A short delay after cancel() stops Chrome/Android swallowing the reply. */
   speakTimer=setTimeout(function(){
+    if(seq!==speakSeq)return;
     try{window.speechSynthesis.resume();}catch(e){}
     window.speechSynthesis.speak(u);
   },80);
+}
+function speak(text,lang,btn,force){
+  speakParts([{text:text,lang:lang||S.lang}],btn,force);
+}
+function stopSpeakingOnly(){
+  speakSeq++;speakQueue=[];
+  if(speakTimer){clearTimeout(speakTimer);speakTimer=null;}
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  currentUtterance=null;restoreSpeakBtn();
 }
 if("speechSynthesis" in window){
   /* Voice list loads asynchronously; refresh it so Kannada/Hindi voices are found. */
@@ -225,10 +373,9 @@ if("speechSynthesis" in window){
 }
 function stopAllVoice(){
   clearRecogTimers();
-  if(speakTimer){clearTimeout(speakTimer);speakTimer=null;}
   if(recog){var r=recog;recog=null;try{r.abort();}catch(e){}}
-  if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  currentUtterance=null;recogRetried=false;
+  stopSpeakingOnly();
+  recogRetried=false;
   setVoiceState("idle");
 }
 function micError(kind){
@@ -346,7 +493,7 @@ function beginRecognition(langOverride){
 function startListening(){
   var e=$("micErr");if(e)e.style.display="none";
   if(voiceState==="listening"||voiceState==="starting"){stopAllVoice();return;}
-  if("speechSynthesis" in window)window.speechSynthesis.cancel(); /* interrupt Mitra */
+  stopSpeakingOnly(); /* interrupt Mitra */
   if(window.isSecureContext===false){micError("insecure");return;}
   if(!recogSupported()){micError("unsupported");return;}
   recogRetried=false;
@@ -380,32 +527,131 @@ function detectLang(text){
   if(/[ऀ-ॿ]/.test(text))return "hi";
   return S.lang;
 }
-var WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
-function parseAmount(text){
-  var s=text.toLowerCase().replace(/,/g,"");
-  var m=s.match(/(\d+(?:\.\d+)?)\s*(lakh|lac|ಲಕ್ಷ|लाख)/);if(m)return parseFloat(m[1])*100000;
-  m=s.match(/(\d+(?:\.\d+)?)\s*(thousand|ಸಾವಿರ|हज़ार|हजार)/);if(m)return parseFloat(m[1])*1000;
-  m=s.match(/(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty)\s*(lakh|lac)/);if(m)return WORDNUM[m[1]]*100000;
-  m=s.match(/(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|twenty five|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s*thousand/);if(m)return (WORDNUM[m[1]]||0)*1000;
-  if(/ಇಪ್ಪತ್ತು\s*ಸಾವಿರ/.test(s))return 20000;
-  if(/ಹತ್ತು\s*ಸಾವಿರ/.test(s))return 10000;
-  if(/ಐದು\s*ಸಾವಿರ/.test(s))return 5000;
-  if(/बीस\s*(हज़ार|हजार)/.test(s))return 20000;
-  if(/दस\s*(हज़ार|हजार)/.test(s))return 10000;
-  m=s.match(/₹?\s*(\d{3,})/);if(m)return parseFloat(m[1]);
-  m=s.match(/₹\s*(\d+)/);if(m)return parseFloat(m[1]);
+var WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,a:1,an:1};
+var KNNUM={"ಒಂದು":1,"ಎರಡು":2,"ಮೂರು":3,"ನಾಲ್ಕು":4,"ಐದು":5,"ಆರು":6,"ಏಳು":7,"ಎಂಟು":8,"ಒಂಬತ್ತು":9,"ಹತ್ತು":10,"ಹನ್ನೊಂದು":11,"ಹನ್ನೆರಡು":12,"ಹದಿನೈದು":15,"ಇಪ್ಪತ್ತು":20,"ಇಪ್ಪತ್ತೈದು":25,"ಮೂವತ್ತು":30,"ಮೂವತ್ತೈದು":35,"ನಲವತ್ತು":40,"ನಲವತ್ತೈದು":45,"ಐವತ್ತು":50,"ಐವತ್ತೈದು":55,"ಅರವತ್ತು":60,"ಎಪ್ಪತ್ತು":70,"ಎಂಬತ್ತು":80,"ತೊಂಬತ್ತು":90};
+var HINUM={"एक":1,"दो":2,"तीन":3,"चार":4,"पाँच":5,"पांच":5,"छह":6,"सात":7,"आठ":8,"नौ":9,"दस":10,"ग्यारह":11,"बारह":12,"पंद्रह":15,"अठारह":18,"बीस":20,"पच्चीस":25,"तीस":30,"पैंतीस":35,"चालीस":40,"पैंतालीस":45,"पचास":50,"पचपन":55,"साठ":60,"सत्तर":70,"अस्सी":80,"नब्बे":90};
+var MULT={lakh:100000,lac:100000,crore:10000000,thousand:1000,k:1000,hundred:100,"ಲಕ್ಷ":100000,"ಸಾವಿರ":1000,"ನೂರು":100,"लाख":100000,"करोड़":10000000,"हज़ार":1000,"हजार":1000,"सौ":100};
+function parseRate(text){
+  var m=text.match(/(\d+(?:\.\d+)?)\s*(%|percent|ಶೇಕಡಾ?|प्रतिशत)/i);if(m)return parseFloat(m[1]);
+  m=text.toLowerCase().match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|twenty[ -]four)\s*(percent|%)/);
+  if(m){var w=m[1].replace(/[ -]/g," ");var parts=w.split(" ");var v=0;parts.forEach(function(x){v+=WORDNUM[x]||0;});return v||null;}
   return null;
 }
-function parseRate(text){var m=text.match(/(\d+(?:\.\d+)?)\s*(%|percent|ಶೇಕಡ|प्रतिशत)/i);return m?parseFloat(m[1]):null;}
 function parseMonths(text){
-  var m=text.match(/(\d+)\s*(months?|ತಿಂಗಳು|महीने|महीना)/i);if(m)return parseInt(m[1],10);
+  var m=text.match(/(\d+)\s*(months?|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)/i);if(m)return parseInt(m[1],10);
   m=text.match(/(\d+(?:\.\d+)?)\s*(years?|ವರ್ಷ|साल|वर्ष)/i);if(m)return Math.round(parseFloat(m[1])*12);
-  m=text.match(/(one|two|three|four|five|six|seven|eight|nine|ten)\s*years?/i);if(m)return WORDNUM[m[1].toLowerCase()]*12;
+  var maps=[WORDNUM,KNNUM,HINUM],i,k;
+  var low=text.toLowerCase();
+  for(i=0;i<maps.length;i++){
+    var keys=Object.keys(maps[i]).sort(function(a,b){return b.length-a.length;});
+    for(var j=0;j<keys.length;j++){
+      k=keys[j];
+      var reM=new RegExp(k+"\\s*(months?|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)","i");
+      if(reM.test(low))return maps[i][k];
+      var reY=new RegExp(k+"\\s*(years?|ವರ್ಷ|साल|वर्ष)","i");
+      if(reY.test(low))return maps[i][k]*12;
+    }
+  }
   return null;
+}
+/* ---- one-sentence fact extraction (English / Kannada / Hindi) ----
+   "My monthly income is 20000, I spend 12000 every month, I want to
+   save 5000" must capture income AND spending AND savings target in
+   one turn. Every amount in the message is found, then assigned to
+   the nearest meaning-word (income / spend / save / loan), so an
+   income figure is never treated as a loan unless a loan or EMI is
+   actually mentioned. Rate (%) and duration (months/years) numbers
+   are never taken as amounts. */
+var FACT_KEYWORDS=[
+["income",/\b(income|earn|earns|earning|earnings|salary|wages?|aamdani|amdani|tankha|aadaya|sambala)\b|(ಆದಾಯ|ಸಂಬಳ|ಗಳಿಕೆ|ಗಳಿಸ|आय|वेतन|कमाई|कमाता|कमाती|कमाते|मिलती|मिलता)/gi],
+["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|kharcha|kharch|kharchu)\b|(ಖರ್ಚು|खर्च)/gi],
+["saveTarget",/\b(save|saves|saving|savings|bachat|ulitaya|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
+["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar)\b|(ಸಾಲ|ऋण|कर्ज़|कर्ज|उधार|लोन)/gi]];
+function findAmounts(text){
+  var out=[],m;
+  var digitRe=/₹?\s*(\d[\d,]*(?:\.\d+)?)(\s*)(lakh|lac|crore|thousand|k|ಲಕ್ಷ|ಸಾವಿರ|करोड़|लाख|हज़ार|हजार)?(?![\dA-Za-z])/gi;
+  while((m=digitRe.exec(text))!==null){
+    var digits=m[1].replace(/,/g,""),val=parseFloat(digits),mult=m[3]?MULT[m[3].toLowerCase()]:null;
+    var after=text.slice(digitRe.lastIndex).replace(/^\s+/,"");
+    var isUnit=/^(%|percent|ಶೇಕಡ|प्रतिशत|months?\b|years?\b|ತಿಂಗಳು|ತಿಂಗಳ|ವರ್ಷ|महीने|महीना|साल|वर्ष|days?\b|ದಿನ|दिन)/i.test(after);
+    if(isUnit&&!mult)continue;                 /* 12% / 36 months / 3 years */
+    if(!mult&&digits.replace(".","").length>=10)continue; /* phone number */
+    if(!mult&&val<10&&m[0].indexOf("₹")<0)continue;       /* stray small count */
+    if(!(val>0))continue;
+    out.push({value:val*(mult||1),start:m.index,end:digitRe.lastIndex,mult:mult||1});
+  }
+  var enRe=/\b((?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a|an)\s+(lakh|lac|crore|thousand|hundred)\b/gi;
+  while((m=enRe.exec(text))!==null){
+    var v=0;m[1].toLowerCase().split(/[ -]/).forEach(function(w){v+=WORDNUM[w]||0;});
+    if(v>0)out.push({value:v*MULT[m[2].toLowerCase()],start:m.index,end:enRe.lastIndex,mult:MULT[m[2].toLowerCase()]});
+  }
+  [["kn",KNNUM,"(ಸಾವಿರ|ಲಕ್ಷ|ನೂರು)"],["hi",HINUM,"(हज़ार|हजार|लाख|सौ)"]].forEach(function(spec){
+    var keys=Object.keys(spec[1]).sort(function(a,b){return b.length-a.length;});
+    var re=new RegExp("("+keys.join("|")+")\\s*"+spec[2],"g"),mm;
+    while((mm=re.exec(text))!==null){
+      out.push({value:spec[1][mm[1]]*MULT[mm[2]],start:mm.index,end:re.lastIndex,mult:MULT[mm[2]]});
+    }
+  });
+  out.sort(function(a,b){return a.start-b.start;});
+  /* "one lakh fifty thousand" = one amount, not two. */
+  var merged=[];
+  out.forEach(function(a){
+    var prev=merged[merged.length-1];
+    if(prev&&a.start<prev.end)return; /* overlap: keep the first */
+    if(prev&&prev.mult>1&&a.mult>1&&prev.value>a.value&&/^\s*(and|ಮತ್ತು|और)?\s*$/i.test(text.slice(prev.end,a.start))){
+      prev.value+=a.value;prev.end=a.end;return;
+    }
+    merged.push(a);
+  });
+  return merged;
+}
+function extractFacts(text){
+  var facts={income:null,expenses:null,saveTarget:null,loanAmount:null,
+    rate:parseRate(text),months:parseMonths(text),
+    hasLoan:false,hasIncomeWord:false,hasSpendWord:false,hasSaveWord:false,
+    unassigned:[],captured:[]};
+  var spots=[];
+  FACT_KEYWORDS.forEach(function(spec){
+    var re=spec[1];re.lastIndex=0;var m;
+    while((m=re.exec(text))!==null){
+      spots.push({cat:spec[0],start:m.index,end:m.index+m[0].length});
+      if(spec[0]==="loanAmount")facts.hasLoan=true;
+      if(spec[0]==="income")facts.hasIncomeWord=true;
+      if(spec[0]==="expenses")facts.hasSpendWord=true;
+      if(spec[0]==="saveTarget")facts.hasSaveWord=true;
+      if(m[0].length===0)re.lastIndex++;
+    }
+  });
+  /* Clause boundaries (comma, full stop, "and") keep each amount with
+     its own meaning-word: "save 5000. 12000 is my spending and 20000
+     is my income" must not attach 12000 to "save". */
+  var bounds=[],bre=/[,;.।\n]|\s+and\s+|\s+ಮತ್ತು\s+|\s+और\s+/gi,bm;
+  while((bm=bre.exec(text))!==null)bounds.push(bm.index);
+  function clauseOf(pos){var n=0;bounds.forEach(function(b){if(b<pos)n++;});return n;}
+  findAmounts(text).forEach(function(a){
+    var best=null,bestScore=1e9,aClause=clauseOf(a.start);
+    spots.forEach(function(k){
+      var gap=a.start>=k.end?a.start-k.end:(k.start>=a.end?k.start-a.end:0);
+      /* A meaning-word just before the amount ("income is 20000")
+         beats one just after it in the next clause (", I spend…"). */
+      var score=gap+(k.start>=a.end?6:0)+(clauseOf(k.start)!==aClause?40:0);
+      if(score<bestScore){bestScore=score;best=k;}
+    });
+    if(best&&bestScore<=80){
+      facts[best.cat]=a.value;
+      facts.captured.push({cat:best.cat,value:a.value});
+    }else facts.unassigned.push(a.value);
+  });
+  return facts;
+}
+function parseAmount(text){
+  var f=extractFacts(text);
+  if(f.captured.length)return f.captured[0].value;
+  return f.unassigned.length?f.unassigned[0]:null;
 }
 var R={
 en:{askSpend:function(inc){return "Okay! I can help you plan your "+rs(inc)+" monthly income. How much do you usually spend in a month?";},
-plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "Your income is "+rs(inc)+" and spending is "+rs(exp)+", so "+rs(rem)+" remains. "+(save>0?(buf>=0?"Saving "+rs(save)+" every month is a good target — you will still keep "+rs(buf)+" as a safety buffer. In 12 months that is "+rs(save*12)+" saved.":"Saving "+rs(save)+" is more than the "+rs(rem)+" left over. Try saving "+rs(Math.max(0,Math.floor(rem*0.6/100)*100))+" first, or reduce spending a little."):"A good first target is saving about "+rs(Math.floor(rem*0.5/100)*100)+" a month and keeping the rest as a buffer. How much would you like to save?");},
+plan:function(inc,exp,save,months){months=months||12;var rem=inc-exp,buf=rem-save;return "Your income is "+rs(inc)+" and spending is "+rs(exp)+", so "+rs(rem)+" remains. "+(save>0?(buf>=0?"Saving "+rs(save)+" every month is a good target — you will still keep "+rs(buf)+" as a safety buffer. In "+months+" months that is "+rs(save*months)+" saved.":"Saving "+rs(save)+" is more than the "+rs(rem)+" left over. Try saving "+rs(Math.max(0,Math.floor(rem*0.6/100)*100))+" first, or reduce spending a little."):"A good first target is saving about "+rs(Math.floor(rem*0.5/100)*100)+" a month and keeping the rest as a buffer. How much would you like to save?");},
 askIncome:"Tell me your monthly income first — for example, “My income is ₹15,000”. Then I will make a savings plan with you.",
 askLoanRate:function(a){return "For a loan of "+rs(a)+", I need two more things: the yearly interest rate (for example 12%) and the duration (for example 3 years). What rate did the lender quote?";},
 askLoanMonths:function(a,r){return "Loan "+rs(a)+" at "+r+"% per year. For how many months or years will you repay?";},
@@ -415,9 +661,9 @@ scam:"Stop — never share an OTP, PIN or password with anyone. A real bank or g
 budget:function(inc,exp){return "This month you recorded income "+rs(inc)+" and expenses "+rs(exp)+", leaving "+rs(inc-exp)+". Open the Budget module to plan food, education, health, transport and savings before the month begins.";},
 hello:"Namaste! I am Mitra, your money friend. Ask me about saving, budget, loan EMI, government schemes or scam safety — by voice or by typing.",
 help:"You can ask me: “My income is ₹15,000, how can I save?”, “I need a loan of two lakh rupees”, “Which government schemes can help my family?”, or “Someone asked for my OTP, what should I do?”",
-fallback:"I can help with savings plans, budgets, loan EMI calculations, government schemes and scam safety. Try telling me your monthly income, or ask about a loan amount."},
+fallback:"I can help with savings plans, budgets, loan EMI calculations, government schemes and scam safety. Try telling me your monthly income, or ask about a loan amount.",askLoanAmount:"How much loan do you need? For example, two lakh rupees.",askWhatAmount:function(a){return "Is "+rs(a)+" your monthly income, your monthly spending, the amount you want to save every month, or a loan amount? Tell me like this: income "+rs(a)+", or save "+rs(a)+".";},gotIt:function(parts){return "Got it — "+parts.join(", ")+". ";},emiWarn:function(emi,rem){return " Careful: this EMI of "+rs(emi)+" is more than the "+rs(rem)+" left after your spending. A smaller loan or a longer duration would be safer.";}},
 kn:{askSpend:function(inc){return "ಸರಿ! ನಿಮ್ಮ "+rs(inc)+" ತಿಂಗಳ ಆದಾಯವನ್ನು ಯೋಜಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ನೀವು ತಿಂಗಳಿಗೆ ಸಾಮಾನ್ಯವಾಗಿ ಎಷ್ಟು ಖರ್ಚು ಮಾಡುತ್ತೀರಿ?";},
-plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "ನಿಮ್ಮ ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಹಾಗಾಗಿ "+rs(rem)+" ಉಳಿಯುತ್ತದೆ. "+(save>0?(buf>=0?"ತಿಂಗಳಿಗೆ "+rs(save)+" ಉಳಿಸುವುದು ಒಳ್ಳೆಯ ಗುರಿ — "+rs(buf)+" ಸುರಕ್ಷತೆಗೆ ಉಳಿಯುತ್ತದೆ. 12 ತಿಂಗಳಲ್ಲಿ "+rs(save*12)+" ಉಳಿತಾಯವಾಗುತ್ತದೆ.":"ಉಳಿದ "+rs(rem)+" ಕ್ಕಿಂತ "+rs(save)+" ಹೆಚ್ಚು. ಮೊದಲು ಕಡಿಮೆ ಮೊತ್ತದಿಂದ ಆರಂಭಿಸಿ."):"ಮೊದಲು ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(Math.floor(rem*0.5/100)*100)+" ಉಳಿಸುವ ಗುರಿ ಇಡಿ. ನೀವು ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ?");},
+plan:function(inc,exp,save,months){months=months||12;var rem=inc-exp,buf=rem-save;return "ನಿಮ್ಮ ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಹಾಗಾಗಿ "+rs(rem)+" ಉಳಿಯುತ್ತದೆ. "+(save>0?(buf>=0?"ತಿಂಗಳಿಗೆ "+rs(save)+" ಉಳಿಸುವುದು ಒಳ್ಳೆಯ ಗುರಿ — "+rs(buf)+" ಸುರಕ್ಷತೆಗೆ ಉಳಿಯುತ್ತದೆ. "+months+" ತಿಂಗಳಲ್ಲಿ "+rs(save*months)+" ಉಳಿತಾಯವಾಗುತ್ತದೆ.":"ಉಳಿದ "+rs(rem)+" ಕ್ಕಿಂತ "+rs(save)+" ಹೆಚ್ಚು. ಮೊದಲು ಕಡಿಮೆ ಮೊತ್ತದಿಂದ ಆರಂಭಿಸಿ."):"ಮೊದಲು ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(Math.floor(rem*0.5/100)*100)+" ಉಳಿಸುವ ಗುರಿ ಇಡಿ. ನೀವು ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ?");},
 askIncome:"ಮೊದಲು ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ — ಉದಾಹರಣೆಗೆ “ನನ್ನ ಆದಾಯ ₹15,000”. ನಂತರ ಉಳಿತಾಯ ಯೋಜನೆ ಮಾಡೋಣ.",
 askLoanRate:function(a){return rs(a)+" ಸಾಲಕ್ಕೆ ಇನ್ನೂ ಎರಡು ಮಾಹಿತಿ ಬೇಕು: ವಾರ್ಷಿಕ ಬಡ್ಡಿದರ (ಉದಾ. 12%) ಮತ್ತು ಅವಧಿ (ಉದಾ. 3 ವರ್ಷ). ಸಾಲದಾತರು ಎಷ್ಟು ಬಡ್ಡಿ ಹೇಳಿದರು?";},
 askLoanMonths:function(a,r){return "ಸಾಲ "+rs(a)+", ಬಡ್ಡಿ "+r+"%. ಎಷ್ಟು ತಿಂಗಳು ಅಥವಾ ವರ್ಷಗಳಲ್ಲಿ ಮರುಪಾವತಿ ಮಾಡುತ್ತೀರಿ?";},
@@ -427,9 +673,9 @@ scam:"ನಿಲ್ಲಿಸಿ — OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ�
 budget:function(inc,exp){return "ಈ ತಿಂಗಳು ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಉಳಿದದ್ದು "+rs(inc-exp)+". ಬಜೆಟ್ ವಿಭಾಗದಲ್ಲಿ ತಿಂಗಳ ಯೋಜನೆ ಮಾಡಿ.";},
 hello:"ನಮಸ್ಕಾರ! ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ. ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಅಥವಾ ವಂಚನೆ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ಧ್ವನಿಯಲ್ಲಿ ಅಥವಾ ಬರವಣಿಗೆಯಲ್ಲಿ ಕೇಳಿ.",
 help:"ಹೀಗೆ ಕೇಳಬಹುದು: “ನನ್ನ ಆದಾಯ ₹15,000, ಹೇಗೆ ಉಳಿಸಲಿ?”, “ನನಗೆ ಎರಡು ಲಕ್ಷ ಸಾಲ ಬೇಕು”, “ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ?”",
-fallback:"ಉಳಿತಾಯ ಯೋಜನೆ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ವಂಚನೆ ಸುರಕ್ಷತೆಯಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತ ಕೇಳಿ."},
+fallback:"ಉಳಿತಾಯ ಯೋಜನೆ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ವಂಚನೆ ಸುರಕ್ಷತೆಯಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತ ಕೇಳಿ.",askLoanAmount:"ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು? ಉದಾಹರಣೆಗೆ ಎರಡು ಲಕ್ಷ ರೂಪಾಯಿ.",askWhatAmount:function(a){return rs(a)+" ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯವೇ, ತಿಂಗಳ ಖರ್ಚೇ, ತಿಂಗಳಿಗೆ ಉಳಿಸಲು ಬಯಸುವ ಮೊತ್ತವೇ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತವೇ? ಹೀಗೆ ಹೇಳಿ: ಆದಾಯ "+rs(a)+", ಅಥವಾ ಉಳಿತಾಯ "+rs(a)+".";},gotIt:function(parts){return "ಅರ್ಥವಾಯಿತು — "+parts.join(", ")+". ";},emiWarn:function(emi,rem){return " ಎಚ್ಚರಿಕೆ: ಈ EMI "+rs(emi)+", ನಿಮ್ಮ ಖರ್ಚಿನ ನಂತರ ಉಳಿಯುವ "+rs(rem)+" ಕ್ಕಿಂತ ಹೆಚ್ಚು. ಕಡಿಮೆ ಸಾಲ ಅಥವಾ ಹೆಚ್ಚು ಅವಧಿ ಸುರಕ್ಷಿತ.";}},
 hi:{askSpend:function(inc){return "ठीक है! मैं आपकी "+rs(inc)+" मासिक आय की योजना बनाने में मदद करूँगा। आप महीने में आमतौर पर कितना खर्च करते हैं?";},
-plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "आपकी आय "+rs(inc)+" और खर्च "+rs(exp)+" है, इसलिए "+rs(rem)+" बचता है। "+(save>0?(buf>=0?"हर महीने "+rs(save)+" बचाना अच्छा लक्ष्य है — "+rs(buf)+" सुरक्षा के लिए बचेगा। 12 महीनों में "+rs(save*12)+" बचत होगी।":"बचे हुए "+rs(rem)+" से "+rs(save)+" ज़्यादा है। पहले छोटी रकम से शुरुआत करें।"):"पहला लक्ष्य महीने में लगभग "+rs(Math.floor(rem*0.5/100)*100)+" बचाना रखें। आप कितना बचाना चाहते हैं?");},
+plan:function(inc,exp,save,months){months=months||12;var rem=inc-exp,buf=rem-save;return "आपकी आय "+rs(inc)+" और खर्च "+rs(exp)+" है, इसलिए "+rs(rem)+" बचता है। "+(save>0?(buf>=0?"हर महीने "+rs(save)+" बचाना अच्छा लक्ष्य है — "+rs(buf)+" सुरक्षा के लिए बचेगा। "+months+" महीनों में "+rs(save*months)+" बचत होगी।":"बचे हुए "+rs(rem)+" से "+rs(save)+" ज़्यादा है। पहले छोटी रकम से शुरुआत करें।"):"पहला लक्ष्य महीने में लगभग "+rs(Math.floor(rem*0.5/100)*100)+" बचाना रखें। आप कितना बचाना चाहते हैं?");},
 askIncome:"पहले अपनी मासिक आय बताइए — जैसे “मेरी आय ₹15,000 है”। फिर बचत योजना बनाएँगे।",
 askLoanRate:function(a){return rs(a)+" के ऋण के लिए दो बातें और चाहिए: सालाना ब्याज दर (जैसे 12%) और अवधि (जैसे 3 साल)। ऋणदाता ने कितनी दर बताई?";},
 askLoanMonths:function(a,r){return "ऋण "+rs(a)+", दर "+r+"%। कितने महीने या साल में चुकाएँगे?";},
@@ -439,45 +685,80 @@ scam:"रुकिए — OTP, PIN या पासवर्ड किसी क
 budget:function(inc,exp){return "इस महीने आय "+rs(inc)+", खर्च "+rs(exp)+", बचा "+rs(inc-exp)+"। बजट भाग में महीने की योजना बनाएँ।";},
 hello:"नमस्ते! मैं मित्र हूँ, आपका पैसे का दोस्त। बचत, बजट, ऋण EMI, सरकारी योजनाओं या धोखाधड़ी सुरक्षा के बारे में आवाज़ से या लिखकर पूछिए।",
 help:"आप पूछ सकते हैं: “मेरी आय ₹15,000 है, बचत कैसे करूँ?”, “मुझे दो लाख का ऋण चाहिए”, “कौन सी सरकारी योजनाएँ मदद करेंगी?”",
-fallback:"मैं बचत योजना, बजट, ऋण EMI, सरकारी योजनाओं और धोखाधड़ी सुरक्षा में मदद कर सकता हूँ। अपनी मासिक आय बताइए, या ऋण की रकम पूछिए।"}};
+fallback:"मैं बचत योजना, बजट, ऋण EMI, सरकारी योजनाओं और धोखाधड़ी सुरक्षा में मदद कर सकता हूँ। अपनी मासिक आय बताइए, या ऋण की रकम पूछिए।",askLoanAmount:"आपको कितना ऋण चाहिए? जैसे दो लाख रुपये।",askWhatAmount:function(a){return "क्या "+rs(a)+" आपकी मासिक आय है, मासिक खर्च है, हर महीने बचाने की रकम है, या ऋण की रकम है? ऐसे बताएँ: आय "+rs(a)+", या बचत "+rs(a)+"।";},gotIt:function(parts){return "समझ गया — "+parts.join(", ")+"। ";},emiWarn:function(emi,rem){return " सावधान: यह EMI "+rs(emi)+" आपके खर्च के बाद बचे "+rs(rem)+" से ज़्यादा है। छोटा ऋण या लंबी अवधि सुरक्षित रहेगी।";}}};
+var FACT_LABELS={
+en:{income:"income",expenses:"spending",saveTarget:"savings target",loanAmount:"loan amount"},
+kn:{income:"ಆದಾಯ",expenses:"ಖರ್ಚು",saveTarget:"ಉಳಿತಾಯ ಗುರಿ",loanAmount:"ಸಾಲದ ಮೊತ್ತ"},
+hi:{income:"आय",expenses:"खर्च",saveTarget:"बचत लक्ष्य",loanAmount:"ऋण की रकम"}};
 function mitraReply(text){
   var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase();
-  var amt=parseAmount(text),rate=parseRate(text),months=parseMonths(text);
+  var f=extractFacts(text);
   if(/otp|pin|password|scam|fraud|ವಂಚನೆ|धोखा|ठग/.test(s))return{lang:lang,text:r.scam};
-  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s))return{lang:lang,text:r.schemes};
-  if(/loan|emi|borrow|ಸಾಲ|ऋण|कर्ज|उधार/.test(s)||c.awaiting==="loanRate"||c.awaiting==="loanMonths"){
-    if(amt&&(!c.loanAmount||/loan|ಸಾಲ|ऋण/.test(s)))c.loanAmount=amt;
-    if(rate)c.loanRate=rate;
-    if(months)c.loanMonths=months;
-    if(!c.loanAmount){c.awaiting=null;return{lang:lang,text:r.fallback};}
-    if(!c.loanRate){c.awaiting="loanRate";return{lang:lang,text:r.askLoanRate(c.loanAmount)};}
-    if(!c.loanMonths){c.awaiting="loanMonths";return{lang:lang,text:r.askLoanMonths(c.loanAmount,c.loanRate)};}
-    var calc=loanCalc(c.loanAmount,c.loanRate,c.loanMonths,"reducing",0);
-    var out=r.emi(c.loanAmount,c.loanRate,c.loanMonths,calc);
-    c.awaiting=null;return{lang:lang,text:out};
+  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)&&!f.captured.length)return{lang:lang,text:r.schemes};
+  /* Capture EVERY fact said in this one message first — income,
+     spending, savings target and loan details together — and keep
+     them in multi-turn memory. A loan amount is only ever set when
+     a loan/EMI is actually mentioned (or Mitra just asked a loan
+     follow-up and the reply carries no income/spending/savings
+     statement), so income can never be mistaken for a loan. */
+  var loanIntent=f.hasLoan||((c.awaiting==="loanRate"||c.awaiting==="loanMonths"||c.awaiting==="loanAmount")&&f.income===null&&f.expenses===null&&f.saveTarget===null);
+  if(f.income!==null)c.income=f.income;
+  if(f.expenses!==null)c.expenses=f.expenses;
+  if(f.saveTarget!==null)c.saveTarget=f.saveTarget;
+  if(loanIntent){
+    if(f.loanAmount!==null)c.loanAmount=f.loanAmount;
+    if(f.rate)c.loanRate=f.rate;
+    if(f.months)c.loanMonths=f.months;
+    /* Bare-number answers to Mitra's own loan questions. */
+    if(c.awaiting==="loanAmount"&&c.loanAmount===undefined&&f.unassigned.length)c.loanAmount=f.unassigned[0];
+    if(!c.loanRate&&c.awaiting==="loanRate"&&f.unassigned.length&&f.unassigned[0]<=60)c.loanRate=f.unassigned[0];
+    if(!c.loanMonths&&c.awaiting==="loanMonths"&&f.unassigned.length&&f.unassigned[0]<=360)c.loanMonths=f.unassigned[0];
+    var parts=[];
+    if(c.income&&c.expenses)parts.push(r.plan(c.income,c.expenses,c.saveTarget||0));
+    if(!c.loanAmount){c.awaiting="loanAmount";parts.push(r.askLoanAmount);}
+    else if(!c.loanRate){c.awaiting="loanRate";parts.push(r.askLoanRate(c.loanAmount));}
+    else if(!c.loanMonths){c.awaiting="loanMonths";parts.push(r.askLoanMonths(c.loanAmount,c.loanRate));}
+    else{
+      var calc=loanCalc(c.loanAmount,c.loanRate,c.loanMonths,"reducing",0);
+      var emiText=r.emi(c.loanAmount,c.loanRate,c.loanMonths,calc);
+      if(c.income&&c.expenses&&calc.emi>c.income-c.expenses)emiText+=r.emiWarn(calc.emi,Math.max(0,c.income-c.expenses));
+      parts.push(emiText);c.awaiting=null;
+    }
+    return{lang:lang,text:parts.join(" ")};
   }
-  if(/income|earn|salary|ಆದಾಯ|ಸಂಬಳ|आय|वेतन|कमाई/.test(s)&&amt){
-    c.income=amt;
-    if(c.expenses)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
-    c.awaiting="spend";return{lang:lang,text:r.askSpend(amt)};
+  /* Bare amount with no meaning-word: use what Mitra just asked. */
+  if(!f.captured.length&&f.unassigned.length){
+    var amt=f.unassigned[0];
+    if(c.awaiting==="income"||c.awaiting==="spend"||c.awaiting==="saveTarget"){
+      c[c.awaiting==="spend"?"expenses":c.awaiting]=amt;c.awaiting=null;
+    }else if(c.income&&!c.expenses)c.expenses=amt;
+    else if(c.income&&c.expenses&&!c.saveTarget)c.saveTarget=amt;
+    else if(amt>=100)return{lang:lang,text:r.askWhatAmount(amt)};
   }
-  if(/spend|expense|ಖರ್ಚು|खर्च/.test(s)&&amt){
-    c.expenses=amt;
-    if(c.income)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
-    return{lang:lang,text:r.askIncome};
+  var capturedParts=["income","expenses","saveTarget","loanAmount"].filter(function(cat){
+    return f[cat]!==null;
+  }).map(function(cat){
+    return (FACT_LABELS[lang]||FACT_LABELS.en)[cat]+" "+rs(f[cat]);
+  });
+  if(c.income&&c.expenses){
+    /* Complete plan in one go — no re-asking what was already said. */
+    c.awaiting=c.saveTarget?null:"saveTarget";
+    return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0,f.months||null)};
   }
-  if(/save|saving|ಉಳಿಸ|उಳಿತಾಯ|बचत|बचाना/.test(s)){
-    if(amt)c.saveTarget=amt;
-    if(c.income&&c.expenses)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
-    if(c.income){c.awaiting="spend";return{lang:lang,text:r.askSpend(c.income)};}
-    return{lang:lang,text:r.askIncome};
+  if(c.income&&!c.expenses){
+    c.awaiting="spend";
+    var pre=(f.saveTarget!==null)?r.gotIt(capturedParts):"";
+    return{lang:lang,text:pre+r.askSpend(c.income)};
   }
-  if(c.awaiting==="spend"&&amt){c.expenses=amt;c.awaiting=null;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};}
-  if(amt&&c.income&&!c.expenses){c.expenses=amt;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};}
-  if(amt&&c.income&&c.expenses&&!c.saveTarget){c.saveTarget=amt;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget)};}
+  if(!c.income&&(c.expenses||c.saveTarget)){
+    c.awaiting="income";
+    return{lang:lang,text:r.gotIt(capturedParts.length?capturedParts:[(FACT_LABELS[lang]||FACT_LABELS.en)[c.expenses?"expenses":"saveTarget"]+" "+rs(c.expenses||c.saveTarget)])+r.askIncome};
+  }
+  if(f.hasSaveWord||f.hasIncomeWord||f.hasSpendWord){c.awaiting="income";return{lang:lang,text:r.askIncome};}
   if(/budget|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
   if(/^(hi|hello|namaste|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s))return{lang:lang,text:r.hello};
   if(/help|ಸಹಾಯ|मदद|what can you/.test(s))return{lang:lang,text:r.help};
+  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s))return{lang:lang,text:r.schemes};
   return{lang:lang,text:r.fallback};
 }
 function askMitra(text,byVoice){
@@ -485,7 +766,7 @@ function askMitra(text,byVoice){
   S.chat.push({role:"user",text:text});
   setVoiceState("processing");
   var reply=mitraReply(text);
-  S.chat.push({role:"mitra",text:reply.text});
+  S.chat.push({role:"mitra",text:reply.text,lang:reply.lang});
   if(S.chat.length>60)S.chat=S.chat.slice(-60);
   save();renderChat();
   var tr=$("transcript");if(tr)tr.textContent="🎧 "+text;
@@ -497,7 +778,8 @@ function askMitra(text,byVoice){
 function renderChat(){
   var el=$("chat");if(!el)return;
   el.innerHTML=S.chat.map(function(m){
-    return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?"You":"Mitra")+'</span>'+esc(m.text)+'</div>';
+    return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?"You":"Mitra")+'</span>'+esc(m.text)+
+      (m.role==="mitra"?'<br>'+listenBtn(m.text,m.lang||textLang(m.text)):"")+'</div>';
   }).join("")||'<p class="mut">No conversation yet. Tap the microphone or type below.</p>';
   el.scrollTop=el.scrollHeight;
 }
@@ -507,12 +789,13 @@ function micBlock(){
   return '<div class="micwrap"><button class="mic" id="micBtn" aria-label="'+esc(t("talk"))+'">🎙️</button>'+
   '<div class="state" id="voiceState">'+esc(t("tap"))+'</div>'+
   '<p class="mut small" style="margin:2px 0 10px">'+esc(t("talk"))+' · ಕನ್ನಡ / English / हिन्दी</p>'+
+  '<p style="margin:6px 0 12px">'+listenBtn(screenQ(cur),S.lang)+'</p>'+
   '<div class="transcript" id="transcript">🎧 …</div>'+
   '<div class="lastreply" id="lastReply" style="display:none"></div>'+
   '<div class="err" id="micErr" style="display:none"></div>'+
   '<p class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="stopSpeakBtn" style="display:none">⏹ '+esc(t("stop"))+'</button>'+
   '<button class="btn ghost" id="newConvBtn">↺ New conversation</button></p>'+
-  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
+  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
 }
 function bindMic(){
   var b=$("micBtn");if(b)b.onclick=startListening;
@@ -520,8 +803,8 @@ function bindMic(){
   var nc=$("newConvBtn");if(nc)nc.onclick=function(){stopAllVoice();S.chat=[];S.ctx={};save();renderChat();var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
 }
 function demoCard(){
-  if(S.demo)return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p>Income ₹15,000 · Expenses ₹10,000 · Savings target ₹10,000 · Saved ₹3,000. These figures are fictional demo data, not your money.</p><button class="btn ghost" id="clearDemo">Clear demo data</button></div>';
-  return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p class="mut">Load sample figures — ₹15,000 income, ₹10,000 expenses, ₹10,000 savings target, ₹3,000 saved — to try every module. Clearly fictional.</p><button class="btn navy" id="loadDemo">Load demo household</button></div>';
+  if(S.demo)return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p>Income ₹15,000 · Expenses ₹10,000 · Savings target ₹10,000 · Saved ₹3,000. These figures are fictional demo data, not your money.</p><p class="row">'+listenBtn(lbl("demoLoaded"),S.lang)+'<button class="btn ghost" id="clearDemo">Clear demo data</button></p></div>';
+  return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p class="mut">Load sample figures — ₹15,000 income, ₹10,000 expenses, ₹10,000 savings target, ₹3,000 saved — to try every module. Clearly fictional.</p><p class="row">'+listenBtn(lbl("demoLoaded"),S.lang)+'<button class="btn navy" id="loadDemo">Load demo household</button></p></div>';
 }
 function bindDemo(){
   var l=$("loadDemo");if(l)l.onclick=function(){
@@ -533,9 +816,9 @@ function bindDemo(){
     S.goals=[{name:"Emergency fund (demo)",target:10000,saved:3000}];
     S.budget={income:15000,cats:{Food:4500,Household:2500,Education:1500,Healthcare:800,Transport:1000,Farming:0,Savings:3000,Other:700}};
     S.ctx={income:15000,expenses:10000,saveTarget:3000};
-    save();render();
+    save();render();speak(lbl("demoLoaded"),S.lang);
   };
-  var c=$("clearDemo");if(c)c.onclick=function(){S.demo=false;S.records=[];S.goals=[];S.budget={income:0,cats:{}};S.ctx={};save();render();};
+  var c=$("clearDemo");if(c)c.onclick=function(){S.demo=false;S.records=[];S.goals=[];S.budget={income:0,cats:{}};S.ctx={};save();render();speak(lbl("demoCleared"),S.lang);};
 }
 var CATS=["Food","Household","Education","Healthcare","Transport","Farming","Savings","Other"];
 function viewHome(){
@@ -548,7 +831,8 @@ function viewHome(){
   '<div class="grid g3"><div class="stat"><div class="l">'+esc(t("income"))+'</div><div class="n">'+rs(sm.income)+'</div></div>'+
   '<div class="stat"><div class="l">'+esc(t("expenses"))+'</div><div class="n">'+rs(sm.expenses)+'</div></div>'+
   '<div class="stat"><div class="l">'+esc(t("remaining"))+'</div><div class="n">'+rs(sm.remaining)+'</div></div></div>'+
-  (g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' saved of '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' still to save</p></div>':"")+
+  '<p style="margin:12px 0 0">'+listenBtn(moneySummaryText(sm)+(g?" "+goalSummaryText(g):""),S.lang)+'</p>'+
+  (g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' saved of '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' still to save</p><p>'+listenBtn(goalSummaryText(g),S.lang)+'</p></div>':"")+
   demoCard()+'<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
@@ -557,7 +841,7 @@ function viewMitra(){
   '<div class="chat" id="chat"></div>'+
   '<div class="row"><input class="grow" type="text" id="chatInput" placeholder="Or type your question here — ಕನ್ನಡ / English / हिन्दी" aria-label="Type your question">'+
   '<button class="btn" id="chatSend">Send</button></div>'+
-  '<h3>Try asking</h3><div class="row">'+sugg.map(function(s){return '<button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'+
+  '<h3>Try asking — tap 🔊 to hear, tap the question to ask Mitra</h3><div class="row">'+sugg.map(function(s){return '<span class="chipwrap"><button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>'+qListen(s,textLang(s))+'</span>';}).join("")+'</div>'+
   '<p class="mut small">Mitra remembers figures during this conversation and calculates with tested formulas. Educational guidance only — never share OTP, PIN or password.</p></div>';
 }
 function viewSavings(){
@@ -565,14 +849,16 @@ function viewSavings(){
     var pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
     return '<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+pct+'%"></i></div>'+
     '<p><b>'+rs(g.saved)+'</b> saved of <b>'+rs(g.target)+'</b> · '+rs(Math.max(0,g.target-g.saved))+' still to save ('+pct+'%)</p>'+
+    '<p>'+listenBtn(goalSummaryText(g),S.lang)+'</p>'+
     '<div class="row"><input type="number" min="1" placeholder="Amount ₹" id="gamt'+i+'" style="max-width:180px" aria-label="Amount">'+
     '<button class="btn" data-addsave="'+i+'">Add saving</button><button class="btn ghost" data-withdraw="'+i+'">Withdraw</button>'+
     '<button class="btn ghost" data-delgoal="'+i+'">Delete</button></div></div>';
   }).join("")||'<div class="card"><p class="mut">No savings goal yet. Create one below, or load the demo household on Home.</p></div>';
   return '<div class="card"><h2>🐷 Savings Tracker</h2><p class="mut">Small, regular saving works. Even ₹50 a day becomes about ₹1,500 in a month.</p>'+
-  '<label class="f" for="goalName">Goal name</label><input type="text" id="goalName" placeholder="e.g. Emergency fund">'+
-  '<label class="f" for="goalTarget">Target amount (₹)</label><input type="number" id="goalTarget" min="1" placeholder="10000">'+
-  '<label class="f" for="goalSaved">Already saved (₹)</label><input type="number" id="goalSaved" min="0" placeholder="0">'+
+  '<p>'+listenBtn(screenQ("savings"),S.lang)+'</p>'+
+  qLabel("goalName","Goal name",lbl("goalName"))+'<input type="text" id="goalName" placeholder="e.g. Emergency fund">'+
+  qLabel("goalTarget","Target amount (₹)",lbl("goalTarget"))+'<input type="number" id="goalTarget" min="1" placeholder="10000">'+
+  qLabel("goalSaved","Already saved (₹)",lbl("goalSaved"))+'<input type="number" id="goalSaved" min="0" placeholder="0">'+
   '<p><button class="btn" id="createGoal">Create savings goal</button></p><div class="err" id="goalErr" style="display:none"></div></div>'+goals+
   recordsCard();
 }
@@ -582,21 +868,31 @@ function recordsCard(){
     return '<tr><td>'+(r.kind==="income"?"🟢":"🔴")+' '+esc(r.category)+(r.note?' <span class="mut small">'+esc(r.note)+'</span>':"")+'</td><td class="num">'+(r.kind==="income"?"+":"−")+rs(r.amount)+'</td><td><button class="chip" data-delrec="'+idx+'">Delete</button></td></tr>';
   }).join("");
   return '<div class="card"><h3>🧾 Income &amp; expenses</h3>'+
-  '<div class="grid g2"><div><label class="f" for="recKind">Type</label><select id="recKind"><option value="income">Income</option><option value="expense">Expense</option></select></div>'+
-  '<div><label class="f" for="recCat">Category</label><select id="recCat"><option>Salary / wages</option><option>Farming income</option><option>Business income</option>'+CATS.map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div></div>'+
-  '<label class="f" for="recAmt">Amount (₹)</label><input type="number" id="recAmt" min="1" placeholder="e.g. 500">'+
+  '<p>'+listenBtn(moneySummaryText(summary()),S.lang)+'</p>'+
+  '<div class="grid g2"><div>'+qLabel("recKind","Type",lbl("recType"))+'<select id="recKind"><option value="income">Income</option><option value="expense">Expense</option></select></div>'+
+  '<div>'+qLabel("recCat","Category",lbl("recCat"))+'<select id="recCat"><option>Salary / wages</option><option>Farming income</option><option>Business income</option>'+CATS.map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div></div>'+
+  qLabel("recAmt","Amount (₹)",lbl("recAmt"))+'<input type="number" id="recAmt" min="1" placeholder="e.g. 500">'+
   '<p><button class="btn" id="addRec">Add record</button></p>'+
   (rows?'<table>'+rows+'</table>':'<p class="mut">No records yet.</p>')+'</div>';
 }
 function viewBudget(){
   var cats=CATS.map(function(c){
-    return '<div><label class="f" for="bc_'+c+'">'+c+' (₹)</label><input type="number" min="0" id="bc_'+c+'" value="'+(S.budget.cats[c]||0)+'"></div>';
+    var q=S.lang==="kn"?"ಪ್ರತಿ ತಿಂಗಳು "+catName(c)+"ಗೆ ಎಷ್ಟು ರೂಪಾಯಿ?":S.lang==="hi"?"हर महीने "+catName(c)+" के लिए कितने रुपये?":"How much for "+c+" every month, in rupees?";
+    return '<div>'+qLabel("bc_"+c,catName(c)+" (₹)",q)+'<input type="number" min="0" id="bc_'+c+'" value="'+(S.budget.cats[c]||0)+'"></div>';
   }).join("");
   return '<div class="card"><h2>🧺 Smart Budget Planner</h2><p class="mut">First keep money for food, health and education. Then save. Spend what is left — do not save only what is left.</p>'+
-  '<label class="f" for="budIncome">Monthly income (₹)</label><input type="number" min="0" id="budIncome" value="'+(S.budget.income||0)+'">'+
+  '<p>'+listenBtn(screenQ("budget"),S.lang)+'</p>'+
+  qLabel("budIncome","Monthly income (₹)",lbl("budIncome"))+'<input type="number" min="0" id="budIncome" value="'+(S.budget.income||0)+'">'+
   '<div class="grid g2">'+cats+'</div>'+
   '<p class="row"><button class="btn" id="calcBudget">Calculate plan</button><button class="btn navy" id="saveBudget">Save budget</button></p>'+
   '<div id="budgetOut"></div></div>';
+}
+function budgetSummaryText(income,cats){
+  var total=0;CATS.forEach(function(c){total+=cats[c]||0;});
+  var left=income-total;
+  if(S.lang==="kn")return "ಬಜೆಟ್ ಯೋಜನೆ: ತಿಂಗಳ ಆದಾಯ "+rs(income)+", ಒಟ್ಟು ಯೋಜನೆ "+rs(total)+", ಯೋಜನೆಯ ನಂತರ ಉಳಿದದ್ದು "+rs(left)+". "+(left<0?"ನಿಮ್ಮ ಯೋಜನೆ ಆದಾಯಕ್ಕಿಂತ "+rs(-left)+" ಹೆಚ್ಚು. ಕೆಲವು ವರ್ಗಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.":"ಒಳ್ಳೆಯದು, ನಿಮ್ಮ ಯೋಜನೆ ಆದಾಯಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ಉಳಿದ ಹಣವನ್ನು ಉಳಿತಾಯಕ್ಕೆ ಸೇರಿಸಿ.");
+  if(S.lang==="hi")return "बजट योजना: मासिक आय "+rs(income)+", कुल योजना "+rs(total)+", योजना के बाद बचा "+rs(left)+"। "+(left<0?"आपकी योजना आय से "+rs(-left)+" ज़्यादा है। कुछ श्रेणियाँ कम करें।":"अच्छा है, आपकी योजना आय में समा जाती है। बचा पैसा बचत में जोड़ें।");
+  return "Budget plan: monthly income "+rs(income)+", total planned "+rs(total)+", left after the plan "+rs(left)+". "+(left<0?"Your plan is more than your income by "+rs(-left)+". Reduce some categories.":"Good, your plan fits your income. Consider adding what is left to savings.");
 }
 function budgetOutHTML(income,cats){
   var total=0;CATS.forEach(function(c){total+=cats[c]||0;});
@@ -608,31 +904,47 @@ function budgetOutHTML(income,cats){
   '<tr><td>Total planned</td><td class="num">'+rs(total)+'</td></tr>'+
   '<tr><td><b>Left after plan</b></td><td class="num">'+rs(left)+'</td></tr></table>'+
   (left<0?'<div class="err">Your plan is more than your income by '+rs(-left)+'. Reduce some categories or increase income.</div>':
-   '<div class="okbox">Good — your plan fits your income with '+rs(left)+' to spare. Consider adding it to savings.</div>');
+   '<div class="okbox">Good — your plan fits your income with '+rs(left)+' to spare. Consider adding it to savings.</div>')+
+  '<p>'+listenBtn(budgetSummaryText(income,cats),S.lang)+'</p>';
 }
 function loanForm(prefix,title,def){
+  var pre=S.lang==="en"?title+". ":"";
   return '<div class="card"><h3>'+title+'</h3>'+
-  '<label class="f">Loan amount (₹)</label><input type="number" min="1" id="'+prefix+'P" value="'+def.p+'">'+
-  '<label class="f">Yearly interest rate (%)</label><input type="number" min="0" step="0.1" id="'+prefix+'R" value="'+def.r+'">'+
-  '<label class="f">Duration (months)</label><input type="number" min="1" id="'+prefix+'M" value="'+def.m+'">'+
-  '<label class="f">Processing fee (₹)</label><input type="number" min="0" id="'+prefix+'F" value="'+def.f+'">'+
-  '<label class="f">Interest method</label><select id="'+prefix+'Method"><option value="reducing"'+(def.method==="reducing"?" selected":"")+'>Reducing balance</option><option value="flat"'+(def.method==="flat"?" selected":"")+'>Flat rate</option></select></div>';
+  qLabel(prefix+"P","Loan amount (₹)",pre+lbl("loanAmt"))+'<input type="number" min="1" id="'+prefix+'P" value="'+def.p+'">'+
+  qLabel(prefix+"R","Yearly interest rate (%)",pre+lbl("loanRate"))+'<input type="number" min="0" step="0.1" id="'+prefix+'R" value="'+def.r+'">'+
+  qLabel(prefix+"M","Duration (months)",pre+lbl("loanMonths"))+'<input type="number" min="1" id="'+prefix+'M" value="'+def.m+'">'+
+  qLabel(prefix+"F","Processing fee (₹)",pre+lbl("loanFee"))+'<input type="number" min="0" id="'+prefix+'F" value="'+def.f+'">'+
+  qLabel(prefix+"Method","Interest method",pre+lbl("loanMethod"))+'<select id="'+prefix+'Method"><option value="reducing"'+(def.method==="reducing"?" selected":"")+'>Reducing balance</option><option value="flat"'+(def.method==="flat"?" selected":"")+'>Flat rate</option></select></div>';
 }
 function viewLoan(){
   var saved=S.loans.map(function(l){
-    return '<tr><td>'+esc(l.label)+'</td><td class="num">'+rs(l.emi)+'</td><td class="num">'+rs(l.total)+'</td></tr>';
+    return '<tr><td>'+esc(l.label)+'</td><td class="num">'+rs(l.emi)+'</td><td class="num">'+rs(l.total)+'</td><td>'+qListen("Saved loan calculation. "+l.label+". Monthly EMI "+rs(l.emi)+". Total repayment "+rs(l.total)+".","en")+'</td></tr>';
   }).join("");
-  return '<div class="card"><h2>🏦 Loan &amp; EMI Comparison</h2><p class="mut">Illustrative calculations from the figures you enter — not a lender\'s offer. A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.</p></div>'+
+  return '<div class="card"><h2>🏦 Loan &amp; EMI Comparison</h2><p class="mut">Illustrative calculations from the figures you enter — not a lender\'s offer. A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.</p><p>'+listenBtn(screenQ("loan"),S.lang)+'</p></div>'+
   '<div class="grid g2">'+loanForm("a","Option A",{p:200000,r:12,m:36,f:0,method:"reducing"})+loanForm("b","Option B",{p:200000,r:12,m:36,f:0,method:"flat"})+'</div>'+
   '<div class="card"><p class="row"><button class="btn" id="calcLoan">Compare two loans</button><button class="btn ghost" id="saveLoan">Save comparison</button></p><div id="loanOut"></div>'+
-  (saved?'<h3>Saved comparisons</h3><table><tr><th>Calculation</th><th class="num">EMI</th><th class="num">Total repayment</th></tr>'+saved+'</table>':"")+'</div>';
+  (saved?'<h3>Saved comparisons</h3><table><tr><th>Calculation</th><th class="num">EMI</th><th class="num">Total repayment</th><th></th></tr>'+saved+'</table>':"")+'</div>';
 }
 function readLoan(prefix){
   return{p:+$(prefix+"P").value||0,r:+$(prefix+"R").value||0,m:+$(prefix+"M").value||0,f:+$(prefix+"F").value||0,method:$(prefix+"Method").value};
 }
+function loanSummaryText(){
+  var A=readLoan("a"),B=readLoan("b");
+  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0){
+    if(S.lang==="kn")return "ಎರಡೂ ಆಯ್ಕೆಗಳಿಗೆ ಸಾಲದ ಮೊತ್ತ ಮತ್ತು ಅವಧಿಯನ್ನು ಶೂನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚು ನೀಡಿ.";
+    if(S.lang==="hi")return "दोनों विकल्पों के लिए ऋण की रकम और अवधि शून्य से ज़्यादा भरें।";
+    return "Please enter a loan amount and duration more than zero for both options.";
+  }
+  var ca=loanCalc(A.p,A.r,A.m,A.method,A.f),cb=loanCalc(B.p,B.r,B.m,B.method,B.f);
+  var cheaper=ca.total===cb.total?null:(ca.total<cb.total?"A":"B");
+  var diff=rs(Math.abs(ca.total-cb.total));
+  if(S.lang==="kn")return "ಸಾಲ ಹೋಲಿಕೆ. ಆಯ್ಕೆ A: ತಿಂಗಳ EMI "+rs(ca.emi)+", ಒಟ್ಟು ಮರುಪಾವತಿ "+rs(ca.total)+". ಆಯ್ಕೆ B: ತಿಂಗಳ EMI "+rs(cb.emi)+", ಒಟ್ಟು ಮರುಪಾವತಿ "+rs(cb.total)+". "+(cheaper?"ಆಯ್ಕೆ "+cheaper+" ಒಟ್ಟಾರೆ "+diff+" ಅಗ್ಗ.":"ಎರಡೂ ಆಯ್ಕೆಗಳ ವೆಚ್ಚ ಸಮಾನ.")+" ಇದು ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ.";
+  if(S.lang==="hi")return "ऋण तुलना। विकल्प A: मासिक EMI "+rs(ca.emi)+", कुल भुगतान "+rs(ca.total)+"। विकल्प B: मासिक EMI "+rs(cb.emi)+", कुल भुगतान "+rs(cb.total)+"। "+(cheaper?"विकल्प "+cheaper+" कुल मिलाकर "+diff+" सस्ता है।":"दोनों विकल्पों की लागत बराबर है।")+" यह उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं।";
+  return "Loan comparison. Option A: monthly EMI "+rs(ca.emi)+", total repayment "+rs(ca.total)+". Option B: monthly EMI "+rs(cb.emi)+", total repayment "+rs(cb.total)+". "+(cheaper?"Option "+cheaper+" is cheaper overall by "+diff+".":"Both options cost the same overall.")+" This is an illustrative calculation, not a lender's offer.";
+}
 function loanCompareHTML(){
   var A=readLoan("a"),B=readLoan("b");
-  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0)return '<div class="err">Please enter a loan amount and duration more than zero for both options.</div>';
+  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0)return '<div class="err">Please enter a loan amount and duration more than zero for both options.</div><p>'+listenBtn(loanSummaryText(),S.lang)+'</p>';
   var ca=loanCalc(A.p,A.r,A.m,A.method,A.f),cb=loanCalc(B.p,B.r,B.m,B.method,B.f);
   var cheaper=ca.total===cb.total?"Both options cost the same overall.":
     (ca.total<cb.total?"Option A":"Option B")+" is cheaper overall by "+rs(Math.abs(ca.total-cb.total))+".";
@@ -641,16 +953,17 @@ function loanCompareHTML(){
   '<tr><td>Total interest</td><td class="num">'+rs(ca.interest)+'</td><td class="num">'+rs(cb.interest)+'</td></tr>'+
   '<tr><td>Processing fee</td><td class="num">'+rs(ca.fee)+'</td><td class="num">'+rs(cb.fee)+'</td></tr>'+
   '<tr><td><b>Total repayment</b></td><td class="num">'+rs(ca.total)+'</td><td class="num">'+rs(cb.total)+'</td></tr></table>'+
-  '<div class="okbox">✅ '+cheaper+'</div>';
+  '<div class="okbox">✅ '+cheaper+'</div><p>'+listenBtn(loanSummaryText(),S.lang)+'</p>';
 }
 function viewSchemes(){
   return '<div class="card"><h2>🏛️ Government Scheme Finder</h2><p class="mut">Answer a few questions. We show central government schemes that may match. <b>Final eligibility and approval depend on the bank or government authority.</b> Information checked 17 December 2026.</p>'+
-  '<div class="grid g2"><div><label class="f" for="scAge">Your age</label><input type="number" id="scAge" min="1" max="110" value="32"></div>'+
-  '<div><label class="f" for="scOcc">Occupation</label><select id="scOcc"><option value="farmer">Farmer</option><option value="business">Small business / shop</option><option value="worker">Worker / daily wage</option><option value="student">Student</option><option value="homemaker">Homemaker</option><option value="other">Other</option></select></div>'+
-  '<div><label class="f" for="scBank">Do you have a bank account?</label><select id="scBank"><option value="yes">Yes</option><option value="no">No</option></select></div>'+
-  '<div><label class="f" for="scLand">Cultivable land in family name?</label><select id="scLand"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
-  '<div><label class="f" for="scGirl">Daughter below 10 years?</label><select id="scGirl"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
-  '<div><label class="f" for="scTax">Do you pay income tax?</label><select id="scTax"><option value="no">No</option><option value="yes">Yes</option></select></div></div>'+
+  '<p>'+listenBtn(screenQ("schemes"),S.lang)+'</p>'+
+  '<div class="grid g2"><div>'+qLabel("scAge","Your age",lbl("scAge"))+'<input type="number" id="scAge" min="1" max="110" value="32"></div>'+
+  '<div>'+qLabel("scOcc","Occupation",lbl("scOcc"))+'<select id="scOcc"><option value="farmer">Farmer</option><option value="business">Small business / shop</option><option value="worker">Worker / daily wage</option><option value="student">Student</option><option value="homemaker">Homemaker</option><option value="other">Other</option></select></div>'+
+  '<div>'+qLabel("scBank","Do you have a bank account?",lbl("scBank"))+'<select id="scBank"><option value="yes">Yes</option><option value="no">No</option></select></div>'+
+  '<div>'+qLabel("scLand","Cultivable land in family name?",lbl("scLand"))+'<select id="scLand"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
+  '<div>'+qLabel("scGirl","Daughter below 10 years?",lbl("scGirl"))+'<select id="scGirl"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
+  '<div>'+qLabel("scTax","Do you pay income tax?",lbl("scTax"))+'<select id="scTax"><option value="no">No</option><option value="yes">Yes</option></select></div></div>'+
   '<p><button class="btn" id="findSchemes">Find my schemes</button></p></div><div id="schemeOut">'+schemeCards(null)+'</div>'+
   '<div class="card"><p class="mut small">Scheme rules and amounts can change. Confirm on the official website or at the bank/CSC before applying. Never pay anyone who promises guaranteed approval.</p></div>';
 }
@@ -660,7 +973,9 @@ function schemeCards(profile){
     if(profile){var m=schemeMatch(s.id,profile);
       badge=m[0]==="likely"?'<span class="pill ok">Likely match</span>':m[0]==="check"?'<span class="pill warn">Check if this fits you</span>':'<span class="pill info">Probably not for you</span>';
       badge+=' <span class="mut small">'+esc(m[1])+'</span>';}
+    var detailText="What you get: "+s.benefit+" What it costs: "+s.cost+" Who can join: "+s.eligibility+" Documents needed: "+s.documents+" How to apply: "+s.apply+" Official website: "+s.portal+".";
     return '<div class="card"><h3>'+esc(s.name)+'</h3><p>'+esc(s.one[S.lang]||s.one.en)+'</p><p>'+badge+'</p>'+
+    '<p>'+listenPartsBtn([{text:(s.one[S.lang]||s.one.en),lang:S.lang},{text:s.name+". "+detailText,lang:"en"}])+'</p>'+
     '<details><summary>Benefit, eligibility, documents, how to apply</summary>'+
     '<p><b>What you get:</b> '+esc(s.benefit)+'</p><p><b>What it costs:</b> '+esc(s.cost)+'</p>'+
     '<p><b>Who can join:</b> '+esc(s.eligibility)+'</p><p><b>Documents needed:</b> '+esc(s.documents)+'</p>'+
@@ -672,7 +987,8 @@ function viewScam(){
   return '<div class="card"><h2>🛡️ Scam Safety</h2>'+
   '<div class="err"><b>The one rule:</b> a bank, government office or real company will NEVER ask for your OTP, PIN or password. If someone asks, it is a scam. Stop, do not share, do not click.</div>'+
   '<p class="mut">Paste a suspicious SMS or WhatsApp message, or describe a suspicious call. Mitra looks for warning signs. Never type your OTP, PIN or password here. No checker can catch every scam — when in doubt, call the bank\'s official number yourself.</p>'+
-  '<label class="f" for="scamText">Suspicious message</label><textarea id="scamText" placeholder="Paste the suspicious message here…"></textarea>'+
+  '<p>'+listenBtn(screenQ("scam"),S.lang)+'</p>'+
+  qLabel("scamText","Suspicious message",lbl("scamMsg"))+'<textarea id="scamText" placeholder="Paste the suspicious message here…"></textarea>'+
   '<p class="row"><button class="btn" id="checkScam">Check this message</button><button class="btn ghost" id="scamExample">Try an example</button></p>'+
   '<div id="scamOut"></div>'+
   '<h3>Money lost in a scam?</h3><p>Call <b>1930</b> immediately and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>. Quick reporting improves the chance of freezing the money.</p>'+
@@ -684,24 +1000,33 @@ function viewLearn(){
     var st=S.learn[l.id]||{};
     return '<div class="card"><h3>'+l.icon+' '+esc(l.title[S.lang]||l.title.en)+' '+(st.done?'<span class="pill ok">Completed</span>':"")+'</h3>'+
     '<p>'+esc(l.body)+'</p>'+
-    '<p class="row"><button class="btn ghost" data-listen="'+i+'">🔊 Listen</button></p>'+
+    '<p class="row">'+listenPartsBtn([{text:(l.title[S.lang]||l.title.en),lang:S.lang},{text:l.body+" Quiz question: "+l.q+" Options: "+l.opts.map(function(o,j){return "Option "+(j+1)+": "+o;}).join(". "),lang:"en"}])+'</p>'+
     '<h3>Quick quiz</h3><p><b>'+esc(l.q)+'</b></p>'+
-    '<div class="row">'+l.opts.map(function(o,j){return '<button class="chip" data-quiz="'+i+':'+j+'">'+esc(o)+'</button>';}).join("")+'</div>'+
+    '<p>'+listenBtn("Quiz question: "+l.q+" Options: "+l.opts.map(function(o,j){return "Option "+(j+1)+": "+o;}).join(". "),"en")+'</p>'+
+    '<div class="row">'+l.opts.map(function(o,j){return '<span class="chipwrap"><button class="chip" data-quiz="'+i+':'+j+'">'+esc(o)+'</button>'+qListen("Option "+(j+1)+": "+o,"en")+'</span>';}).join("")+'</div>'+
     '<div id="quizOut'+i+'">'+(st.quiz!==undefined?(st.quiz?'<div class="okbox">✅ Correct! '+esc(l.why)+'</div>':'<div class="err">Not quite. '+esc(l.why)+'</div>'):"")+'</div>'+
     '<p><button class="btn" data-done="'+i+'">'+(st.done?"Completed ✓":"Finish lesson")+'</button></p></div>';
   }).join("");
-  return '<div class="card"><h2>📚 Financial Learning Centre</h2><p class="mut">Short lessons with audio and a quiz.</p>'+
+  return '<div class="card"><h2>📚 Financial Learning Centre</h2><p class="mut">Short lessons with audio and a quiz.</p><p>'+listenBtn(screenQ("learn"),S.lang)+'</p>'+
   '<p><b>Your progress: '+done+' / '+LESSONS.length+'</b></p><div class="bar"><i style="width:'+Math.round(done/LESSONS.length*100)+'%"></i></div></div>'+cards;
 }
 var VIEWS={home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
 function render(){
-  document.querySelectorAll(".langrow button").forEach(function(b){b.classList.toggle("on",b.dataset.lang===S.lang);});
+  document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.lang===S.lang);});
+  var vt=$("voiceToggle");
+  if(vt){vt.textContent=S.voiceOn===false?t("voiceOff"):t("voiceOn");
+    vt.classList.toggle("on",S.voiceOn!==false);
+    vt.setAttribute("aria-pressed",S.voiceOn!==false?"true":"false");}
   $("tagline").textContent=t("tag");
   $("tabs").innerHTML=MODS.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'">'+m[1]+" "+esc(t(m[0]))+'</button>';}).join("");
   var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
   $("bottomnav").innerHTML=bn.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("");
   $("main").innerHTML=VIEWS[cur]();
-  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){stopAllVoice();cur=b.dataset.go;render();window.scrollTo(0,0);};});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){
+    stopAllVoice();cur=b.dataset.go;render();window.scrollTo(0,0);
+    /* Every screen's main question is spoken aloud when it opens. */
+    speak(screenQ(cur),S.lang);
+  };});
   bindMic();bindDemo();bindModule();
   if(cur==="mitra")renderChat();
   if(cur==="budget")$("budgetOut").innerHTML=budgetOutHTML(S.budget.income||0,S.budget.cats||{});
@@ -716,64 +1041,105 @@ function bindModule(){
   if(cg)cg.onclick=function(){
     var name=$("goalName").value.trim(),target=+$("goalTarget").value||0,saved=+$("goalSaved").value||0;
     if(!name||target<=0){var e=$("goalErr");e.textContent="Please enter a goal name and a target amount more than zero.";e.style.display="";return;}
-    S.goals.push({name:name,target:target,saved:Math.min(saved,target)});save();render();
+    S.goals.push({name:name,target:target,saved:Math.min(saved,target)});save();render();speak(goalSummaryText(S.goals[S.goals.length-1]),S.lang);
   };
   document.querySelectorAll("[data-addsave],[data-withdraw]").forEach(function(b){
     b.onclick=function(){
       var i=+(b.dataset.addsave!==undefined?b.dataset.addsave:b.dataset.withdraw);
       var amt=+$("gamt"+i).value||0;if(amt<=0)return;
       if(b.dataset.addsave!==undefined)S.goals[i].saved+=amt;else S.goals[i].saved=Math.max(0,S.goals[i].saved-amt);
-      save();render();
+      save();render();speak(goalSummaryText(S.goals[i]),S.lang);
     };
   });
   document.querySelectorAll("[data-delgoal]").forEach(function(b){b.onclick=function(){S.goals.splice(+b.dataset.delgoal,1);save();render();};});
   var ar=$("addRec");
   if(ar)ar.onclick=function(){
     var amt=+$("recAmt").value||0;if(amt<=0)return;
-    S.records.push({kind:$("recKind").value,category:$("recCat").value,amount:amt,note:""});save();render();
+    S.records.push({kind:$("recKind").value,category:$("recCat").value,amount:amt,note:""});save();render();speak(moneySummaryText(summary()),S.lang);
   };
   document.querySelectorAll("[data-delrec]").forEach(function(b){b.onclick=function(){S.records.splice(+b.dataset.delrec,1);save();render();};});
   function readBudget(){var cats={};CATS.forEach(function(c){cats[c]=+$("bc_"+c).value||0;});return{income:+$("budIncome").value||0,cats:cats};}
-  var cb=$("calcBudget");if(cb)cb.onclick=function(){var b=readBudget();$("budgetOut").innerHTML=budgetOutHTML(b.income,b.cats);};
-  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved in this browser.</div>';};
-  var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML();};
+  var cb=$("calcBudget");if(cb)cb.onclick=function(){var b=readBudget();$("budgetOut").innerHTML=budgetOutHTML(b.income,b.cats);speak(budgetSummaryText(b.income,b.cats),S.lang);};
+  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved in this browser.</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
+  var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML();speak(loanSummaryText(),S.lang);};
   var sl=$("saveLoan");if(sl)sl.onclick=function(){
     var A=readLoan("a"),B=readLoan("b");if(A.p<=0||A.m<=0)return;
     var ca=loanCalc(A.p,A.r,A.m,A.method,A.f);
     S.loans.unshift({label:rs(A.p)+" @ "+A.r+"% × "+A.m+" mo ("+A.method+")",emi:ca.emi,total:ca.total});
-    save();render();
+    var sumText=loanSummaryText();save();render();speak(lbl("loanSaved")+" "+sumText,S.lang);
   };
   var fs=$("findSchemes");
   if(fs)fs.onclick=function(){
     var p={age:+$("scAge").value||0,occ:$("scOcc").value,bank:$("scBank").value==="yes",land:$("scLand").value==="yes",girl:$("scGirl").value==="yes",tax:$("scTax").value==="yes"};
     $("schemeOut").innerHTML=schemeCards(p);
     $("schemeOut").scrollIntoView({behavior:"smooth"});
+    var likely=SCHEMES.filter(function(sc){return schemeMatch(sc.id,p)[0]==="likely";});
+    var intro=S.lang==="kn"?"ನಿಮ್ಮ ಉತ್ತರಗಳ ಪ್ರಕಾರ, "+likely.length+" ಯೋಜನೆಗಳು ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಹೊಂದಬಹುದು. ಪ್ರತಿ ಯೋಜನೆಯ ಕೆಳಗೆ ಕೇಳಿ ಗುಂಡಿ ಒತ್ತಿ ವಿವರ ಕೇಳಿ. ಅಂತಿಮ ಅರ್ಹತೆಯನ್ನು ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಪ್ರಾಧಿಕಾರ ನಿರ್ಧರಿಸುತ್ತದೆ."
+      :S.lang==="hi"?"आपके जवाबों के अनुसार, "+likely.length+" योजनाएँ आपके परिवार के लिए हो सकती हैं। हर योजना के नीचे सुनें दबाकर विवरण सुनें। अंतिम पात्रता बैंक या सरकारी प्राधिकरण तय करता है।"
+      :"From your answers, "+likely.length+" scheme"+(likely.length===1?"":"s")+" may fit your family. Tap Listen under any scheme to hear its details. Final eligibility is decided by the bank or government authority.";
+    speakParts([{text:intro,lang:S.lang},
+      {text:likely.length?("Likely matches: "+likely.map(function(sc){return sc.name;}).join(". ")+"."):"",lang:"en"}]);
   };
   var cs=$("checkScam");
   if(cs)cs.onclick=function(){
     var text=$("scamText").value.trim();
-    if(!text){$("scamOut").innerHTML='<div class="err">Please paste a message first.</div>';return;}
+    if(!text){$("scamOut").innerHTML='<div class="err">Please paste a message first.</div>';speak(lbl("scamMsg"),S.lang);return;}
     var r=scamCheck(text);
     var head=r.risk==="high"?'<span class="pill bad">High risk — likely a scam</span>':r.risk==="medium"?'<span class="pill warn">Be careful — warning signs found</span>':'<span class="pill ok">No strong warning signs found</span>';
+    var verdict=S.lang==="kn"?(r.risk==="high"?"ಎಚ್ಚರಿಕೆ! ಇದು ಬಹುಶಃ ವಂಚನೆ.":r.risk==="medium"?"ಎಚ್ಚರಿಕೆ! ಎಚ್ಚರಿಕೆಯ ಚಿಹ್ನೆಗಳು ಕಂಡುಬಂದಿವೆ.":"ಬಲವಾದ ಎಚ್ಚರಿಕೆ ಚಿಹ್ನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಆದರೂ OTP ಅಥವಾ PIN ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.")
+      :S.lang==="hi"?(r.risk==="high"?"सावधान! यह संभवतः धोखाधड़ी है।":r.risk==="medium"?"सावधान! चेतावनी के संकेत मिले हैं।":"कोई मज़बूत चेतावनी संकेत नहीं मिला। फिर भी OTP या PIN साझा न करें।")
+      :(r.risk==="high"?"High risk. This is likely a scam.":r.risk==="medium"?"Be careful. Warning signs found.":"No strong warning signs found. Still, never share OTP or PIN.");
+    var action="What to do: do not click links, do not share OTP, PIN or password, do not pay. Call the bank's official number yourself. If money is lost, call 1930 immediately and report at cybercrime.gov.in.";
+    var detail=(r.hits.length?"Warning signs found: "+r.hits.map(function(h){return h[3];}).join(". ")+". ":"")+action;
+    var parts=[{text:verdict,lang:S.lang},{text:detail,lang:"en"}];
     $("scamOut").innerHTML='<div class="'+(r.risk==="low"?"okbox":"err")+'"><p>'+head+'</p>'+
       (r.hits.length?'<p><b>Warning signs found:</b></p><ul>'+r.hits.map(function(h){return "<li>"+esc(h[3])+"</li>";}).join("")+"</ul>":"<p>Still, never share OTP/PIN and verify through official numbers.</p>")+
-      '<p><b>What to do:</b> do not click links, do not share OTP/PIN/password, do not pay. Call the bank\'s official number yourself. If money is lost, call <b>1930</b> immediately and report at cybercrime.gov.in.</p></div>';
+      '<p><b>What to do:</b> do not click links, do not share OTP/PIN/password, do not pay. Call the bank\'s official number yourself. If money is lost, call <b>1930</b> immediately and report at cybercrime.gov.in.</p>'+
+      '<p>'+listenPartsBtn(parts)+'</p></div>';
+    speakParts(parts);
   };
   var se=$("scamExample");
   if(se)se.onclick=function(){$("scamText").value="Dear customer, your account will be blocked today. Complete KYC immediately and share the OTP sent to you: http://bank-kyc.example";};
-  document.querySelectorAll("[data-listen]").forEach(function(b){b.onclick=function(){var l=LESSONS[+b.dataset.listen];speak((l.title[S.lang]||l.title.en)+". "+l.body,S.lang);};});
   document.querySelectorAll("[data-quiz]").forEach(function(b){b.onclick=function(){
     var parts=b.dataset.quiz.split(":"),l=LESSONS[+parts[0]],ok=+parts[1]===l.ans;
     S.learn[l.id]=S.learn[l.id]||{};S.learn[l.id].quiz=ok;save();
     $("quizOut"+parts[0]).innerHTML=ok?'<div class="okbox">✅ Correct! '+esc(l.why)+'</div>':'<div class="err">Not quite. '+esc(l.why)+'</div>';
+    speakParts([{text:ok?lbl("correct"):lbl("notQuite"),lang:S.lang},{text:l.why,lang:"en"}]);
   };});
   document.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){
     var l=LESSONS[+b.dataset.done];S.learn[l.id]=S.learn[l.id]||{};S.learn[l.id].done=true;save();render();
+    var doneN=LESSONS.filter(function(x){return S.learn[x.id]&&S.learn[x.id].done;}).length;
+    speak(S.lang==="kn"?"ಪಾಠ ಮುಗಿದಿದೆ. ನಿಮ್ಮ ಪ್ರಗತಿ: "+LESSONS.length+" ರಲ್ಲಿ "+doneN+"."
+      :S.lang==="hi"?"पाठ पूरा हुआ। आपकी प्रगति: "+LESSONS.length+" में से "+doneN+"।"
+      :"Lesson completed. Your progress: "+doneN+" of "+LESSONS.length+".",S.lang);
   };});
 }
-document.querySelectorAll(".langrow button").forEach(function(b){
-  b.onclick=function(){stopAllVoice();S.lang=b.dataset.lang;save();render();};
+document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){
+  b.onclick=function(){
+    stopAllVoice();S.lang=b.dataset.lang;save();render();
+    speak(screenQ(cur),S.lang); /* hear the question in the new language */
+  };
 });
+/* Every Listen / speaker button, on every screen and in results
+   added later. Tapping it again stops the voice. */
+document.addEventListener("click",function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("[data-speak],[data-speakparts]"):null;
+  if(!btn)return;
+  if(speakingBtn===btn){stopAllVoice();return;}
+  if(btn.dataset.speakparts){
+    try{speakParts(JSON.parse(decodeURIComponent(btn.dataset.speakparts)),btn,true);}catch(err){}
+  }else{
+    speak(decodeURIComponent(btn.dataset.speak||""),btn.dataset.speaklang||S.lang,btn,true);
+  }
+});
+var gsBtn=$("globalStop");if(gsBtn)gsBtn.onclick=stopAllVoice;
+var vtBtn=$("voiceToggle");
+if(vtBtn)vtBtn.onclick=function(){
+  S.voiceOn=S.voiceOn===false?true:false;save();
+  if(!S.voiceOn)stopAllVoice();
+  render();
+  if(S.voiceOn)speak(lbl("voiceOnMsg"),S.lang,null,true);
+};
 if("speechSynthesis" in window)window.speechSynthesis.getVoices();
 render();
 </script>
