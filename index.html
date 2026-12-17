@@ -103,6 +103,17 @@ footer{color:var(--mut);font-size:14px;margin:26px 0 0}
 #globalStop{position:fixed;right:14px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;display:none;align-items:center;gap:8px;min-height:60px;padding:12px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(185,28,28,.4)}
 .langrow button.voicetgl{border-color:#ffd166;color:#ffd166}
 .langrow button.voicetgl.on{background:#ffd166;color:var(--navy);border-color:#ffd166}
+.optgroup{border-top:2px solid var(--line);margin-top:16px;padding-top:4px}
+.optgroup h4{margin:10px 0 2px;font-size:16px;color:var(--navy)}
+.optgroup .hint{color:var(--mut);font-size:14px;margin:2px 0 6px}
+table.loantable{font-size:15px;table-layout:fixed}
+table.loantable th:first-child,table.loantable td:first-child{width:38%}
+table.loantable td.num{white-space:nowrap;padding:9px 6px}
+table.loantable th.num{white-space:normal;padding:9px 6px;overflow-wrap:break-word}
+table.loantable td{padding:9px 6px;overflow-wrap:break-word}
+.loan-notes{margin:8px 0;padding-left:20px}
+.loan-notes li{margin:6px 0}
+@media(max-width:560px){table.loantable{font-size:14px}table.loantable td.num{white-space:normal}}
 @media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:40px}h1{font-size:36px}#globalStop{bottom:24px}}
 </style>
 </head>
@@ -172,9 +183,9 @@ hi:"बचत। आप किसके लिए बचत कर रहे ह
 budget:{en:"Budget planner. How much is your monthly income, and how much will you keep for food, household, education, health, transport and savings? First keep money for food, health and education. Then save. Then spend what is left.",
 kn:"ಬಜೆಟ್ ಯೋಜನೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಎಷ್ಟು? ಆಹಾರ, ಮನೆ, ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಸಾರಿಗೆ ಮತ್ತು ಉಳಿತಾಯಕ್ಕೆ ಎಷ್ಟು ಇಡುತ್ತೀರಿ? ಮೊದಲು ಆಹಾರ, ಆರೋಗ್ಯ, ಶಿಕ್ಷಣಕ್ಕೆ ಹಣ ಇಡಿ. ನಂತರ ಉಳಿಸಿ. ಉಳಿದದ್ದನ್ನು ಖರ್ಚು ಮಾಡಿ.",
 hi:"बजट योजना। आपकी मासिक आय कितनी है? भोजन, घर, शिक्षा, स्वास्थ्य, यात्रा और बचत के लिए कितना रखेंगे? पहले भोजन, स्वास्थ्य और शिक्षा के लिए पैसे रखें। फिर बचत करें। बचा हुआ खर्च करें।"},
-loan:{en:"Loan and EMI. How much loan do you need, what yearly interest rate did the lender quote, and for how many months? Compare two options. Remember, a flat rate costs much more than the same reducing rate.",
-kn:"ಸಾಲ ಮತ್ತು EMI. ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು, ಸಾಲದಾತರು ಎಷ್ಟು ವಾರ್ಷಿಕ ಬಡ್ಡಿ ಹೇಳಿದರು, ಎಷ್ಟು ತಿಂಗಳುಗಳಿಗೆ? ಎರಡು ಆಯ್ಕೆಗಳನ್ನು ಹೋಲಿಸಿ. ಫ್ಲಾಟ್ ದರವು ಅದೇ ರಿಡ್ಯೂಸಿಂಗ್ ದರಕ್ಕಿಂತ ಹೆಚ್ಚು ವೆಚ್ಚವಾಗುತ್ತದೆ ಎಂದು ನೆನಪಿಡಿ.",
-hi:"ऋण और EMI। आपको कितना ऋण चाहिए, ऋणदाता ने कितनी सालाना ब्याज दर बताई, और कितने महीनों के लिए? दो विकल्पों की तुलना करें। याद रखें, फ्लैट दर उसी रिड्यूसिंग दर से कहीं ज़्यादा महँगी पड़ती है।"},
+loan:{en:"Loan and EMI. How much loan do you need, what yearly interest rate did the lender quote, and for how many months? For each option you can also add a processing fee in rupees or percent, a moratorium before payments start, a one-time part-payment, and monthly, weekly or daily repayment. Compare the true total cost, including fees. Remember, a flat rate costs much more than the same reducing rate. This is an illustrative calculation from your figures, not a lender offer.",
+kn:"ಸಾಲ ಮತ್ತು EMI. ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು, ಸಾಲದಾತರು ಎಷ್ಟು ವಾರ್ಷಿಕ ಬಡ್ಡಿ ಹೇಳಿದರು, ಎಷ್ಟು ತಿಂಗಳುಗಳಿಗೆ? ಪ್ರತಿ ಆಯ್ಕೆಗೆ ಸಂಸ್ಕರಣಾ ಶುಲ್ಕವನ್ನು ರೂಪಾಯಿ ಅಥವಾ ಶೇಕಡಾದಲ್ಲಿ, ಪಾವತಿ ಆರಂಭವಾಗುವ ಮೊದಲು ಮೋರಾಟೋರಿಯಂ, ಒಂದು ಬಾರಿ ಭಾಗ ಪಾವತಿ, ಮತ್ತು ಮಾಸಿಕ, ವಾರದ ಅಥವಾ ದಿನದ ಮರುಪಾವತಿಯನ್ನೂ ಸೇರಿಸಬಹುದು. ಶುಲ್ಕ ಸೇರಿದಂತೆ ನಿಜವಾದ ಒಟ್ಟು ವೆಚ್ಚವನ್ನು ಹೋಲಿಸಿ. ಫ್ಲಾಟ್ ದರವು ಅದೇ ರಿಡ್ಯೂಸಿಂಗ್ ದರಕ್ಕಿಂತ ಹೆಚ್ಚು ವೆಚ್ಚವಾಗುತ್ತದೆ. ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಆಧಾರದ ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ.",
+hi:"ऋण और EMI। आपको कितना ऋण चाहिए, ऋणदाता ने कितनी सालाना ब्याज दर बताई, और कितने महीनों के लिए? हर विकल्प में प्रोसेसिंग फीस रुपये या प्रतिशत में, भुगतान शुरू होने से पहले मोरेटोरियम, एक बार का आंशिक भुगतान, और मासिक, साप्ताहिक या दैनिक भुगतान भी जोड़ सकते हैं। फीस समेत असली कुल लागत की तुलना करें। फ्लैट दर उसी रिड्यूसिंग दर से कहीं ज़्यादा महँगी पड़ती है। यह आपके आँकड़ों पर आधारित उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं।"},
 schemes:{en:"Government schemes. Answer a few questions. What is your age? What is your occupation? Do you have a bank account? Then tap Find my schemes, and I will read out which schemes may fit your family.",
 kn:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು. ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ. ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು? ನಿಮ್ಮ ಉದ್ಯೋಗ ಏನು? ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆಯೇ? ನಂತರ ನನ್ನ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ ಒತ್ತಿ, ಯಾವ ಯೋಜನೆಗಳು ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಹೊಂದಬಹುದು ಎಂದು ಹೇಳುತ್ತೇನೆ.",
 hi:"सरकारी योजनाएँ। कुछ सवालों के जवाब दें। आपकी उम्र क्या है? आपका काम क्या है? क्या आपके पास बैंक खाता है? फिर मेरी योजनाएँ खोजें दबाएँ, मैं बताऊँगा कौन सी योजनाएँ आपके परिवार के लिए हो सकती हैं।"},
@@ -200,8 +211,16 @@ budIncome:{en:"Monthly income in rupees. How much do you earn every month?",kn:"
 loanAmt:{en:"Loan amount in rupees. How much loan do you need?",kn:"ಸಾಲದ ಮೊತ್ತ ರೂಪಾಯಿಗಳಲ್ಲಿ. ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು?",hi:"ऋण की रकम रुपये में। कितना ऋण चाहिए?"},
 loanRate:{en:"Yearly interest rate in percent. What rate did the lender quote?",kn:"ವಾರ್ಷಿಕ ಬಡ್ಡಿದರ ಶೇಕಡಾದಲ್ಲಿ. ಸಾಲದಾತರು ಎಷ್ಟು ಬಡ್ಡಿ ಹೇಳಿದರು?",hi:"सालाना ब्याज दर प्रतिशत में। ऋणदाता ने कितनी दर बताई?"},
 loanMonths:{en:"Duration in months. For how many months will you repay?",kn:"ಅವಧಿ ತಿಂಗಳುಗಳಲ್ಲಿ. ಎಷ್ಟು ತಿಂಗಳು ಮರುಪಾವತಿ ಮಾಡುತ್ತೀರಿ?",hi:"अवधि महीनों में। कितने महीनों में चुकाएँगे?"},
-loanFee:{en:"Processing fee in rupees. Is there any fee to take this loan?",kn:"ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ರೂಪಾಯಿಗಳಲ್ಲಿ. ಈ ಸಾಲಕ್ಕೆ ಯಾವುದೇ ಶುಲ್ಕ ಇದೆಯೇ?",hi:"प्रोसेसिंग फीस रुपये में। क्या इस ऋण पर कोई फीस है?"},
+loanFee:{en:"Processing fee and other charges. Choose no fee, a fee amount in rupees, or a fee percent of the loan. The fee does not change the instalment, but it is added to the total cost.",kn:"ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ಇತರ ವೆಚ್ಚಗಳು. ಶುಲ್ಕ ಇಲ್ಲ, ರೂಪಾಯಿಗಳಲ್ಲಿ ಶುಲ್ಕ, ಅಥವಾ ಸಾಲದ ಶೇಕಡಾ ಶುಲ್ಕ ಆಯ್ಕೆ ಮಾಡಿ. ಶುಲ್ಕ ಕಂತನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ, ಆದರೆ ಒಟ್ಟು ವೆಚ್ಚಕ್ಕೆ ಸೇರುತ್ತದೆ.",hi:"प्रोसेसिंग फीस और अन्य चार्ज। कोई फीस नहीं, रुपये में फीस, या ऋण के प्रतिशत में फीस चुनें। फीस किस्त नहीं बदलती, लेकिन कुल लागत में जुड़ती है।"},
+loanFeeType:{en:"Fee type. No fee, fee amount in rupees, or fee percent of the loan amount?",kn:"ಶುಲ್ಕದ ಪ್ರಕಾರ. ಶುಲ್ಕ ಇಲ್ಲವೇ, ರೂಪಾಯಿಗಳಲ್ಲಿ ಶುಲ್ಕವೇ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತದ ಶೇಕಡಾ ಶುಲ್ಕವೇ?",hi:"फीस का प्रकार। कोई फीस नहीं, रुपये में फीस, या ऋण की रकम के प्रतिशत में फीस?"},
+loanFeeVal:{en:"Fee value. If you chose rupees, enter the fee amount. If you chose percent, enter the percent, for example two for two percent.",kn:"ಶುಲ್ಕದ ಮೌಲ್ಯ. ರೂಪಾಯಿ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಶುಲ್ಕದ ಮೊತ್ತ ನೀಡಿ. ಶೇಕಡಾ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಶೇಕಡಾ ನೀಡಿ, ಉದಾಹರಣೆಗೆ ಎರಡು ಶೇಕಡಾಕ್ಕೆ ಎರಡು.",hi:"फीस का मान। रुपये चुना हो तो फीस की रकम भरें। प्रतिशत चुना हो तो प्रतिशत भरें, जैसे दो प्रतिशत के लिए दो।"},
 loanMethod:{en:"Interest method. Reducing balance, or flat rate? Reducing is usually cheaper.",kn:"ಬಡ್ಡಿ ವಿಧಾನ. ಕಡಿಮೆಯಾಗುವ ಬಾಕಿಯೇ ಅಥವಾ ಫ್ಲಾಟ್ ದರವೇ? ಕಡಿಮೆಯಾಗುವ ಬಾಕಿ ಸಾಮಾನ್ಯವಾಗಿ ಅಗ್ಗ.",hi:"ब्याज का तरीका। रिड्यूसिंग बैलेंस या फ्लैट दर? रिड्यूसिंग आमतौर पर सस्ता होता है।"},
+loanFreq:{en:"Repayment frequency. Will you pay every month, every week like many self-help group loans, or every day? The yearly rate is divided by twelve for monthly, fifty-two for weekly, and three hundred sixty-five for daily.",kn:"ಮರುಪಾವತಿ ಆವರ್ತನ. ಪ್ರತಿ ತಿಂಗಳು, ಅನೇಕ ಸ್ವಸಹಾಯ ಗುಂಪು ಸಾಲಗಳಂತೆ ಪ್ರತಿ ವಾರ, ಅಥವಾ ಪ್ರತಿ ದಿನ ಪಾವತಿಸುತ್ತೀರಾ? ವಾರ್ಷಿಕ ದರವನ್ನು ಮಾಸಿಕಕ್ಕೆ ಹನ್ನೆರಡರಿಂದ, ವಾರಕ್ಕೆ ಐವತ್ತೆರಡರಿಂದ, ದಿನಕ್ಕೆ ಮುನ್ನೂರ ಅರವತ್ತೈದರಿಂದ ಭಾಗಿಸಲಾಗುತ್ತದೆ.",hi:"भुगतान की आवृत्ति। हर महीने, कई स्वयं सहायता समूह ऋणों की तरह हर हफ्ते, या हर दिन भुगतान करेंगे? सालाना दर मासिक के लिए बारह से, साप्ताहिक के लिए बावन से और दैनिक के लिए तीन सौ पैंसठ से बाँटी जाती है।"},
+loanMoratorium:{en:"Moratorium or grace period in months. How many months before the first instalment starts? Enter zero if payments start immediately.",kn:"ಮೋರಾಟೋರಿಯಂ ಅಥವಾ ಗ್ರೇಸ್ ಅವಧಿ ತಿಂಗಳುಗಳಲ್ಲಿ. ಮೊದಲ ಕಂತು ಆರಂಭವಾಗುವ ಮೊದಲು ಎಷ್ಟು ತಿಂಗಳು? ಪಾವತಿ ತಕ್ಷಣ ಆರಂಭವಾದರೆ ಸೊನ್ನೆ ನೀಡಿ.",hi:"मोरेटोरियम या ग्रेस अवधि महीनों में। पहली किस्त शुरू होने से पहले कितने महीने? भुगतान तुरंत शुरू हो तो शून्य भरें।"},
+loanMoratoriumInterest:{en:"Interest during the moratorium. Capitalised means interest keeps adding to your loan balance, so the instalment after the moratorium is higher. Interest-free grace means no interest is charged during those months. Check which one your lender agreement says.",kn:"ಮೋರಾಟೋರಿಯಂ ಸಮಯದಲ್ಲಿ ಬಡ್ಡಿ. ಬಂಡವಾಳೀಕರಣ ಎಂದರೆ ಬಡ್ಡಿ ನಿಮ್ಮ ಸಾಲದ ಬಾಕಿಗೆ ಸೇರುತ್ತಲೇ ಇರುತ್ತದೆ, ಹಾಗಾಗಿ ಮೋರಾಟೋರಿಯಂ ನಂತರದ ಕಂತು ಹೆಚ್ಚಾಗುತ್ತದೆ. ಬಡ್ಡಿರಹಿತ ಗ್ರೇಸ್ ಎಂದರೆ ಆ ತಿಂಗಳುಗಳಲ್ಲಿ ಬಡ್ಡಿ ಇಲ್ಲ. ನಿಮ್ಮ ಸಾಲ ಒಪ್ಪಂದದಲ್ಲಿ ಯಾವುದು ಇದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ.",hi:"मोरेटोरियम के दौरान ब्याज। पूँजीकरण का मतलब है ब्याज आपके ऋण बैलेंस में जुड़ता रहता है, इसलिए मोरेटोरियम के बाद किस्त ज़्यादा होती है। ब्याज-मुक्त ग्रेस का मतलब है उन महीनों में ब्याज नहीं। अपने ऋण समझौते में देखें कौन सा है।"},
+loanPrepayAmt:{en:"One-time part-payment amount in rupees. How much extra will you pay once, apart from regular instalments? Enter zero if none.",kn:"ಒಂದು ಬಾರಿ ಭಾಗ ಪಾವತಿ ಮೊತ್ತ ರೂಪಾಯಿಗಳಲ್ಲಿ. ನಿಯಮಿತ ಕಂತುಗಳ ಹೊರತಾಗಿ ಒಮ್ಮೆ ಎಷ್ಟು ಹೆಚ್ಚು ಪಾವತಿಸುತ್ತೀರಿ? ಇಲ್ಲದಿದ್ದರೆ ಸೊನ್ನೆ ನೀಡಿ.",hi:"एक बार के आंशिक भुगतान की रकम रुपये में। नियमित किस्तों के अलावा एक बार कितना अतिरिक्त भुगतान करेंगे? न हो तो शून्य भरें।"},
+loanPrepayAfter:{en:"Part-payment after how many months from the first instalment? For example, twelve means after one year of payments.",kn:"ಮೊದಲ ಕಂತಿನಿಂದ ಎಷ್ಟು ತಿಂಗಳ ನಂತರ ಭಾಗ ಪಾವತಿ? ಉದಾಹರಣೆಗೆ ಹನ್ನೆರಡು ಎಂದರೆ ಒಂದು ವರ್ಷದ ಪಾವತಿಗಳ ನಂತರ.",hi:"पहली किस्त से कितने महीनों बाद आंशिक भुगतान? जैसे बारह का मतलब एक साल के भुगतानों के बाद।"},
+loanPrepayMode:{en:"After the part-payment, what should change? Reduce tenure keeps the same instalment and finishes the loan earlier. Reduce instalment keeps the same finishing time and lowers each instalment.",kn:"ಭಾಗ ಪಾವತಿಯ ನಂತರ ಏನು ಬದಲಾಗಬೇಕು? ಅವಧಿ ಕಡಿಮೆ ಮಾಡಿದರೆ ಅದೇ ಕಂತು ಮುಂದುವರಿದು ಸಾಲ ಬೇಗ ಮುಗಿಯುತ್ತದೆ. ಕಂತು ಕಡಿಮೆ ಮಾಡಿದರೆ ಮುಗಿಯುವ ಸಮಯ ಅದೇ ಇದ್ದು ಪ್ರತಿ ಕಂತು ಕಡಿಮೆಯಾಗುತ್ತದೆ.",hi:"आंशिक भुगतान के बाद क्या बदले? अवधि घटाने से वही किस्त रहती है और ऋण जल्दी खत्म होता है। किस्त घटाने से खत्म होने का समय वही रहता है और हर किस्त कम होती है।"},
 scAge:{en:"Your age. How old are you?",kn:"ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?",hi:"आपकी उम्र क्या है?"},
 scOcc:{en:"Occupation. What work do you do? Farmer, small business, worker, student, homemaker, or other?",kn:"ಉದ್ಯೋಗ. ನೀವು ಯಾವ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ? ರೈತ, ಸಣ್ಣ ವ್ಯಾಪಾರ, ಕೆಲಸಗಾರ, ವಿದ್ಯಾರ್ಥಿ, ಗೃಹಿಣಿ ಅಥವಾ ಇತರೆ?",hi:"काम। आप क्या काम करते हैं? किसान, छोटा व्यवसाय, मज़दूर, छात्र, गृहिणी या अन्य?"},
 scBank:{en:"Do you have a bank account? Yes or no?",kn:"ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ?",hi:"क्या आपके पास बैंक खाता है? हाँ या नहीं?"},
@@ -231,12 +250,142 @@ function goalSummaryText(g){
 }
 
 /* ---- deterministic finance (never AI-invented) ---- */
-function loanCalc(P,ratePct,months,method,fee){
-  fee=fee||0;var emi,interest;
-  if(method==="flat"){interest=P*ratePct/100*months/12;emi=(P+interest)/months;}
-  else{var r=ratePct/1200;emi=r===0?P/months:P*r*Math.pow(1+r,months)/(Math.pow(1+r,months)-1);interest=emi*months-P;}
-  return{emi:emi,interest:interest,total:emi*months+fee,fee:fee};
+/* LOAN-CORE-START */
+/* Extended deterministic loan calculation. Assumptions, all labelled
+   in the UI: nominal annual rate divided by periods per year
+   (monthly /12, weekly /52, daily /365); repayment duration is the
+   number of instalment months AFTER any moratorium; moratorium
+   interest is either capitalised into the balance (reducing:
+   monthly/periodic compounding; flat: simple interest for the
+   moratorium months, then flat interest on the enlarged balance)
+   or interest-free grace; a one-time part-payment is applied just
+   after the instalment nearest the stated month, and interest is
+   recalculated on the remaining principal (for flat loans this
+   assumes the lender rebates unearned flat interest — the
+   agreement may differ and may charge a prepayment fee, which the
+   user can add under fees). Fees never change the instalment:
+   total cost = instalments paid + part-payment + fees. */
+function loanPeriodsPerYear(freq){return freq==="weekly"?52:freq==="daily"?365:12;}
+function annuityPayment(balance,periodicRate,n){
+  if(n<=0)return balance;
+  if(periodicRate===0)return balance/n;
+  var f=Math.pow(1+periodicRate,n);
+  return balance*periodicRate*f/(f-1);
 }
+function loanCalcEx(o){
+  var P=+o.p||0,rate=+o.r||0,months=+o.m||0,method=o.method==="flat"?"flat":"reducing";
+  var freq=(o.freq==="weekly"||o.freq==="daily")?o.freq:"monthly";
+  var ppy=loanPeriodsPerYear(freq),i=rate/100/ppy;
+  var n=Math.max(1,Math.round(months*ppy/12));
+  var morMonths=Math.max(0,+o.moratorium||0);
+  var morCapitalised=o.moratoriumInterest!=="free";
+  var fee=o.feeType==="percent"?P*(+o.feeVal||0)/100:(o.feeType==="amount"?(+o.feeVal||0):(+o.fee||0));
+  fee=Math.max(0,fee);
+  function balanceAfterMoratorium(withMoratorium){
+    if(!withMoratorium||morMonths<=0||!morCapitalised)return P;
+    if(method==="flat")return P+P*rate/100*morMonths/12;
+    return P*Math.pow(1+i,Math.round(morMonths*ppy/12));
+  }
+  function run(withMoratorium,withPrepay){
+    var B=balanceAfterMoratorium(withMoratorium);
+    var instalment,totalInstalments,count,prepayApplied=0,newInstalment=null;
+    var prepayAmt=withPrepay?Math.max(0,+o.prepayAmt||0):0;
+    var k0=Math.max(0,Math.round((+o.prepayAfter||0)*ppy/12));
+    if(method==="reducing"){
+      instalment=annuityPayment(B,i,n);
+      var balance=B,paid=0,payments=0,current=instalment,guard=0;
+      /* Part-payment after 0 months: applied to the balance just
+         before the first instalment (tenure mode keeps the original
+         instalment and finishes earlier; EMI mode lowers it). */
+      if(prepayAmt>0&&k0===0&&balance>0.005){
+        prepayApplied=Math.min(prepayAmt,balance);
+        balance-=prepayApplied;
+        if(balance>0.005&&o.prepayMode==="emi"){
+          current=annuityPayment(balance,i,n);
+          newInstalment=current;
+        }
+      }
+      while(balance>0.005&&guard<n*3+12){
+        guard++;
+        var interestPart=balance*i;
+        var pay=Math.min(current,balance+interestPart);
+        paid+=pay;payments++;balance-=pay-interestPart;
+        if(prepayAmt>0&&payments===k0&&balance>0.005){
+          prepayApplied=Math.min(prepayAmt,balance);
+          balance-=prepayApplied;
+          if(balance>0.005&&o.prepayMode==="emi"){
+            current=annuityPayment(balance,i,n-payments);
+            newInstalment=current;
+          }
+        }
+      }
+      totalInstalments=paid;count=payments;
+      if(newInstalment===null&&prepayApplied>0&&o.prepayMode==="emi")newInstalment=current;
+    }else{
+      var flatInterest=B*rate/100*months/12;
+      instalment=(B+flatInterest)/n;
+      if(prepayAmt>0&&k0<n){
+        var remainingPrincipal=B*(1-k0/n);
+        prepayApplied=Math.min(prepayAmt,remainingPrincipal);
+        var newPrincipal=remainingPrincipal-prepayApplied;
+        if(newPrincipal<=0.005){
+          count=k0;totalInstalments=k0*instalment;
+          if(o.prepayMode==="emi")newInstalment=0;
+        }else if(o.prepayMode==="emi"){
+          var remainingMonths=months*(n-k0)/n;
+          var newFlatInterest=newPrincipal*rate/100*remainingMonths/12;
+          newInstalment=(newPrincipal+newFlatInterest)/(n-k0);
+          count=n;totalInstalments=k0*instalment+(n-k0)*newInstalment;
+        }else{
+          var denom=instalment-newPrincipal*rate/100/ppy;
+          var x=denom>0?newPrincipal/denom:(n-k0);
+          var remainingCount=Math.max(1,Math.ceil(x-1e-9));
+          var remainingTotal=newPrincipal*(1+rate/100*(remainingCount/ppy));
+          /* Last instalment is smaller: cap at instalment each time. */
+          remainingTotal=Math.min(remainingTotal,remainingCount*instalment);
+          count=k0+remainingCount;
+          totalInstalments=k0*instalment+remainingTotal;
+        }
+      }else{
+        count=B>0?n:0;totalInstalments=B+flatInterest;
+      }
+    }
+    var totalPaid=totalInstalments+prepayApplied;
+    return{balanceAfterMoratorium:B,moratoriumInterest:B-P,instalment:instalment,
+      newInstalment:newInstalment,count:count,totalInstalments:totalInstalments,
+      prepayApplied:prepayApplied,prepayAfterCount:prepayApplied>0?k0:null,
+      totalPaid:totalPaid,interest:totalPaid-P};
+  }
+  var actual=run(true,true);
+  var baseNoMoratorium=run(false,true);
+  var baseNoPrepay=run(true,false);
+  return finish(actual,baseNoMoratorium,baseNoPrepay,baseNoPrepay.interest-actual.interest);
+  function finish(act,noMor,noPrepay,interestSaved){
+    return{p:P,r:rate,m:months,method:method,freq:freq,ppy:ppy,n:n,
+      fee:fee,feeType:o.feeType||(fee>0?"amount":"none"),feeVal:+o.feeVal||0,
+      moratoriumMonths:morMonths,moratoriumCapitalised:morCapitalised,
+      moratoriumInterest:act.moratoriumInterest,
+      balanceAfterMoratorium:act.balanceAfterMoratorium,
+      instalment:act.instalment,emi:act.instalment,
+      instalmentNoMoratorium:noMor.instalment,
+      moratoriumExtraInterest:morMonths>0?(noPrepay.interest-run(false,false).interest):0,
+      count:act.count,totalInstalments:act.totalInstalments,
+      prepayAmt:Math.max(0,+o.prepayAmt||0),prepayApplied:act.prepayApplied,
+      prepayAfterMonths:+o.prepayAfter||0,prepayAfterCount:act.prepayAfterCount,
+      prepayMode:o.prepayMode==="emi"?"emi":"tenure",
+      newInstalment:act.newInstalment,
+      interestSaved:act.prepayApplied>0?interestSaved:0,
+      countNoPrepay:noPrepay.count,
+      interest:act.interest,totalPaid:act.totalPaid,
+      total:act.totalPaid+fee,totalCost:act.totalPaid+fee,
+      borrowingCost:act.interest+fee};
+  }
+}
+function loanCalc(P,ratePct,months,method,fee){
+  var c=loanCalcEx({p:P,r:ratePct,m:months,method:method,fee:fee||0});
+  return{emi:c.instalment,interest:c.interest,total:c.total,fee:c.fee};
+}
+/* LOAN-CORE-END */
 
 /* ---- government schemes (verified 17 Dec 2026, official links) ---- */
 var SCHEMES=[
@@ -625,9 +774,9 @@ function startListening(){
    only 1 for English, so "nanage loan beku" stays Kannada and
    "mujhe loan chahiye" stays Hindi. */
 var LANG_WORDS={
-kn:{nanna:2,nanage:2,nanu:2,naanu:2,namma:2,neevu:2,nimma:2,nimage:2,avaru:2,hege:2,hegide:2,eshtu:2,enu:2,yaake:2,yavaga:2,elli:2,yaaru:2,beku:2,beda:2,illa:2,ide:2,idhe:2,madbeku:2,maadbeku:2,madi:2,maadi:2,madthini:2,helu:2,heli:2,helthira:2,sambala:2,aadaya:2,adaya:2,kharchu:2,ulitaya:2,ulisbeku:2,ulisi:2,ulisthini:2,sala:2,tingalu:2,tingala:2,thingalu:2,varsha:2,duddu:2,hana:2,namaskara:2,dhanyavada:2,swalpa:2,tumba:2,chennagi:2,mattu:2,aadre:2,alli:2,inda:2,geleyare:2,houdu:2,illaandre:2,kodthira:2,baruthe:2,aguthe:2,agbeku:2,hodre:2},
-hi:{mera:2,meri:2,mere:2,mujhe:2,mujhko:2,aap:2,aapka:2,aapki:2,tum:2,kaise:2,kitna:2,kitni:2,kitne:2,kya:2,kyun:2,kyon:2,kab:2,kahan:2,kaun:2,chahiye:2,hai:1,hain:1,nahi:2,nahin:2,karna:2,karo:2,karunga:2,karungi:2,batao:2,bataiye:2,aamdani:2,amdani:2,tankha:2,tankhwah:2,kharcha:2,kharch:2,bachat:2,bachana:2,karz:2,udhar:2,mahina:2,mahine:2,mahino:2,saal:2,yojana:2,sarkari:2,madad:2,kripya:2,dhanyavaad:2,shukriya:2,rupaye:1,paisa:1,paise:1,ka:1,ki:1,ke:1,mein:1,se:1,ko:1,ne:1,par:1,bhi:1,aur:1,lekin:2,agar:2,toh:1,chahte:2,chahata:2,chahta:2,chahti:2,milta:2,milti:2,milega:2},
-en:{my:2,mine:2,i:2,me:2,we:2,you:2,your:2,how:2,much:2,many:2,what:2,when:2,where:2,why:2,which:2,can:2,could:2,should:2,would:2,please:2,tell:2,help:2,want:2,need:2,save:1,saving:1,savings:1,spend:1,spending:1,earn:1,earning:1,monthly:2,month:1,every:1,hello:2,thanks:2,thank:2,government:1,schemes:1,scheme:1,income:1,salary:1,loan:1,borrow:1,bank:1,account:1,interest:1,rate:1,years:1,year:1,money:1,budget:1,expenses:1,expense:1,is:1,are:1,the:1,and:1,family:1,household:1}};
+kn:{nanna:2,nanage:2,nanu:2,naanu:2,namma:2,neevu:2,nimma:2,nimage:2,avaru:2,hege:2,hegide:2,eshtu:2,enu:2,yaake:2,yavaga:2,elli:2,yaaru:2,beku:2,beda:2,illa:2,ide:2,idhe:2,madbeku:2,maadbeku:2,madi:2,maadi:2,madthini:2,helu:2,heli:2,helthira:2,sambala:2,aadaya:2,adaya:2,kharchu:2,ulitaya:2,ulisbeku:2,ulisi:2,ulisthini:2,sala:2,tingalu:2,tingala:2,thingalu:2,varsha:2,duddu:2,hana:2,namaskara:2,dhanyavada:2,swalpa:2,tumba:2,chennagi:2,mattu:2,aadre:2,alli:2,inda:2,geleyare:2,houdu:2,illaandre:2,kodthira:2,baruthe:2,aguthe:2,agbeku:2,hodre:2,shulka:2,munpavati:2,varakke:2,dinakke:2,tingalige:2,nantara:2,moratorium:1},
+hi:{mera:2,meri:2,mere:2,mujhe:2,mujhko:2,aap:2,aapka:2,aapki:2,tum:2,kaise:2,kitna:2,kitni:2,kitne:2,kya:2,kyun:2,kyon:2,kab:2,kahan:2,kaun:2,chahiye:2,hai:1,hain:1,nahi:2,nahin:2,karna:2,karo:2,karunga:2,karungi:2,batao:2,bataiye:2,aamdani:2,amdani:2,tankha:2,tankhwah:2,kharcha:2,kharch:2,bachat:2,bachana:2,karz:2,udhar:2,mahina:2,mahine:2,mahino:2,saal:2,yojana:2,sarkari:2,madad:2,kripya:2,dhanyavaad:2,shukriya:2,rupaye:1,paisa:1,paise:1,ka:1,ki:1,ke:1,mein:1,se:1,ko:1,ne:1,par:1,bhi:1,aur:1,lekin:2,agar:2,toh:1,chahte:2,chahata:2,chahta:2,chahti:2,milta:2,milti:2,milega:2,shulk:2,saptahik:2,rozana:2,baad:2,hafte:2,moratorium:1},
+en:{my:2,mine:2,i:2,me:2,we:2,you:2,your:2,how:2,much:2,many:2,what:2,when:2,where:2,why:2,which:2,can:2,could:2,should:2,would:2,please:2,tell:2,help:2,want:2,need:2,save:1,saving:1,savings:1,spend:1,spending:1,earn:1,earning:1,monthly:2,month:1,every:1,hello:2,thanks:2,thank:2,government:1,schemes:1,scheme:1,income:1,salary:1,loan:1,borrow:1,bank:1,account:1,interest:1,rate:1,years:1,year:1,money:1,budget:1,expenses:1,expense:1,is:1,are:1,the:1,and:1,family:1,household:1,fee:1,fees:1,charges:1,moratorium:1,prepayment:1,prepay:1,weekly:1,daily:1,grace:1}};
 var NUMBER_WORDS={one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,eleven:1,twelve:1,thirteen:1,fourteen:1,fifteen:1,sixteen:1,seventeen:1,eighteen:1,nineteen:1,twenty:1,thirty:1,forty:1,fifty:1,sixty:1,seventy:1,eighty:1,ninety:1,hundred:1,thousand:1,lakh:1,lac:1,crore:1,
 ondu:1,eradu:1,mooru:1,naalku:1,aidu:1,aaru:1,elu:1,entu:1,ombattu:1,hatthu:1,hannondu:1,hanneradu:1,ippattu:1,moovattu:1,nalavattu:1,aivattu:1,aravattu:1,eppattu:1,embattu:1,tombattu:1,nooru:1,savira:1,laksha:1,
 ek:1,do:1,teen:1,chaar:1,char:1,paanch:1,panch:1,chhe:1,chhah:1,saat:1,aath:1,nau:1,dus:1,das:1,gyarah:1,barah:1,pandrah:1,bees:1,pachchees:1,pachis:1,tees:1,paintees:1,chalis:1,paintalis:1,pachas:1,pachpan:1,saath:1,sattar:1,assi:1,nabbe:1,sau:1,hazar:1,
@@ -701,17 +850,17 @@ function parseRate(text){
   return null;
 }
 function parseMonths(text){
-  var m=text.match(/(\d+)\s*(months?|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)/i);if(m)return parseInt(m[1],10);
-  m=text.match(/(\d+(?:\.\d+)?)\s*(years?|ವರ್ಷ|साल|वर्ष)/i);if(m)return Math.round(parseFloat(m[1])*12);
+  var m=text.match(/(\d+)\s*(months?|tingalu|tingala|thingalu|mahine|mahina|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)/i);if(m)return parseInt(m[1],10);
+  m=text.match(/(\d+(?:\.\d+)?)\s*(years?|varsha|ವರ್ಷ|साल|वर्ष)/i);if(m)return Math.round(parseFloat(m[1])*12);
   var maps=[WORDNUM,KNNUM,HINUM],i,k;
   var low=text.toLowerCase();
   for(i=0;i<maps.length;i++){
     var keys=Object.keys(maps[i]).sort(function(a,b){return b.length-a.length;});
     for(var j=0;j<keys.length;j++){
       k=keys[j];
-      var reM=new RegExp(k+"\\s*(months?|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)","i");
+      var reM=new RegExp(k+"\\s*(months?|tingalu|tingala|thingalu|mahine|mahina|ತಿಂಗಳು|ತಿಂಗಳ|महीने|महीना|माह)","i");
       if(reM.test(low))return maps[i][k];
-      var reY=new RegExp(k+"\\s*(years?|ವರ್ಷ|साल|वर्ष)","i");
+      var reY=new RegExp(k+"\\s*(years?|varsha|ವರ್ಷ|साल|वर्ष)","i");
       if(reY.test(low))return maps[i][k]*12;
     }
   }
@@ -736,7 +885,7 @@ function findAmounts(text){
   while((m=digitRe.exec(text))!==null){
     var digits=m[1].replace(/,/g,""),val=parseFloat(digits),mult=m[3]?MULT[m[3].toLowerCase()]:null;
     var after=text.slice(digitRe.lastIndex).replace(/^\s+/,"");
-    var isUnit=/^(%|percent|ಶೇಕಡ|प्रतिशत|months?\b|years?\b|ತಿಂಗಳು|ತಿಂಗಳ|ವರ್ಷ|महीने|महीना|साल|वर्ष|days?\b|ದಿನ|दिन)/i.test(after);
+    var isUnit=/^(%|percent|ಶೇಕಡ|प्रतिशत|months?\b|years?\b|tingalu|tingala|thingalu|mahine|mahina|varsha|ತಿಂಗಳು|ತಿಂಗಳ|ವರ್ಷ|महीने|महीना|साल|वर्ष|days?\b|ದಿನ|दिन)/i.test(after);
     if(isUnit&&!mult)continue;                 /* 12% / 36 months / 3 years */
     if(!mult&&digits.replace(".","").length>=10)continue; /* phone number */
     if(!mult&&val<10&&m[0].indexOf("₹")<0)continue;       /* stray small count */
@@ -835,7 +984,7 @@ schemes:"Open the Govt Schemes module and answer 5 small questions — I will sh
 scam:"Stop — never share an OTP, PIN or password with anyone. A real bank or government office will never ask for them. Do not click links in that message. If money is lost, call 1930 immediately and report at cybercrime.gov.in. You can also paste the message in the Scam Safety module and I will check the warning signs.",
 budget:function(inc,exp){return "This month you recorded income "+rs(inc)+" and expenses "+rs(exp)+", leaving "+rs(inc-exp)+". Open the Budget module to plan food, education, health, transport and savings before the month begins.";},
 hello:"Namaste! I am Mitra, your money friend. Ask me about saving, budget, loan EMI, government schemes or scam safety — by voice or by typing.",
-help:"You can ask me: “My income is ₹15,000, how can I save?”, “I need a loan of two lakh rupees”, “Which government schemes can help my family?”, or “Someone asked for my OTP, what should I do?”",
+help:"You can ask me: “My income is ₹15,000, how can I save?”, “Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months, weekly repayment”, “What is a moratorium?”, “Which government schemes can help my family?”, or “Someone asked for my OTP, what should I do?”",
 fallback:"I can help with savings plans, budgets, loan EMI calculations, government schemes and scam safety. Try telling me your monthly income, or ask about a loan amount.",askLoanAmount:"How much loan do you need? For example, two lakh rupees.",askWhatAmount:function(a){return "Is "+rs(a)+" your monthly income, your monthly spending, the amount you want to save every month, or a loan amount? Tell me like this: income "+rs(a)+", or save "+rs(a)+".";},gotIt:function(parts){return "Got it — "+parts.join(", ")+". ";},emiWarn:function(emi,rem){return " Careful: this EMI of "+rs(emi)+" is more than the "+rs(rem)+" left after your spending. A smaller loan or a longer duration would be safer.";}},
 kn:{askSpend:function(inc){return "ಸರಿ! ನಿಮ್ಮ "+rs(inc)+" ತಿಂಗಳ ಆದಾಯವನ್ನು ಯೋಜಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ನೀವು ತಿಂಗಳಿಗೆ ಸಾಮಾನ್ಯವಾಗಿ ಎಷ್ಟು ಖರ್ಚು ಮಾಡುತ್ತೀರಿ?";},
 plan:function(inc,exp,save,months){months=months||12;var rem=inc-exp,buf=rem-save;return "ನಿಮ್ಮ ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಹಾಗಾಗಿ "+rs(rem)+" ಉಳಿಯುತ್ತದೆ. "+(save>0?(buf>=0?"ತಿಂಗಳಿಗೆ "+rs(save)+" ಉಳಿಸುವುದು ಒಳ್ಳೆಯ ಗುರಿ — "+rs(buf)+" ಸುರಕ್ಷತೆಗೆ ಉಳಿಯುತ್ತದೆ. "+months+" ತಿಂಗಳಲ್ಲಿ "+rs(save*months)+" ಉಳಿತಾಯವಾಗುತ್ತದೆ.":"ಉಳಿದ "+rs(rem)+" ಕ್ಕಿಂತ "+rs(save)+" ಹೆಚ್ಚು. ಮೊದಲು ಕಡಿಮೆ ಮೊತ್ತದಿಂದ ಆರಂಭಿಸಿ."):"ಮೊದಲು ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(Math.floor(rem*0.5/100)*100)+" ಉಳಿಸುವ ಗುರಿ ಇಡಿ. ನೀವು ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ?");},
@@ -847,7 +996,7 @@ schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ವಿಭಾಗ ತೆರ�
 scam:"ನಿಲ್ಲಿಸಿ — OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ. ನಿಜವಾದ ಬ್ಯಾಂಕ್ ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ಹಣ ಕಳೆದುಹೋದರೆ ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು cybercrime.gov.in ನಲ್ಲಿ ದೂರು ನೀಡಿ.",
 budget:function(inc,exp){return "ಈ ತಿಂಗಳು ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಉಳಿದದ್ದು "+rs(inc-exp)+". ಬಜೆಟ್ ವಿಭಾಗದಲ್ಲಿ ತಿಂಗಳ ಯೋಜನೆ ಮಾಡಿ.";},
 hello:"ನಮಸ್ಕಾರ! ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ. ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಅಥವಾ ವಂಚನೆ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ಧ್ವನಿಯಲ್ಲಿ ಅಥವಾ ಬರವಣಿಗೆಯಲ್ಲಿ ಕೇಳಿ.",
-help:"ಹೀಗೆ ಕೇಳಬಹುದು: “ನನ್ನ ಆದಾಯ ₹15,000, ಹೇಗೆ ಉಳಿಸಲಿ?”, “ನನಗೆ ಎರಡು ಲಕ್ಷ ಸಾಲ ಬೇಕು”, “ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ?”",
+help:"ಹೀಗೆ ಕೇಳಬಹುದು: “ನನ್ನ ಆದಾಯ ₹15,000, ಹೇಗೆ ಉಳಿಸಲಿ?”, “ಒಂದು ಲಕ್ಷ ಸಾಲ 12% 36 ತಿಂಗಳು, ಶುಲ್ಕ 2000, ಮೋರಾಟೋರಿಯಂ 3 ತಿಂಗಳು, 12 ತಿಂಗಳ ನಂತರ 20000 ಪೂರ್ವಪಾವತಿ”, “ಮೋರಾಟೋರಿಯಂ ಎಂದರೇನು?”, “ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ?”",
 fallback:"ಉಳಿತಾಯ ಯೋಜನೆ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ವಂಚನೆ ಸುರಕ್ಷತೆಯಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತ ಕೇಳಿ.",askLoanAmount:"ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು? ಉದಾಹರಣೆಗೆ ಎರಡು ಲಕ್ಷ ರೂಪಾಯಿ.",askWhatAmount:function(a){return rs(a)+" ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯವೇ, ತಿಂಗಳ ಖರ್ಚೇ, ತಿಂಗಳಿಗೆ ಉಳಿಸಲು ಬಯಸುವ ಮೊತ್ತವೇ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತವೇ? ಹೀಗೆ ಹೇಳಿ: ಆದಾಯ "+rs(a)+", ಅಥವಾ ಉಳಿತಾಯ "+rs(a)+".";},gotIt:function(parts){return "ಅರ್ಥವಾಯಿತು — "+parts.join(", ")+". ";},emiWarn:function(emi,rem){return " ಎಚ್ಚರಿಕೆ: ಈ EMI "+rs(emi)+", ನಿಮ್ಮ ಖರ್ಚಿನ ನಂತರ ಉಳಿಯುವ "+rs(rem)+" ಕ್ಕಿಂತ ಹೆಚ್ಚು. ಕಡಿಮೆ ಸಾಲ ಅಥವಾ ಹೆಚ್ಚು ಅವಧಿ ಸುರಕ್ಷಿತ.";}},
 hi:{askSpend:function(inc){return "ठीक है! मैं आपकी "+rs(inc)+" मासिक आय की योजना बनाने में मदद करूँगा। आप महीने में आमतौर पर कितना खर्च करते हैं?";},
 plan:function(inc,exp,save,months){months=months||12;var rem=inc-exp,buf=rem-save;return "आपकी आय "+rs(inc)+" और खर्च "+rs(exp)+" है, इसलिए "+rs(rem)+" बचता है। "+(save>0?(buf>=0?"हर महीने "+rs(save)+" बचाना अच्छा लक्ष्य है — "+rs(buf)+" सुरक्षा के लिए बचेगा। "+months+" महीनों में "+rs(save*months)+" बचत होगी।":"बचे हुए "+rs(rem)+" से "+rs(save)+" ज़्यादा है। पहले छोटी रकम से शुरुआत करें।"):"पहला लक्ष्य महीने में लगभग "+rs(Math.floor(rem*0.5/100)*100)+" बचाना रखें। आप कितना बचाना चाहते हैं?");},
@@ -859,7 +1008,7 @@ schemes:"सरकारी योजनाएँ भाग खोलकर 5 �
 scam:"रुकिए — OTP, PIN या पासवर्ड किसी के साथ साझा न करें। असली बैंक ये कभी नहीं माँगता। पैसे गए हों तो तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर रिपोर्ट करें।",
 budget:function(inc,exp){return "इस महीने आय "+rs(inc)+", खर्च "+rs(exp)+", बचा "+rs(inc-exp)+"। बजट भाग में महीने की योजना बनाएँ।";},
 hello:"नमस्ते! मैं मित्र हूँ, आपका पैसे का दोस्त। बचत, बजट, ऋण EMI, सरकारी योजनाओं या धोखाधड़ी सुरक्षा के बारे में आवाज़ से या लिखकर पूछिए।",
-help:"आप पूछ सकते हैं: “मेरी आय ₹15,000 है, बचत कैसे करूँ?”, “मुझे दो लाख का ऋण चाहिए”, “कौन सी सरकारी योजनाएँ मदद करेंगी?”",
+help:"आप पूछ सकते हैं: “मेरी आय ₹15,000 है, बचत कैसे करूँ?”, “एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, 12 महीने बाद 20000 पूर्व भुगतान”, “मोरेटोरियम क्या है?”, “कौन सी सरकारी योजनाएँ मदद करेंगी?”",
 fallback:"मैं बचत योजना, बजट, ऋण EMI, सरकारी योजनाओं और धोखाधड़ी सुरक्षा में मदद कर सकता हूँ। अपनी मासिक आय बताइए, या ऋण की रकम पूछिए।",askLoanAmount:"आपको कितना ऋण चाहिए? जैसे दो लाख रुपये।",askWhatAmount:function(a){return "क्या "+rs(a)+" आपकी मासिक आय है, मासिक खर्च है, हर महीने बचाने की रकम है, या ऋण की रकम है? ऐसे बताएँ: आय "+rs(a)+", या बचत "+rs(a)+"।";},gotIt:function(parts){return "समझ गया — "+parts.join(", ")+"। ";},emiWarn:function(emi,rem){return " सावधान: यह EMI "+rs(emi)+" आपके खर्च के बाद बचे "+rs(rem)+" से ज़्यादा है। छोटा ऋण या लंबी अवधि सुरक्षित रहेगी।";}}};
 var FACT_LABELS={
 en:{income:"income",expenses:"spending",saveTarget:"savings target",loanAmount:"loan amount"},
@@ -881,10 +1030,169 @@ function bareNumber(text){
   if(parts.length===2&&WORDNUM[parts[0]]&&WORDNUM[parts[1]])return WORDNUM[parts[0]]+WORDNUM[parts[1]];
   return null;
 }
+/* ---- Mitra understanding: fees, moratorium, part-payment,
+   repayment frequency and method, in Kannada / English / Hindi
+   (native script and romanised). These figures are extracted and
+   masked out before the general fact extraction, so a fee amount
+   is never mistaken for the loan amount, a fee percent is never
+   mistaken for the interest rate, and moratorium / part-payment
+   months are never mistaken for the loan duration. ---- */
+function loanMonthsCandidates(windowText,offset){
+  var out=[],m;
+  var re=/(\d+(?:\.\d+)?)\s*(months?|years?|tingalu|tingala|thingalu|mahine|mahina|varsha|ತಿಂಗಳು|ತಿಂಗಳ|ವರ್ಷ|महीने|महीना|माह|साल|वर्ष)/gi;
+  while((m=re.exec(windowText))!==null){
+    var v=parseFloat(m[1]);
+    if(/years?|varsha|ವರ್ಷ|साल|वर्ष/i.test(m[2]))v*=12;
+    out.push({value:Math.round(v),start:offset+m.index,end:offset+re.lastIndex});
+  }
+  [WORDNUM,KNNUM,HINUM,ROMANNUM_KN,ROMANNUM_HI].forEach(function(map){
+    Object.keys(map).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+      var r2=new RegExp("\\b"+k+"\\s*(months?|years?|tingalu|tingala|thingalu|mahine|mahina|varsha|ತಿಂಗಳು|ತಿಂಗಳ|ವರ್ಷ|महीने|महीना|माह|साल|वर्ष)","gi"),mm;
+      while((mm=r2.exec(windowText))!==null){
+        var v2=map[k];if(/years?|varsha|ವರ್ಷ|साल|वर्ष/i.test(mm[1]))v2*=12;
+        out.push({value:v2,start:offset+mm.index,end:offset+r2.lastIndex});
+      }
+    });
+  });
+  return out;
+}
+function nearestLoanValue(text,kwStart,kwEnd,finder){
+  var best=null,bestScore=1e9;
+  var afterStart=kwEnd,afterText=text.slice(afterStart,afterStart+48);
+  finder(afterText,afterStart).forEach(function(cand){
+    var gap=cand.start-kwEnd,between=text.slice(kwEnd,cand.start);
+    if(gap>26||/[,;]/.test(between)||/\b(loan|borrow|emi)\b|ಸಾಲ|ऋण|कर्ज/i.test(between))return;
+    if(gap<bestScore){bestScore=gap;best=cand;}
+  });
+  var beforeStart=Math.max(0,kwStart-48),beforeText=text.slice(beforeStart,kwStart);
+  finder(beforeText,beforeStart).forEach(function(cand){
+    var gap=kwStart-cand.end,between=text.slice(cand.end,kwStart);
+    if(gap>18||/[,;]/.test(between))return;
+    if(gap+2<bestScore){bestScore=gap+2;best=cand;}
+  });
+  return best;
+}
+function parseLoanExtras(text){
+  var ex={hasFee:false,hasMoratorium:false,hasPrepay:false,hasAny:false,
+    feeType:null,feeVal:null,moratoriumMonths:null,moratoriumInterest:null,
+    prepayAmt:null,prepayAfter:null,prepayMode:null,freq:null,weakFreq:null,
+    method:null,clearFee:false,clearMoratorium:false,clearPrepay:false,maskedText:text};
+  var spans=[];
+  function mask(start,end){spans.push([start,end]);}
+  var amountFinder=function(w,off){return findAmounts(w).map(function(a){
+    return{value:a.value,start:off+a.start,end:off+a.end};});};
+  var percentFinder=function(w,off){
+    var out=[],m,re=/(\d+(?:\.\d+)?)\s*(%|percent|ಶೇಕಡಾ?|प्रतिशत)/gi;
+    while((m=re.exec(w))!==null)out.push({value:parseFloat(m[1]),start:off+m.index,end:off+re.lastIndex});
+    return out;};
+  var s=text.toLowerCase();
+  /* Negations clear a previously remembered extra. */
+  if(/(no|zero|illa|nahi|nahin)\s+(processing\s+)?(fee|fees|charges|shulka)\b|ಶುಲ್ಕ\s*ಇಲ್ಲ|फीस\s*नहीं|शुल्क\s*नहीं/i.test(text))ex.clearFee=true;
+  if(/(no|zero|illa|nahi|nahin)\s+(moratorium|grace)\b|ಮೋರಾಟೋರಿಯಂ\s*ಇಲ್ಲ|मोरेटोरियम\s*नहीं/i.test(text))ex.clearMoratorium=true;
+  if(/(no|zero|illa|nahi|nahin)\s+(prepay\w*|part[-\s]?payment)\b|ಪೂರ್ವಪಾವತಿ\s*ಇಲ್ಲ|पूर्व\s*भुगतान\s*नहीं/i.test(text))ex.clearPrepay=true;
+  var feeKw=text.match(/(processing\s+fee|processing\s+charges|other\s+charges|fees?|charges|shulka|shulk|ಶುಲ್ಕ|ಫೀಸ್|फीस|शुल्क|चार्ज)/i);
+  if(feeKw&&!ex.clearFee){
+    ex.hasFee=true;
+    var ks=feeKw.index,ke=ks+feeKw[0].length;
+    var pct=nearestLoanValue(text,ks,ke,percentFinder);
+    var amt=nearestLoanValue(text,ks,ke,amountFinder);
+    if(pct&&(!amt||Math.abs(pct.start-ke)<=Math.abs(amt.start-ke)+4)){
+      ex.feeType="percent";ex.feeVal=pct.value;mask(Math.min(ks,pct.start),Math.max(ke,pct.end));
+    }else if(amt){
+      ex.feeType="amount";ex.feeVal=amt.value;mask(Math.min(ks,amt.start),Math.max(ke,amt.end));
+    }else mask(ks,ke);
+  }
+  var morKw=text.match(/(moratorium|grace\s+period|emi\s+holiday|payment\s+holiday|ಮೋರಾಟೋರಿಯಂ|ಗ್ರೇಸ್\s*ಅವಧಿ|मोरेटोरियम|ग्रेस\s*अवधि)/i);
+  if(morKw&&!ex.clearMoratorium){
+    ex.hasMoratorium=true;
+    var ms=morKw.index,me=ms+morKw[0].length;
+    var mm2=nearestLoanValue(text,ms,me,loanMonthsCandidates);
+    if(mm2){ex.moratoriumMonths=mm2.value;mask(Math.min(ms,mm2.start),Math.max(me,mm2.end));}
+    else mask(ms,me);
+    if(/interest[-\s]?free|no\s+interest\s+during|ಬಡ್ಡಿರಹಿತ|ಬಡ್ಡಿ\s*ಇಲ್ಲ|ब्याज[-\s]?मुक्त|ब्याज\s*नहीं/i.test(text))ex.moratoriumInterest="free";
+    else if(/capitalis|capitaliz|interest\s+(is\s+)?added|ಬಡ್ಡಿ\s*ಸೇರ|ब्याज\s*जुड़/i.test(text))ex.moratoriumInterest="capitalised";
+    else ex.moratoriumInterest="capitalised"; /* default, labelled in the reply */
+  }
+  var preKw=text.match(/(prepay(?:ment)?|part[-\s]?payment|part[-\s]?pay|munpavati|poorva\s*pavati|ಪೂರ್ವಪಾವತಿ|ಭಾಗ\s*ಪಾವತಿ|पूर्व\s*भुगतान|आंशिक\s*भुगतान|प्रीपेमेंट|पार्ट\s*पेमेंट)/i);
+  if(preKw&&!ex.clearPrepay){
+    ex.hasPrepay=true;
+    var ps=preKw.index,pe=ps+preKw[0].length;
+    var pAmt=nearestLoanValue(text,ps,pe,amountFinder);
+    if(pAmt){ex.prepayAmt=pAmt.value;mask(Math.min(ps,pAmt.start),Math.max(pe,pAmt.end));}
+    else mask(ps,pe);
+    var afterKw=text.match(/\b(after|nantara|baad)\b|ನಂತರ|बाद/i);
+    if(afterKw){
+      var as=afterKw.index,ae=as+afterKw[0].length;
+      var candAfter=loanMonthsCandidates(text.slice(ae,ae+36),ae)
+        .filter(function(c){return c.start-ae<=16&&!/[,;]/.test(text.slice(ae,c.start));})[0];
+      var beforeStart2=Math.max(0,as-36);
+      var candBefore=loanMonthsCandidates(text.slice(beforeStart2,as),beforeStart2)
+        .filter(function(c){return as-c.end<=4;}).pop();
+      var chosen=candAfter||candBefore;
+      if(chosen){
+        ex.prepayAfter=chosen.value;
+        mask(Math.min(as,chosen.start),Math.max(ae,chosen.end));
+      }
+    }
+    if(/reduce\s+(the\s+)?(emi|instalment|installment)|lower\s+(the\s+)?(emi|instalment)|ಕಂತು\s*ಕಡಿಮೆ|किस्त\s*(कम|घटा)/i.test(text))ex.prepayMode="emi";
+    else if(/reduce\s+(the\s+)?tenure|finish\s+earlier|ಅವಧಿ\s*ಕಡಿಮೆ|अवधि\s*(कम|घटा)/i.test(text))ex.prepayMode="tenure";
+  }
+  if(/(weekly\s+(repayment|instalment|installment|payment|emi)|every\s+week|per\s+week|ವಾರಕ್ಕೊಮ್ಮೆ|ವಾರದ\s*(ಕಂತು|ಮರುಪಾವತಿ)|साप्ताहिक\s*(भुगतान|किस्त)|हर\s+हफ्ते)/i.test(text))ex.freq="weekly";
+  else if(/(daily\s+(repayment|instalment|installment|payment|emi)|every\s+day|per\s+day|ದಿನಕ್ಕೊಮ್ಮೆ|ಪ್ರತಿದಿನ\s*(ಕಂತು|ಮರುಪಾವತಿ)|दैनिक\s*(भुगतान|किस्त)|रोज़\s*(भुगतान|किस्त)|हर\s+दिन)/i.test(text))ex.freq="daily";
+  else if(/(monthly\s+(repayment|instalment|installment|payment|emi)|every\s+month\s+(pay|repayment)|per\s+month\s+(emi|instalment)|ತಿಂಗಳಿಗೊಮ್ಮೆ|ಮಾಸಿಕ\s*(ಕಂತು|ಮರುಪಾವತಿ)|मासिक\s*(भुगतान|किस्त)|हर\s+महीने\s*(भुगतान|किस्त))/i.test(text))ex.freq="monthly";
+  else if(/\bweekly\b|\bvarakke\b|\bhafte\b|ವಾರದ|साप्ताहिक/i.test(text))ex.weakFreq="weekly";
+  else if(/\bdaily\b|\bdinakke\b|\brozana\b|ದಿನದ|दैनिक/i.test(text))ex.weakFreq="daily";
+  else if(/\bmonthly\b|\btingalige\b|ಮಾಸಿಕ|मासिक/i.test(text))ex.weakFreq="monthly";
+  if(/\bflat\b|ಫ್ಲಾಟ್|फ्लैट/i.test(text))ex.method="flat";
+  else if(/\breducing\b|ಕಡಿಮೆಯಾಗುವ|रिड्यूसिंग/i.test(text))ex.method="reducing";
+  ex.hasAny=ex.hasFee||ex.hasMoratorium||ex.hasPrepay||!!ex.freq||
+    ex.clearFee||ex.clearMoratorium||ex.clearPrepay;
+  if(spans.length){
+    var chars=text.split("");
+    spans.forEach(function(sp){
+      for(var i2=sp[0];i2<sp[1]&&i2<chars.length;i2++)chars[i2]=" ";
+    });
+    ex.maskedText=chars.join("");
+  }
+  return ex;
+}
+function loanConceptText(lang,ex){
+  var parts=[];
+  if(lang==="kn"){
+    if(ex.hasFee)parts.push("ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಎಂದರೆ ಸಾಲ ತೆಗೆದುಕೊಳ್ಳಲು ಕೊಡುವ ಹೆಚ್ಚುವರಿ ಹಣ. ಅದು ಕಂತನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ, ಆದರೆ ಒಟ್ಟು ವೆಚ್ಚಕ್ಕೆ ಸೇರುತ್ತದೆ. ಉದಾಹರಣೆಗೆ ₹2,00,000 ಸಾಲಕ್ಕೆ 2% ಶುಲ್ಕ ಎಂದರೆ ₹4,000 ಹೆಚ್ಚು.");
+    if(ex.hasMoratorium)parts.push("ಮೋರಾಟೋರಿಯಂ ಎಂದರೆ ಮೊದಲ ಕಂತು ಆರಂಭವಾಗುವ ಮೊದಲಿನ ವಿರಾಮ. ಸಾಮಾನ್ಯವಾಗಿ ಆ ಸಮಯದಲ್ಲಿ ಬಡ್ಡಿ ಬಾಕಿಗೆ ಸೇರುತ್ತದೆ (ಬಂಡವಾಳೀಕರಣ), ಹಾಗಾಗಿ ನಂತರದ ಕಂತು ಹೆಚ್ಚಾಗುತ್ತದೆ. ಬಡ್ಡಿರಹಿತ ಗ್ರೇಸ್ ಇದ್ದರೆ ಮಾತ್ರ ಬಡ್ಡಿ ಇಲ್ಲ — ಒಪ್ಪಂದದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.");
+    if(ex.hasPrepay)parts.push("ಭಾಗ ಪಾವತಿ ಎಂದರೆ ನಿಯಮಿತ ಕಂತುಗಳ ಹೊರತಾಗಿ ಒಮ್ಮೆ ಹೆಚ್ಚು ಹಣ ಕಟ್ಟುವುದು. ಅದರಿಂದ ಬಡ್ಡಿ ಉಳಿಯುತ್ತದೆ: ಅದೇ ಕಂತಿನಲ್ಲಿ ಸಾಲ ಬೇಗ ಮುಗಿಯಬಹುದು, ಅಥವಾ ಕಂತು ಕಡಿಮೆಯಾಗಬಹುದು. ಸಾಲದಾತರು ಪೂರ್ವಪಾವತಿ ಶುಲ್ಕ ಕೇಳಬಹುದು, ಪರಿಶೀಲಿಸಿ.");
+    if(ex.freq)parts.push("ವಾರದ ಅಥವಾ ದಿನದ ಮರುಪಾವತಿ ಅನೇಕ ಸ್ವಸಹಾಯ ಗುಂಪು ಸಾಲಗಳಲ್ಲಿ ಇರುತ್ತದೆ. ವಾರ್ಷಿಕ ದರವನ್ನು ವಾರಕ್ಕೆ 52ರಿಂದ, ದಿನಕ್ಕೆ 365ರಿಂದ ಭಾಗಿಸಿ ಕಂತು ಲೆಕ್ಕಹಾಕುತ್ತೇನೆ.");
+    parts.push("ನಿಮ್ಮ ಸಾಲದ ಲೆಕ್ಕ ಮಾಡಲು ಸಾಲದ ಮೊತ್ತ, ವಾರ್ಷಿಕ ಬಡ್ಡಿದರ ಮತ್ತು ಅವಧಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ಒಂದು ಲಕ್ಷ ಸಾಲ, 12% ಬಡ್ಡಿ, 36 ತಿಂಗಳು, ಶುಲ್ಕ 2000, ಮೋರಾಟೋರಿಯಂ 3 ತಿಂಗಳು.");
+  }else if(lang==="hi"){
+    if(ex.hasFee)parts.push("प्रोसेसिंग फीस ऋण लेने के लिए दिया जाने वाला अतिरिक्त पैसा है। यह किस्त नहीं बदलती, लेकिन कुल लागत में जुड़ती है। जैसे ₹2,00,000 के ऋण पर 2% फीस मतलब ₹4,000 अतिरिक्त।");
+    if(ex.hasMoratorium)parts.push("मोरेटोरियम पहली किस्त शुरू होने से पहले का विराम है। आमतौर पर उस समय ब्याज बैलेंस में जुड़ता है (पूँजीकरण), इसलिए बाद की किस्त ज़्यादा होती है। ब्याज-मुक्त ग्रेस हो तभी ब्याज नहीं — समझौते में जाँचें।");
+    if(ex.hasPrepay)parts.push("आंशिक भुगतान मतलब नियमित किस्तों के अलावा एक बार अतिरिक्त पैसा भरना। इससे ब्याज बचता है: उसी किस्त पर ऋण जल्दी खत्म हो सकता है, या किस्त कम हो सकती है। ऋणदाता पूर्व-भुगतान शुल्क ले सकता है, जाँच लें।");
+    if(ex.freq)parts.push("साप्ताहिक या दैनिक भुगतान कई स्वयं सहायता समूह ऋणों में होता है। सालाना दर को हफ्ते के लिए 52 से और दिन के लिए 365 से बाँटकर किस्त निकालता हूँ।");
+    parts.push("आपके ऋण की गणना के लिए ऋण की रकम, सालाना ब्याज दर और अवधि बताएँ। जैसे: एक लाख ऋण, 12% ब्याज, 36 महीने, फीस 2000, मोरेटोरियम 3 महीने।");
+  }else{
+    if(ex.hasFee)parts.push("A processing fee is extra money paid to take the loan. It does not change the instalment, but it adds to the total cost. For example, a 2% fee on a ₹2,00,000 loan is ₹4,000 extra.");
+    if(ex.hasMoratorium)parts.push("A moratorium is a pause before the first instalment starts. Usually interest keeps adding to your balance during the pause — that is called capitalisation — so the instalment afterwards is higher. Only an interest-free grace period charges no interest; check the agreement.");
+    if(ex.hasPrepay)parts.push("A part-payment is one extra payment apart from regular instalments. It saves interest: either the loan finishes earlier at the same instalment, or each instalment becomes smaller. The lender may charge a prepayment fee, so check first.");
+    if(ex.freq)parts.push("Weekly and daily repayment is common in self-help group and microfinance loans. I divide the yearly rate by 52 for weekly and by 365 for daily instalments.");
+    parts.push("To calculate your loan, tell me the loan amount, yearly interest rate and duration. For example: loan one lakh, 12 percent, 36 months, fee 2000, moratorium 3 months.");
+  }
+  return parts.join(" ");
+}
+function loanExtraAck(lang,ex){
+  var bits=[];
+  if(ex.feeVal!==null&&ex.feeVal!==undefined)bits.push(lang==="kn"?"ಶುಲ್ಕ "+(ex.feeType==="percent"?ex.feeVal+"%":rs(ex.feeVal)):lang==="hi"?"फीस "+(ex.feeType==="percent"?ex.feeVal+"%":rs(ex.feeVal)):"fee "+(ex.feeType==="percent"?ex.feeVal+"%":rs(ex.feeVal)));
+  if(ex.moratoriumMonths!==null&&ex.moratoriumMonths!==undefined)bits.push(lang==="kn"?"ಮೋರಾಟೋರಿಯಂ "+ex.moratoriumMonths+" ತಿಂಗಳು":lang==="hi"?"मोरेटोरियम "+ex.moratoriumMonths+" महीने":"moratorium "+ex.moratoriumMonths+" months");
+  if(ex.prepayAmt)bits.push(lang==="kn"?"ಭಾಗ ಪಾವತಿ "+rs(ex.prepayAmt):lang==="hi"?"आंशिक भुगतान "+rs(ex.prepayAmt):"part-payment "+rs(ex.prepayAmt));
+  if(ex.freq)bits.push(freqWord(ex.freq,lang)+(lang==="kn"?" ಮರುಪಾವತಿ":lang==="hi"?" भुगतान":" repayment"));
+  if(!bits.length)return "";
+  return (lang==="kn"?"ಸರಿ, ಗಮನಿಸಿದೆ: ":lang==="hi"?"ठीक है, नोट किया: ":"Noted: ")+bits.join(", ")+". ";
+}
 function mitraReply(text){
   text=normalizeDigits(text);
   var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase();
-  var f=extractFacts(text);
+  var extras=parseLoanExtras(text);
+  var f=extractFacts(extras.maskedText);
   if(!f.captured.length&&!f.unassigned.length){
     var bn=bareNumber(text);
     if(bn!==null)f.unassigned=[bn];
@@ -907,7 +1215,14 @@ function mitraReply(text){
      a loan/EMI is actually mentioned (or Mitra just asked a loan
      follow-up and the reply carries no income/spending/savings
      statement), so income can never be mistaken for a loan. */
-  var loanIntent=f.hasLoan||((c.awaiting==="loanRate"||c.awaiting==="loanMonths"||c.awaiting==="loanAmount")&&f.income===null&&f.expenses===null&&f.saveTarget===null);
+  var loanIntent=f.hasLoan||extras.hasAny||((c.awaiting==="loanRate"||c.awaiting==="loanMonths"||c.awaiting==="loanAmount")&&f.income===null&&f.expenses===null&&f.saveTarget===null);
+  /* Pure concept question ("What is a moratorium?") with no loan
+     figures: explain first, then ask for the loan details. */
+  var conceptQ=(extras.hasFee||extras.hasMoratorium||extras.hasPrepay||extras.freq)&&
+    extras.feeVal===null&&extras.moratoriumMonths===null&&!extras.prepayAmt&&
+    f.loanAmount===null&&!f.rate&&!c.loanAmount&&
+    /what|how|meaning|explain|ಎಂದರೇನು|ಏನು|ಹೇಗೆ|क्या|कैसे|मतलब|\?/.test(s);
+  if(conceptQ){c.awaiting="loanAmount";return{lang:lang,text:loanConceptText(lang,extras)};}
   if(f.income!==null)c.income=f.income;
   if(f.expenses!==null)c.expenses=f.expenses;
   if(f.saveTarget!==null)c.saveTarget=f.saveTarget;
@@ -919,15 +1234,50 @@ function mitraReply(text){
     if(c.awaiting==="loanAmount"&&c.loanAmount===undefined&&f.unassigned.length)c.loanAmount=f.unassigned[0];
     if(!c.loanRate&&c.awaiting==="loanRate"&&f.unassigned.length&&f.unassigned[0]<=60)c.loanRate=f.unassigned[0];
     if(!c.loanMonths&&c.awaiting==="loanMonths"&&f.unassigned.length&&f.unassigned[0]<=360)c.loanMonths=f.unassigned[0];
-    var parts=[];
-    if(c.income&&c.expenses)parts.push(r.plan(c.income,c.expenses,c.saveTarget||0));
-    if(!c.loanAmount){c.awaiting="loanAmount";parts.push(r.askLoanAmount);}
-    else if(!c.loanRate){c.awaiting="loanRate";parts.push(r.askLoanRate(c.loanAmount));}
-    else if(!c.loanMonths){c.awaiting="loanMonths";parts.push(r.askLoanMonths(c.loanAmount,c.loanRate));}
+    /* Fees / moratorium / part-payment / frequency / method said in
+       this message are remembered for the calculation; saying
+       "no fee" (etc.) clears a remembered extra. */
+    if(extras.clearFee){c.loanFeeType="none";c.loanFeeVal=0;}
+    else if(extras.feeType){c.loanFeeType=extras.feeType;c.loanFeeVal=extras.feeVal;}
+    if(extras.clearMoratorium){c.loanMoratorium=0;}
+    else if(extras.moratoriumMonths!==null&&extras.moratoriumMonths!==undefined){
+      c.loanMoratorium=extras.moratoriumMonths;
+      c.loanMoratoriumInterest=extras.moratoriumInterest||"capitalised";
+    }
+    if(extras.clearPrepay){c.loanPrepayAmt=0;c.loanPrepayAfter=0;}
     else{
-      var calc=loanCalc(c.loanAmount,c.loanRate,c.loanMonths,"reducing",0);
-      var emiText=r.emi(c.loanAmount,c.loanRate,c.loanMonths,calc);
-      if(c.income&&c.expenses&&calc.emi>c.income-c.expenses)emiText+=r.emiWarn(calc.emi,Math.max(0,c.income-c.expenses));
+      if(extras.prepayAmt)c.loanPrepayAmt=extras.prepayAmt;
+      if(extras.prepayAfter!==null&&extras.prepayAfter!==undefined)c.loanPrepayAfter=extras.prepayAfter;
+      if(extras.prepayMode)c.loanPrepayMode=extras.prepayMode;
+    }
+    if(extras.freq||extras.weakFreq)c.loanFreq=extras.freq||extras.weakFreq;
+    if(extras.method)c.loanMethod=extras.method;
+    var parts=[];
+    var ack=loanExtraAck(lang,extras);
+    if(c.income&&c.expenses)parts.push(r.plan(c.income,c.expenses,c.saveTarget||0));
+    if(!c.loanAmount){c.awaiting="loanAmount";parts.push(ack+r.askLoanAmount);}
+    else if(!c.loanRate){c.awaiting="loanRate";parts.push(ack+r.askLoanRate(c.loanAmount));}
+    else if(!c.loanMonths){c.awaiting="loanMonths";parts.push(ack+r.askLoanMonths(c.loanAmount,c.loanRate));}
+    else{
+      var calc=loanCalcEx({p:c.loanAmount,r:c.loanRate,m:c.loanMonths,
+        method:c.loanMethod||"reducing",freq:c.loanFreq||"monthly",
+        feeType:c.loanFeeType||"none",feeVal:c.loanFeeVal||0,
+        moratorium:c.loanMoratorium||0,moratoriumInterest:c.loanMoratoriumInterest||"capitalised",
+        prepayAmt:c.loanPrepayAmt||0,prepayAfter:c.loanPrepayAfter||0,
+        prepayMode:c.loanPrepayMode||"tenure"});
+      var loanName=lang==="kn"?"ನಿಮ್ಮ ಸಾಲ":lang==="hi"?"आपका ऋण":"Your loan";
+      var emiText=loanOptionSummaryText(loanName,calc,lang);
+      if(c.loanPrepayAmt>0&&calc.prepayApplied===0){
+        emiText+=" "+(lang==="kn"?"ಗಮನಿಸಿ: ಭಾಗ ಪಾವತಿ ಸಾಲ ಮುಗಿದ ನಂತರ ಬರುವುದರಿಂದ ಅದನ್ನು ಸೇರಿಸಿಲ್ಲ."
+          :lang==="hi"?"ध्यान दें: आंशिक भुगतान ऋण खत्म होने के बाद आता है, इसलिए शामिल नहीं किया।"
+          :"Note: the part-payment falls after the loan finishes, so it is not included.");
+      }
+      emiText+=" "+(lang==="kn"?"ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಆಧಾರದ ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ. ಅಂತಿಮ ಷರತ್ತುಗಳು ಸಾಲ ಒಪ್ಪಂದದ ಮೇಲೆ ಅವಲಂಬಿತ. Loan & EMI ವಿಭಾಗದಲ್ಲಿ ಎರಡು ಆಯ್ಕೆಗಳನ್ನು ಹೋಲಿಸಿ."
+        :lang==="hi"?"यह आपके आँकड़ों पर आधारित उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं। अंतिम शर्तें ऋण समझौते पर निर्भर हैं। Loan & EMI भाग में दो विकल्पों की तुलना करें।"
+        :"This is an illustrative calculation from your assumptions, not a lender offer. Final terms depend on the lender agreement. Compare two options in the Loan & EMI module.");
+      var monthlyEquivalent=calc.instalment*calc.ppy/12;
+      if(c.income&&c.expenses&&monthlyEquivalent>c.income-c.expenses)
+        emiText+=r.emiWarn(monthlyEquivalent,Math.max(0,c.income-c.expenses));
       parts.push(emiText);c.awaiting=null;
     }
     return{lang:lang,text:parts.join(" ")};
@@ -1060,7 +1410,7 @@ var CATS=["Food","Household","Education","Healthcare","Transport","Farming","Sav
 function viewHome(){
   var sm=summary(),g=S.goals[0];
   var tiles=MODS.slice(1).map(function(m){
-    var sub={mitra:"Speak or type, 3 languages",savings:"Goals and progress",budget:"Plan the month",loan:"Reducing vs flat EMI",schemes:"7 verified schemes",scam:"Check a message · 1930",learn:"Lessons, audio, quizzes"}[m[0]];
+    var sub={mitra:"Speak or type, 3 languages",savings:"Goals and progress",budget:"Plan the month",loan:"Fees, moratorium, weekly EMI",schemes:"7 verified schemes",scam:"Check a message · 1930",learn:"Lessons, audio, quizzes"}[m[0]];
     return '<button class="modtile" data-go="'+m[0]+'"><span class="ic">'+m[1]+'</span><b>'+esc(t(m[0]))+'</b><span>'+sub+'</span></button>';
   }).join("");
   return '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
@@ -1072,7 +1422,7 @@ function viewHome(){
   demoCard()+'<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
-  var sugg=["My monthly income is ₹15,000. How can I save?","I need a loan of two lakh rupees.","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ. ನಾನು ಹಣ ಉಳಿಸಬೇಕು.","मेरी आय ₹15,000 है, बचत कैसे करूँ?"];
+  var sugg=["My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ 12% 36 ತಿಂಗಳು, ಶುಲ್ಕ 2000, ಮೋರಾಟೋರಿಯಂ 3 ತಿಂಗಳು, ವಾರದ ಮರುಪಾವತಿ.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
   var waiting=!!(S.ctx&&S.ctx.awaiting);
   return '<div class="card"><h2>🎙️ Mitra AI</h2>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
@@ -1149,53 +1499,175 @@ function budgetOutHTML(income,cats){
    '<div class="okbox">Good — your plan fits your income with '+rs(left)+' to spare. Consider adding it to savings.</div>')+
   '<p>'+listenBtn(budgetSummaryText(income,cats),S.lang)+'</p>';
 }
+function freqWord(freq,lang){
+  var w={en:{monthly:"monthly",weekly:"weekly",daily:"daily"},
+    kn:{monthly:"ಮಾಸಿಕ",weekly:"ವಾರದ",daily:"ದಿನದ"},
+    hi:{monthly:"मासिक",weekly:"साप्ताहिक",daily:"दैनिक"}};
+  return (w[lang]||w.en)[freq]||freq;
+}
+function perWord(freq,lang){
+  var w={en:{monthly:"per month",weekly:"per week",daily:"per day"},
+    kn:{monthly:"ತಿಂಗಳಿಗೆ",weekly:"ವಾರಕ್ಕೆ",daily:"ದಿನಕ್ಕೆ"},
+    hi:{monthly:"प्रति माह",weekly:"प्रति हफ्ता",daily:"प्रति दिन"}};
+  return (w[lang]||w.en)[freq]||"";
+}
+function loanOptionSummaryText(name,c,lang){
+  lang=lang||S.lang;
+  var methodWord=c.method==="flat"
+    ?(lang==="kn"?"ಫ್ಲಾಟ್ ದರ":lang==="hi"?"फ्लैट दर":"flat rate")
+    :(lang==="kn"?"ಕಡಿಮೆಯಾಗುವ ಬಾಕಿ":lang==="hi"?"रिड्यूसिंग बैलेंस":"reducing balance");
+  var s;
+  if(lang==="kn"){
+    s=name+", "+methodWord+", "+freqWord(c.freq,lang)+" ಮರುಪಾವತಿ. ಕಂತು "+perWord(c.freq,lang)+" "+rs(c.instalment)+", ಒಟ್ಟು "+c.count+" ಕಂತುಗಳು. ಒಟ್ಟು ಬಡ್ಡಿ "+rs(c.interest)+", ಶುಲ್ಕ ಮತ್ತು ವೆಚ್ಚಗಳು "+rs(c.fee)+", ಶುಲ್ಕ ಸೇರಿದಂತೆ ಒಟ್ಟು ವೆಚ್ಚ "+rs(c.totalCost)+".";
+    if(c.moratoriumMonths>0)s+=" ಮೋರಾಟೋರಿಯಂ "+c.moratoriumMonths+" ತಿಂಗಳು, "+(c.moratoriumCapitalised?"ಬಡ್ಡಿ ಬಾಕಿಗೆ ಸೇರುತ್ತದೆ (ಬಂಡವಾಳೀಕರಣ), ಬಾಕಿ "+rs(c.balanceAfterMoratorium)+" ಆಗುತ್ತದೆ. ಮೋರಾಟೋರಿಯಂ ನಂತರದ ಕಂತು "+rs(c.instalment)+", ಮೋರಾಟೋರಿಯಂ ಇಲ್ಲದಿದ್ದರೆ "+rs(c.instalmentNoMoratorium)+" ಆಗುತ್ತಿತ್ತು. ಹೆಚ್ಚುವರಿ ಬಡ್ಡಿ ವೆಚ್ಚ "+rs(c.moratoriumExtraInterest)+".":"ಬಡ್ಡಿರಹಿತ ಗ್ರೇಸ್, ಆ ತಿಂಗಳುಗಳಲ್ಲಿ ಬಡ್ಡಿ ಇಲ್ಲ, ಹೆಚ್ಚುವರಿ ಬಡ್ಡಿ ಇಲ್ಲ.");
+    if(c.prepayApplied>0)s+=" "+c.prepayAfterCount+" ಕಂತುಗಳ ನಂತರ "+rs(c.prepayApplied)+" ಭಾಗ ಪಾವತಿ: ಬಡ್ಡಿ ಉಳಿತಾಯ "+rs(c.interestSaved)+". "+(c.prepayMode==="emi"?"ಹೊಸ ಕಂತು "+perWord(c.freq,lang)+" "+rs(c.newInstalment)+", ಅವಧಿ ಅದೇ "+c.count+" ಕಂತುಗಳು.":"ಅದೇ ಕಂತಿನಲ್ಲಿ ಹೊಸ ಅವಧಿ "+c.count+" ಕಂತುಗಳು, ಮೊದಲು "+c.countNoPrepay+" ಕಂತುಗಳಿತ್ತು.");
+  }else if(lang==="hi"){
+    s=name+", "+methodWord+", "+freqWord(c.freq,lang)+" भुगतान। किस्त "+perWord(c.freq,lang)+" "+rs(c.instalment)+", कुल "+c.count+" किस्तें। कुल ब्याज "+rs(c.interest)+", फीस और चार्ज "+rs(c.fee)+", फीस समेत कुल लागत "+rs(c.totalCost)+"।";
+    if(c.moratoriumMonths>0)s+=" मोरेटोरियम "+c.moratoriumMonths+" महीने, "+(c.moratoriumCapitalised?"ब्याज बैलेंस में जुड़ता है (पूँजीकरण), बैलेंस "+rs(c.balanceAfterMoratorium)+" हो जाता है। मोरेटोरियम के बाद किस्त "+rs(c.instalment)+", बिना मोरेटोरियम "+rs(c.instalmentNoMoratorium)+" होती। अतिरिक्त ब्याज लागत "+rs(c.moratoriumExtraInterest)+"।":"ब्याज-मुक्त ग्रेस, उन महीनों में ब्याज नहीं, कोई अतिरिक्त ब्याज नहीं।");
+    if(c.prepayApplied>0)s+=" "+c.prepayAfterCount+" किस्तों के बाद "+rs(c.prepayApplied)+" आंशिक भुगतान: ब्याज की बचत "+rs(c.interestSaved)+"। "+(c.prepayMode==="emi"?"नई किस्त "+perWord(c.freq,lang)+" "+rs(c.newInstalment)+", अवधि वही "+c.count+" किस्तें।":"उसी किस्त पर नई अवधि "+c.count+" किस्तें, पहले "+c.countNoPrepay+" किस्तें थीं।");
+  }else{
+    s=name+", "+methodWord+", "+freqWord(c.freq,lang)+" repayment. Instalment "+rs(c.instalment)+" "+perWord(c.freq,lang)+", "+c.count+" instalments in total. Total interest "+rs(c.interest)+", fees and charges "+rs(c.fee)+", total cost including fees "+rs(c.totalCost)+".";
+    if(c.moratoriumMonths>0)s+=" Moratorium "+c.moratoriumMonths+" months with "+(c.moratoriumCapitalised?"interest capitalised into the balance, which grows to "+rs(c.balanceAfterMoratorium)+". Instalment after the moratorium is "+rs(c.instalment)+", instead of "+rs(c.instalmentNoMoratorium)+" with no moratorium. Extra interest cost "+rs(c.moratoriumExtraInterest)+".":"interest-free grace, so no interest is charged in those months and there is no extra interest.");
+    if(c.prepayApplied>0)s+=" Part-payment of "+rs(c.prepayApplied)+" after "+c.prepayAfterCount+" instalments saves interest of "+rs(c.interestSaved)+". "+(c.prepayMode==="emi"?"New instalment "+rs(c.newInstalment)+" "+perWord(c.freq,lang)+", same finishing time of "+c.count+" instalments.":"Same instalment, new tenure "+c.count+" instalments instead of "+c.countNoPrepay+".");
+  }
+  return s;
+}
 function loanForm(prefix,title,def){
   var pre=S.lang==="en"?title+". ":"";
+  function sel(id,labelText,lblKey,options){
+    return qLabel(prefix+id,labelText,pre+lbl(lblKey))+'<select id="'+prefix+id+'">'+options.map(function(op){
+      return '<option value="'+op[0]+'"'+(def[op[2]]===op[0]?" selected":"")+'>'+op[1]+'</option>';
+    }).join("")+'</select>';
+  }
   return '<div class="card"><h3>'+title+'</h3>'+
   qLabel(prefix+"P","Loan amount (₹)",pre+lbl("loanAmt"))+'<input type="number" min="1" id="'+prefix+'P" value="'+def.p+'">'+
   qLabel(prefix+"R","Yearly interest rate (%)",pre+lbl("loanRate"))+'<input type="number" min="0" step="0.1" id="'+prefix+'R" value="'+def.r+'">'+
-  qLabel(prefix+"M","Duration (months)",pre+lbl("loanMonths"))+'<input type="number" min="1" id="'+prefix+'M" value="'+def.m+'">'+
-  qLabel(prefix+"F","Processing fee (₹)",pre+lbl("loanFee"))+'<input type="number" min="0" id="'+prefix+'F" value="'+def.f+'">'+
-  qLabel(prefix+"Method","Interest method",pre+lbl("loanMethod"))+'<select id="'+prefix+'Method"><option value="reducing"'+(def.method==="reducing"?" selected":"")+'>Reducing balance</option><option value="flat"'+(def.method==="flat"?" selected":"")+'>Flat rate</option></select></div>';
+  qLabel(prefix+"M","Repayment duration (months of instalments)",pre+lbl("loanMonths"))+'<input type="number" min="1" id="'+prefix+'M" value="'+def.m+'">'+
+  sel("Method","Interest method","loanMethod",[["reducing","Reducing balance","method"],["flat","Flat rate","method"]])+
+  sel("Freq","Repayment frequency","loanFreq",[["monthly","Monthly","freq"],["weekly","Weekly (SHG / microfinance style)","freq"],["daily","Daily","freq"]])+
+  '<div class="optgroup"><h4>💳 Processing fee / other charges (optional)</h4><p class="hint">Fee does not change the instalment — it is added to the total cost.</p>'+
+  sel("FeeType","Fee type","loanFeeType",[["none","No fee","feeType"],["amount","Fee amount (₹)","feeType"],["percent","Fee as % of loan amount","feeType"]])+
+  qLabel(prefix+"FeeVal","Fee value (₹ or % as chosen above)",pre+lbl("loanFeeVal"))+'<input type="number" min="0" step="0.1" id="'+prefix+'FeeVal" value="'+def.feeVal+'"></div>'+
+  '<div class="optgroup"><h4>⏸️ Moratorium / grace period (optional)</h4><p class="hint">Months before the first instalment. Repayment duration above starts after this.</p>'+
+  qLabel(prefix+"Mor","Moratorium (months, 0 = none)",pre+lbl("loanMoratorium"))+'<input type="number" min="0" id="'+prefix+'Mor" value="'+def.moratorium+'">'+
+  sel("MorInt","Interest during moratorium","loanMoratoriumInterest",[["capitalised","Interest accrues and is capitalised (added to balance)","moratoriumInterest"],["free","Interest-free grace (no interest in those months)","moratoriumInterest"]])+'</div>'+
+  '<div class="optgroup"><h4>💸 One-time part-payment / prepayment (optional)</h4><p class="hint">One extra payment, apart from regular instalments.</p>'+
+  qLabel(prefix+"PreAmt","Part-payment amount (₹, 0 = none)",pre+lbl("loanPrepayAmt"))+'<input type="number" min="0" id="'+prefix+'PreAmt" value="'+def.prepayAmt+'">'+
+  qLabel(prefix+"PreAfter","After how many months from first instalment",pre+lbl("loanPrepayAfter"))+'<input type="number" min="0" id="'+prefix+'PreAfter" value="'+def.prepayAfter+'">'+
+  sel("PreMode","After part-payment","loanPrepayMode",[["tenure","Reduce tenure (same instalment, finish earlier)","prepayMode"],["emi","Reduce instalment (same finishing time)","prepayMode"]])+'</div></div>';
 }
 function viewLoan(){
   var saved=S.loans.map(function(l){
-    return '<tr><td>'+esc(l.label)+'</td><td class="num">'+rs(l.emi)+'</td><td class="num">'+rs(l.total)+'</td><td>'+qListen("Saved loan calculation. "+l.label+". Monthly EMI "+rs(l.emi)+". Total repayment "+rs(l.total)+".","en")+'</td></tr>';
+    var freq=l.freq||"monthly";
+    return '<tr><td>'+esc(l.label)+'</td><td class="num">'+rs(l.emi)+'</td><td class="num">'+rs(l.total)+'</td><td>'+qListen("Saved loan calculation. "+l.label+". Instalment "+rs(l.emi)+" "+perWord(freq,"en")+". Total cost including fees "+rs(l.total)+".","en")+'</td></tr>';
   }).join("");
-  return '<div class="card"><h2>🏦 Loan &amp; EMI Comparison</h2><p class="mut">Illustrative calculations from the figures you enter — not a lender\'s offer. A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.</p><p>'+listenBtn(screenQ("loan"),S.lang)+'</p></div>'+
-  '<div class="grid g2">'+loanForm("a","Option A",{p:200000,r:12,m:36,f:0,method:"reducing"})+loanForm("b","Option B",{p:200000,r:12,m:36,f:0,method:"flat"})+'</div>'+
-  '<div class="card"><p class="row"><button class="btn" id="calcLoan">Compare two loans</button><button class="btn ghost" id="saveLoan">Save comparison</button></p><div id="loanOut"></div>'+
-  (saved?'<h3>Saved comparisons</h3><table><tr><th>Calculation</th><th class="num">EMI</th><th class="num">Total repayment</th><th></th></tr>'+saved+'</table>':"")+'</div>';
+  var defA={p:200000,r:12,m:36,method:"reducing",freq:"monthly",feeType:"none",feeVal:0,moratorium:0,moratoriumInterest:"capitalised",prepayAmt:0,prepayAfter:12,prepayMode:"tenure"};
+  var defB={p:200000,r:12,m:36,method:"flat",freq:"monthly",feeType:"none",feeVal:0,moratorium:0,moratoriumInterest:"capitalised",prepayAmt:0,prepayAfter:12,prepayMode:"tenure"};
+  return '<div class="card"><h2>🏦 Loan &amp; EMI Comparison</h2><p class="mut">Compare reducing vs flat, monthly vs weekly vs daily repayment, with processing fees, a moratorium and a one-time part-payment. <b>Illustrative calculation from your assumptions — not a lender offer. Final terms depend on the lender agreement</b> (rate type, fees, moratorium interest, prepayment charges and rebate). A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.</p><p>'+listenBtn(screenQ("loan"),S.lang)+'</p></div>'+
+  '<div class="grid g2">'+loanForm("a","Option A",defA)+loanForm("b","Option B",defB)+'</div>'+
+  '<div class="card"><p class="row"><button class="btn" id="calcLoan">Compare two loans</button><button class="btn ghost" id="saveLoan">Save Option A</button></p><div id="loanOut"></div>'+
+  '<p class="mut small">How it is calculated: yearly rate ÷ 12 (monthly), ÷ 52 (weekly) or ÷ 365 (daily). Total cost = instalments paid + part-payment + fees. Moratorium interest is capitalised into the balance unless you choose interest-free grace. Part-payment interest is recalculated on the remaining principal — for flat loans this assumes the lender rebates unearned interest; check the agreement and add any prepayment charge under fees.</p>'+
+  (saved?'<h3>Saved calculations</h3><table><tr><th>Calculation</th><th class="num">Instalment</th><th class="num">Total cost</th><th></th></tr>'+saved+'</table>':"")+'</div>';
 }
 function readLoan(prefix){
-  return{p:+$(prefix+"P").value||0,r:+$(prefix+"R").value||0,m:+$(prefix+"M").value||0,f:+$(prefix+"F").value||0,method:$(prefix+"Method").value};
+  return{p:+$(prefix+"P").value||0,r:+$(prefix+"R").value||0,m:+$(prefix+"M").value||0,
+    method:$(prefix+"Method").value,freq:$(prefix+"Freq").value,
+    feeType:$(prefix+"FeeType").value,feeVal:+$(prefix+"FeeVal").value||0,
+    moratorium:+$(prefix+"Mor").value||0,moratoriumInterest:$(prefix+"MorInt").value,
+    prepayAmt:+$(prefix+"PreAmt").value||0,prepayAfter:+$(prefix+"PreAfter").value||0,
+    prepayMode:$(prefix+"PreMode").value};
+}
+function loanValidation(A,B){
+  var errs=[];
+  [["Option A",A],["Option B",B]].forEach(function(pair){
+    var name=pair[0],o=pair[1];
+    if(o.p<=0)errs.push(name+": enter a loan amount more than zero.");
+    if(o.m<=0)errs.push(name+": enter a repayment duration more than zero months.");
+    if(o.r<0||o.r>100)errs.push(name+": yearly interest rate should be between 0 and 100 percent.");
+    if(o.feeVal<0)errs.push(name+": fee value cannot be negative.");
+    if(o.feeType==="percent"&&o.feeVal>100)errs.push(name+": fee percent cannot be more than 100.");
+    if(o.moratorium<0||o.moratorium>60)errs.push(name+": moratorium should be between 0 and 60 months.");
+    if(o.prepayAmt<0)errs.push(name+": part-payment amount cannot be negative.");
+    if(o.prepayAmt>0&&o.prepayAfter>=o.m)errs.push(name+": part-payment month must be before the loan finishes ("+o.m+" months).");
+    if(o.prepayAfter<0)errs.push(name+": part-payment month cannot be negative.");
+  });
+  return errs;
 }
 function loanSummaryText(){
   var A=readLoan("a"),B=readLoan("b");
-  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0){
-    if(S.lang==="kn")return "ಎರಡೂ ಆಯ್ಕೆಗಳಿಗೆ ಸಾಲದ ಮೊತ್ತ ಮತ್ತು ಅವಧಿಯನ್ನು ಶೂನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚು ನೀಡಿ.";
-    if(S.lang==="hi")return "दोनों विकल्पों के लिए ऋण की रकम और अवधि शून्य से ज़्यादा भरें।";
-    return "Please enter a loan amount and duration more than zero for both options.";
+  if(loanValidation(A,B).length){
+    if(S.lang==="kn")return "ದಯವಿಟ್ಟು ಎರಡೂ ಆಯ್ಕೆಗಳ ಅಂಕಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ: ಸಾಲದ ಮೊತ್ತ ಮತ್ತು ಅವಧಿ ಶೂನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚಿರಬೇಕು, ಭಾಗ ಪಾವತಿ ಸಾಲ ಮುಗಿಯುವ ಮೊದಲೇ ಇರಬೇಕು.";
+    if(S.lang==="hi")return "कृपया दोनों विकल्पों के आँकड़े जाँचें: ऋण की रकम और अवधि शून्य से ज़्यादा हो, आंशिक भुगतान ऋण खत्म होने से पहले हो।";
+    return "Please check both options: loan amount and duration must be more than zero, and any part-payment must be before the loan finishes.";
   }
-  var ca=loanCalc(A.p,A.r,A.m,A.method,A.f),cb=loanCalc(B.p,B.r,B.m,B.method,B.f);
-  var cheaper=ca.total===cb.total?null:(ca.total<cb.total?"A":"B");
-  var diff=rs(Math.abs(ca.total-cb.total));
-  if(S.lang==="kn")return "ಸಾಲ ಹೋಲಿಕೆ. ಆಯ್ಕೆ A: ತಿಂಗಳ EMI "+rs(ca.emi)+", ಒಟ್ಟು ಮರುಪಾವತಿ "+rs(ca.total)+". ಆಯ್ಕೆ B: ತಿಂಗಳ EMI "+rs(cb.emi)+", ಒಟ್ಟು ಮರುಪಾವತಿ "+rs(cb.total)+". "+(cheaper?"ಆಯ್ಕೆ "+cheaper+" ಒಟ್ಟಾರೆ "+diff+" ಅಗ್ಗ.":"ಎರಡೂ ಆಯ್ಕೆಗಳ ವೆಚ್ಚ ಸಮಾನ.")+" ಇದು ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ.";
-  if(S.lang==="hi")return "ऋण तुलना। विकल्प A: मासिक EMI "+rs(ca.emi)+", कुल भुगतान "+rs(ca.total)+"। विकल्प B: मासिक EMI "+rs(cb.emi)+", कुल भुगतान "+rs(cb.total)+"। "+(cheaper?"विकल्प "+cheaper+" कुल मिलाकर "+diff+" सस्ता है।":"दोनों विकल्पों की लागत बराबर है।")+" यह उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं।";
-  return "Loan comparison. Option A: monthly EMI "+rs(ca.emi)+", total repayment "+rs(ca.total)+". Option B: monthly EMI "+rs(cb.emi)+", total repayment "+rs(cb.total)+". "+(cheaper?"Option "+cheaper+" is cheaper overall by "+diff+".":"Both options cost the same overall.")+" This is an illustrative calculation, not a lender's offer.";
+  var ca=loanCalcEx(A),cb=loanCalcEx(B);
+  var nameA=S.lang==="kn"?"ಆಯ್ಕೆ A":S.lang==="hi"?"विकल्प A":"Option A";
+  var nameB=S.lang==="kn"?"ಆಯ್ಕೆ B":S.lang==="hi"?"विकल्प B":"Option B";
+  var verdict;
+  if(Math.round(ca.totalCost)===Math.round(cb.totalCost)){
+    verdict=S.lang==="kn"?"ಎರಡೂ ಆಯ್ಕೆಗಳ ಒಟ್ಟು ವೆಚ್ಚ ಸಮಾನ.":S.lang==="hi"?"दोनों विकल्पों की कुल लागत बराबर है।":"Both options have the same total cost.";
+  }else{
+    var cheaperName=ca.totalCost<cb.totalCost?nameA:nameB;
+    var diff=rs(Math.abs(ca.totalCost-cb.totalCost));
+    verdict=S.lang==="kn"?("ಶುಲ್ಕ ಸೇರಿದಂತೆ ನಿಜವಾದ ಒಟ್ಟು ವೆಚ್ಚದಲ್ಲಿ "+cheaperName+" "+diff+" ಅಗ್ಗ.")
+      :S.lang==="hi"?("फीस समेत असली कुल लागत में "+cheaperName+" "+diff+" सस्ता है।")
+      :("On true total cost including fees, "+cheaperName+" is cheaper by "+diff+".");
+  }
+  var honest=S.lang==="kn"?"ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಆಧಾರದ ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ. ಅಂತಿಮ ಷರತ್ತುಗಳು ಸಾಲ ಒಪ್ಪಂದದ ಮೇಲೆ ಅವಲಂಬಿತ."
+    :S.lang==="hi"?"यह आपके आँकड़ों पर आधारित उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं। अंतिम शर्तें ऋण समझौते पर निर्भर हैं।"
+    :"This is an illustrative calculation from your assumptions, not a lender offer. Final terms depend on the lender agreement.";
+  var head=S.lang==="kn"?"ಸಾಲ ಹೋಲಿಕೆ. ":S.lang==="hi"?"ऋण तुलना। ":"Loan comparison. ";
+  return head+loanOptionSummaryText(nameA,ca,S.lang)+" "+loanOptionSummaryText(nameB,cb,S.lang)+" "+verdict+" "+honest;
+}
+function loanDetailNotes(name,c){
+  var notes=[];
+  if(c.fee>0)notes.push("<b>"+name+" fees:</b> "+rs(c.fee)+(c.feeType==="percent"?" ("+c.feeVal+"% of "+rs(c.p)+")":"")+" — instalment unchanged at "+rs(c.instalment)+" "+perWord(c.freq,"en")+"; total cost = "+rs(c.totalPaid)+" paid + "+rs(c.fee)+" fees = <b>"+rs(c.totalCost)+"</b>.");
+  if(c.moratoriumMonths>0){
+    if(c.moratoriumCapitalised)notes.push("<b>"+name+" moratorium:</b> "+c.moratoriumMonths+" months, interest <b>capitalised</b> — balance grows "+rs(c.p)+" → "+rs(c.balanceAfterMoratorium)+". Instalment after moratorium <b>"+rs(c.instalment)+" "+perWord(c.freq,"en")+"</b> (would be "+rs(c.instalmentNoMoratorium)+" with no moratorium). Extra interest cost vs no moratorium: <b>"+rs(c.moratoriumExtraInterest)+"</b>.");
+    else notes.push("<b>"+name+" moratorium:</b> "+c.moratoriumMonths+" months <b>interest-free grace</b> — no interest charged in those months, instalment stays "+rs(c.instalment)+" "+perWord(c.freq,"en")+", no extra interest. Confirm the agreement really says interest-free.");
+  }
+  if(c.prepayApplied>0){
+    notes.push("<b>"+name+" part-payment:</b> "+rs(c.prepayApplied)+" after "+c.prepayAfterCount+" instalments ("+c.prepayAfterMonths+" months from first instalment). Interest saved <b>"+rs(c.interestSaved)+"</b>. "+(c.prepayMode==="emi"
+      ?"New instalment <b>"+rs(c.newInstalment)+" "+perWord(c.freq,"en")+"</b>, same finishing time ("+c.count+" instalments)."
+      :"Same instalment, <b>new tenure "+c.count+" instalments</b> instead of "+c.countNoPrepay+" (finishes "+(c.countNoPrepay-c.count)+" instalments earlier).")+
+      (c.prepayApplied<c.prepayAmt?" Only "+rs(c.prepayApplied)+" was needed to close the remaining principal, so the rest is not counted.":""));
+  }else if(c.prepayAmt>0){
+    notes.push("<b>"+name+" part-payment:</b> "+rs(c.prepayAmt)+" was not applied because the loan is already finished by then.");
+  }
+  if(!notes.length)return "";
+  return '<h3>'+name+' details</h3><ul class="loan-notes">'+notes.map(function(n){return "<li>"+n+"</li>";}).join("")+'</ul>'+
+    '<p>'+listenBtn(loanOptionSummaryText(name,c,S.lang),S.lang)+'</p>';
 }
 function loanCompareHTML(){
   var A=readLoan("a"),B=readLoan("b");
-  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0)return '<div class="err">Please enter a loan amount and duration more than zero for both options.</div><p>'+listenBtn(loanSummaryText(),S.lang)+'</p>';
-  var ca=loanCalc(A.p,A.r,A.m,A.method,A.f),cb=loanCalc(B.p,B.r,B.m,B.method,B.f);
-  var cheaper=ca.total===cb.total?"Both options cost the same overall.":
-    (ca.total<cb.total?"Option A":"Option B")+" is cheaper overall by "+rs(Math.abs(ca.total-cb.total))+".";
-  return '<table><tr><th></th><th class="num">Option A ('+A.method+')</th><th class="num">Option B ('+B.method+')</th></tr>'+
-  '<tr><td>Monthly EMI</td><td class="num">'+rs(ca.emi)+'</td><td class="num">'+rs(cb.emi)+'</td></tr>'+
-  '<tr><td>Total interest</td><td class="num">'+rs(ca.interest)+'</td><td class="num">'+rs(cb.interest)+'</td></tr>'+
-  '<tr><td>Processing fee</td><td class="num">'+rs(ca.fee)+'</td><td class="num">'+rs(cb.fee)+'</td></tr>'+
-  '<tr><td><b>Total repayment</b></td><td class="num">'+rs(ca.total)+'</td><td class="num">'+rs(cb.total)+'</td></tr></table>'+
-  '<div class="okbox">✅ '+cheaper+'</div><p>'+listenBtn(loanSummaryText(),S.lang)+'</p>';
+  var errs=loanValidation(A,B);
+  if(errs.length)return '<div class="err"><b>Please check:</b><ul class="loan-notes">'+errs.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+'</ul></div><p>'+listenBtn(loanSummaryText(),S.lang)+'</p>';
+  var ca=loanCalcEx(A),cb=loanCalcEx(B);
+  var cheaper=Math.round(ca.totalCost)===Math.round(cb.totalCost)?"Both options have the same true total cost (including fees)."
+    :(ca.totalCost<cb.totalCost?"Option A":"Option B")+" is cheaper on true total cost including fees, by "+rs(Math.abs(ca.totalCost-cb.totalCost))+".";
+  if(A.p!==B.p)cheaper+=" Note: the two options borrow different amounts ("+rs(A.p)+" vs "+rs(B.p)+"), so also compare what you receive.";
+  function row(label,va,vb,bold){
+    return '<tr><td>'+(bold?"<b>"+label+"</b>":label)+'</td><td class="num">'+(bold?"<b>"+va+"</b>":va)+'</td><td class="num">'+(bold?"<b>"+vb+"</b>":vb)+'</td></tr>';
+  }
+  var html='<table class="loantable"><tr><th></th><th class="num">Option A<br><span class="mut small">'+A.method+" · "+freqWord(A.freq,"en")+'</span></th><th class="num">Option B<br><span class="mut small">'+B.method+" · "+freqWord(B.freq,"en")+'</span></th></tr>'+
+  row("Instalment",rs(ca.instalment)+" "+perWord(ca.freq,"en"),rs(cb.instalment)+" "+perWord(cb.freq,"en"))+
+  row("Number of instalments",String(ca.count),String(cb.count))+
+  row("Total instalments paid",rs(ca.totalInstalments),rs(cb.totalInstalments));
+  if(ca.prepayApplied>0||cb.prepayApplied>0)html+=row("One-time part-payment",rs(ca.prepayApplied),rs(cb.prepayApplied));
+  html+=row("Processing fee / charges",rs(ca.fee),rs(cb.fee))+
+  row("Total cost (paid + fees)",rs(ca.totalCost),rs(cb.totalCost),true)+
+  row("Total interest",rs(ca.interest),rs(cb.interest))+
+  row("Interest + fees (over principal)",rs(ca.borrowingCost),rs(cb.borrowingCost));
+  if(ca.moratoriumMonths>0||cb.moratoriumMonths>0){
+    html+=row("Moratorium",
+      ca.moratoriumMonths>0?ca.moratoriumMonths+" mo · "+(ca.moratoriumCapitalised?"capitalised":"interest-free"):"—",
+      cb.moratoriumMonths>0?cb.moratoriumMonths+" mo · "+(cb.moratoriumCapitalised?"capitalised":"interest-free"):"—");
+  }
+  html+='</table><div class="okbox">✅ '+cheaper+'</div>'+
+  loanDetailNotes("Option A",ca)+loanDetailNotes("Option B",cb)+
+  '<p>'+listenBtn(loanSummaryText(),S.lang)+'</p>'+
+  '<p class="mut small">Illustrative calculation from your assumptions, not a lender offer. Final terms depend on the lender agreement.</p>';
+  return html;
 }
 function viewSchemes(){
   return '<div class="card"><h2>🏛️ Government Scheme Finder</h2><p class="mut">Answer a few questions. We show central government schemes that may match. <b>Final eligibility and approval depend on the bank or government authority.</b> Information checked 17 December 2026.</p>'+
@@ -1308,9 +1780,14 @@ function bindModule(){
   var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved in this browser.</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
   var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML();speak(loanSummaryText(),S.lang);};
   var sl=$("saveLoan");if(sl)sl.onclick=function(){
-    var A=readLoan("a"),B=readLoan("b");if(A.p<=0||A.m<=0)return;
-    var ca=loanCalc(A.p,A.r,A.m,A.method,A.f);
-    S.loans.unshift({label:rs(A.p)+" @ "+A.r+"% × "+A.m+" mo ("+A.method+")",emi:ca.emi,total:ca.total});
+    var A=readLoan("a"),B=readLoan("b");
+    if(loanValidation(A,B).length){$("loanOut").innerHTML=loanCompareHTML();speak(loanSummaryText(),S.lang);return;}
+    var ca=loanCalcEx(A);
+    var label=rs(A.p)+" @ "+A.r+"% × "+A.m+" mo ("+A.method+", "+A.freq+")"+
+      (ca.fee>0?", fee "+rs(ca.fee):"")+
+      (A.moratorium>0?", moratorium "+A.moratorium+" mo":"")+
+      (ca.prepayApplied>0?", part-payment "+rs(ca.prepayApplied):"");
+    S.loans.unshift({label:label,emi:ca.instalment,total:ca.totalCost,freq:A.freq});
     var sumText=loanSummaryText();save();render();speak(lbl("loanSaved")+" "+sumText,S.lang);
   };
   var fs=$("findSchemes");
