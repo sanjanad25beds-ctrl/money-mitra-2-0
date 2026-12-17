@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Money Mitra 2.0 — Voice Demo</title>
+<title>Money Mitra 2.0 — Your Money Friend</title>
 <meta name="description" content="Voice-first financial inclusion for rural families: savings, budget, loan EMI, government schemes, scam safety and learning in Kannada, English and Hindi.">
 <style>
 :root{color-scheme:light;--navy:#0b2a4a;--navy2:#103a66;--green:#0e7a3d;--green2:#12a150;--bg:#f4f7f5;--card:#fff;--ink:#16232e;--mut:#5a6b76;--line:#dbe5dd;--amber:#b45309;--red:#b91c1c;--soft:#e8f4ec;--softblue:#e8eff7}
@@ -128,7 +128,7 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 </div>
 </div></header>
 <div class="wrap">
-<div class="banner"><b>Public voice-testing demo.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
+<div class="banner"><b>Welcome to Money Mitra.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. Enter your own income, expenses and savings — your entries are <b>saved on this device</b>, so they are here when you come back. Mitra never asks for OTP, PIN or password.</div>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
@@ -139,8 +139,8 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 "use strict";
 /* State persists only in this visitor's browser (localStorage), as labelled. */
 var LS="moneyMitraVoiceDemo.v1";
-var S={lang:"en",demo:false,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
-try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];}}catch(e){}
+var S={lang:"en",records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];/* Earlier versions could seed sample household figures; remove those so only the visitor's own entries remain. */if(p.demo){S.records=S.records.filter(function(r){return !/^Demo/.test(r.note||"");});S.goals=S.goals.filter(function(g){return !/\(demo\)$/i.test(g.name||"");});S.budget={income:0,cats:{}};S.ctx={};}}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -230,10 +230,8 @@ scTax:{en:"Do you pay income tax? Yes or no?",kn:"ನೀವು ಆದಾಯ ತ�
 scamMsg:{en:"Suspicious message. Paste the message here. Never type your OTP, PIN or password.",kn:"ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ. ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಹಾಕಿ. ನಿಮ್ಮ OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಎಂದಿಗೂ ಬರೆಯಬೇಡಿ.",hi:"संदिग्ध संदेश। संदेश यहाँ डालें। अपना OTP, PIN या पासवर्ड कभी न लिखें।"},
 correct:{en:"Correct!",kn:"ಸರಿ ಉತ್ತರ!",hi:"सही जवाब!"},
 notQuite:{en:"Not quite.",kn:"ಸರಿಯಲ್ಲ.",hi:"सही नहीं।"},
-budgetSaved:{en:"Budget saved in this browser.",kn:"ಬಜೆಟ್ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"बजट इस ब्राउज़र में सहेजा गया।"},
-loanSaved:{en:"Loan comparison saved in this browser.",kn:"ಸಾಲ ಹೋಲಿಕೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"ऋण तुलना इस ब्राउज़र में सहेजी गई।"},
-demoLoaded:{en:"Demo household loaded. This is fictional demo data: income fifteen thousand rupees, expenses ten thousand, savings target ten thousand, saved three thousand.",kn:"ಡೆಮೊ ಕುಟುಂಬ ಲೋಡ್ ಆಗಿದೆ. ಇದು ಕಾಲ್ಪನಿಕ ಡೆಮೊ ಮಾಹಿತಿ: ಆದಾಯ ಹದಿನೈದು ಸಾವಿರ ರೂಪಾಯಿ, ಖರ್ಚು ಹತ್ತು ಸಾವಿರ, ಉಳಿತಾಯ ಗುರಿ ಹತ್ತು ಸಾವಿರ, ಉಳಿಸಿದ್ದು ಮೂರು ಸಾವಿರ.",hi:"डेमो परिवार लोड हो गया। यह काल्पनिक डेमो जानकारी है: आय पंद्रह हज़ार रुपये, खर्च दस हज़ार, बचत लक्ष्य दस हज़ार, बचत तीन हज़ार।"},
-demoCleared:{en:"Demo data cleared.",kn:"ಡೆಮೊ ಮಾಹಿತಿ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",hi:"डेमो जानकारी हटा दी गई।"},
+budgetSaved:{en:"Budget saved on this device.",kn:"ಬಜೆಟ್ ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"बजट इस डिवाइस पर सहेजा गया।"},
+loanSaved:{en:"Loan comparison saved on this device.",kn:"ಸಾಲ ಹೋಲಿಕೆ ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",hi:"ऋण तुलना इस डिवाइस पर सहेजी गई।"},
 voiceOnMsg:{en:"Voice is on. Every question will be spoken aloud.",kn:"ಧ್ವನಿ ಆನ್ ಆಗಿದೆ. ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನು ಗಟ್ಟಿಯಾಗಿ ಹೇಳಲಾಗುತ್ತದೆ.",hi:"आवाज़ चालू है। हर प्रश्न बोला जाएगा।"}};
 function lbl(k){var v=VOICE_LBL[k];return v?(v[S.lang]||v.en):k;}
 function moneySummaryText(sm){
@@ -1388,38 +1386,37 @@ function bindMic(){
   var st=$("stopSpeakBtn");if(st)st.onclick=stopAllVoice;
   var nc=$("newConvBtn");if(nc)nc.onclick=function(){stopAllVoice();S.chat=[];S.ctx={};save();renderChat();var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
 }
-function demoCard(){
-  if(S.demo)return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p>Income ₹15,000 · Expenses ₹10,000 · Savings target ₹10,000 · Saved ₹3,000. These figures are fictional demo data, not your money.</p><p class="row">'+listenBtn(lbl("demoLoaded"),S.lang)+'<button class="btn ghost" id="clearDemo">Clear demo data</button></p></div>';
-  return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p class="mut">Load sample figures — ₹15,000 income, ₹10,000 expenses, ₹10,000 savings target, ₹3,000 saved — to try every module. Clearly fictional.</p><p class="row">'+listenBtn(lbl("demoLoaded"),S.lang)+'<button class="btn navy" id="loadDemo">Load demo household</button></p></div>';
-}
-function bindDemo(){
-  var l=$("loadDemo");if(l)l.onclick=function(){
-    S.demo=true;
-    S.records=[{kind:"income",category:"Salary / wages",amount:15000,note:"Demo (fictional)"},
-      {kind:"expense",category:"Food",amount:4500,note:"Demo"},{kind:"expense",category:"Household",amount:2500,note:"Demo"},
-      {kind:"expense",category:"Education",amount:1500,note:"Demo"},{kind:"expense",category:"Transport",amount:1000,note:"Demo"},
-      {kind:"expense",category:"Healthcare",amount:500,note:"Demo"}];
-    S.goals=[{name:"Emergency fund (demo)",target:10000,saved:3000}];
-    S.budget={income:15000,cats:{Food:4500,Household:2500,Education:1500,Healthcare:800,Transport:1000,Farming:0,Savings:3000,Other:700}};
-    S.ctx={income:15000,expenses:10000,saveTarget:3000};
-    save();render();speak(lbl("demoLoaded"),S.lang);
-  };
-  var c=$("clearDemo");if(c)c.onclick=function(){S.demo=false;S.records=[];S.goals=[];S.budget={income:0,cats:{}};S.ctx={};save();render();speak(lbl("demoCleared"),S.lang);};
-}
 var CATS=["Food","Household","Education","Healthcare","Transport","Farming","Savings","Other"];
+function startPromptText(){
+  if(S.lang==="kn")return "ನಿಮ್ಮ ಸ್ವಂತ ಅಂಕಿಗಳಿಂದ ಪ್ರಾರಂಭಿಸಿ. ಮೈಕ್ ಒತ್ತಿ ಮಿತ್ರರಿಗೆ ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ, ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡುತ್ತೇನೆ, ಐದು ಸಾವಿರ ಉಳಿಸಲು ಬಯಸುತ್ತೇನೆ. ಅಥವಾ ಉಳಿತಾಯದಲ್ಲಿ ನಿಮ್ಮ ಆದಾಯ ಮತ್ತು ಖರ್ಚು ಸೇರಿಸಿ, ಬಜೆಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ತಿಂಗಳನ್ನು ಯೋಜಿಸಿ. ನಿಮ್ಮ ನಮೂದುಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.";
+  if(S.lang==="hi")return "अपने खुद के आँकड़ों से शुरू करें। माइक दबाकर मित्र को एक ही वाक्य में बताएँ: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। या बचत में अपनी आय और खर्च जोड़ें, और बजट में अपने महीने की योजना बनाएँ। आपकी जानकारी इस डिवाइस पर सहेजी जाती है।";
+  return "Start with your own figures. Tap the microphone and tell Mitra in one sentence: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. Or add your income and expenses in Savings, and plan your month in Budget. Your entries are saved on this device.";
+}
 function viewHome(){
   var sm=summary(),g=S.goals[0];
   var tiles=MODS.slice(1).map(function(m){
     var sub={mitra:"Speak or type, 3 languages",savings:"Goals and progress",budget:"Plan the month",loan:"Fees, moratorium, weekly EMI",schemes:"7 verified schemes",scam:"Check a message · 1930",learn:"Lessons, audio, quizzes"}[m[0]];
     return '<button class="modtile" data-go="'+m[0]+'"><span class="ic">'+m[1]+'</span><b>'+esc(t(m[0]))+'</b><span>'+sub+'</span></button>';
   }).join("");
+  var moneyBlock;
+  if(S.records.length){
+    moneyBlock='<div class="grid g3"><div class="stat"><div class="l">'+esc(t("income"))+'</div><div class="n">'+rs(sm.income)+'</div></div>'+
+    '<div class="stat"><div class="l">'+esc(t("expenses"))+'</div><div class="n">'+rs(sm.expenses)+'</div></div>'+
+    '<div class="stat"><div class="l">'+esc(t("remaining"))+'</div><div class="n">'+rs(sm.remaining)+'</div></div></div>'+
+    '<p style="margin:12px 0 0">'+listenBtn(moneySummaryText(sm)+(g?" "+goalSummaryText(g):""),S.lang)+'</p>';
+  }else{
+    moneyBlock='<div class="card"><h3>🌱 Start with your own figures</h3>'+
+    '<p class="mut">No income or expenses added yet. Tap the microphone above and tell Mitra in <b>one sentence</b> — “My income is 20000, I spend 12000, I want to save 5000” — or add your own figures below. Your entries are saved on this device.</p>'+
+    '<p>'+listenBtn(startPromptText(),S.lang)+'</p>'+
+    '<p class="row"><button class="btn" data-go="savings">🐷 Add income &amp; expenses</button>'+
+    '<button class="btn navy" data-go="budget">🧺 Plan my budget</button></p></div>';
+  }
+  var goalBlock=g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' saved of '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' still to save</p><p>'+listenBtn(goalSummaryText(g),S.lang)+'</p></div>'
+    :(S.records.length?'<div class="card"><h3>🐷 No savings goal yet</h3><p class="mut">Give your saving a name and a target — for example, an emergency fund — and watch it grow.</p><p class="row">'+listenBtn(lbl("goalName")+" "+lbl("goalTarget"),S.lang)+'<button class="btn" data-go="savings">Create a savings goal</button></p></div>':"");
   return '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
-  '<div class="grid g3"><div class="stat"><div class="l">'+esc(t("income"))+'</div><div class="n">'+rs(sm.income)+'</div></div>'+
-  '<div class="stat"><div class="l">'+esc(t("expenses"))+'</div><div class="n">'+rs(sm.expenses)+'</div></div>'+
-  '<div class="stat"><div class="l">'+esc(t("remaining"))+'</div><div class="n">'+rs(sm.remaining)+'</div></div></div>'+
-  '<p style="margin:12px 0 0">'+listenBtn(moneySummaryText(sm)+(g?" "+goalSummaryText(g):""),S.lang)+'</p>'+
-  (g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' saved of '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' still to save</p><p>'+listenBtn(goalSummaryText(g),S.lang)+'</p></div>':"")+
-  demoCard()+'<div class="modgrid">'+tiles+'</div>';
+  moneyBlock+goalBlock+
+  '<h2 style="color:var(--navy);margin:22px 0 12px">What would you like to do?</h2>'+
+  '<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
   var sugg=["My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ 12% 36 ತಿಂಗಳು, ಶುಲ್ಕ 2000, ಮೋರಾಟೋರಿಯಂ 3 ತಿಂಗಳು, ವಾರದ ಮರುಪಾವತಿ.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
@@ -1445,7 +1442,7 @@ function viewSavings(){
     '<div class="row"><input type="number" min="1" placeholder="Amount ₹" id="gamt'+i+'" style="max-width:180px" aria-label="Amount">'+
     '<button class="btn" data-addsave="'+i+'">Add saving</button><button class="btn ghost" data-withdraw="'+i+'">Withdraw</button>'+
     '<button class="btn ghost" data-delgoal="'+i+'">Delete</button></div></div>';
-  }).join("")||'<div class="card"><p class="mut">No savings goal yet. Create one below, or load the demo household on Home.</p></div>';
+  }).join("")||'<div class="card"><h3>🐷 No savings goal yet</h3><p class="mut">Create your first goal above: give it a name, a target amount, and how much you have already saved. Or tap the microphone on Home and tell Mitra what you are saving for.</p><p>'+listenBtn(lbl("goalName")+" "+lbl("goalTarget")+" "+lbl("goalSaved"),S.lang)+'</p></div>';
   return '<div class="card"><h2>🐷 Savings Tracker</h2><p class="mut">Small, regular saving works. Even ₹50 a day becomes about ₹1,500 in a month.</p>'+
   '<p>'+listenBtn(screenQ("savings"),S.lang)+'</p>'+
   qLabel("goalName","Goal name",lbl("goalName"))+'<input type="text" id="goalName" placeholder="e.g. Emergency fund">'+
@@ -1459,13 +1456,16 @@ function recordsCard(){
     var idx=S.records.length-1-i;
     return '<tr><td>'+(r.kind==="income"?"🟢":"🔴")+' '+esc(r.category)+(r.note?' <span class="mut small">'+esc(r.note)+'</span>':"")+'</td><td class="num">'+(r.kind==="income"?"+":"−")+rs(r.amount)+'</td><td><button class="chip" data-delrec="'+idx+'">Delete</button></td></tr>';
   }).join("");
+  var recPrompt=S.lang==="kn"?"ಇನ್ನೂ ಆದಾಯ ಅಥವಾ ಖರ್ಚಿನ ದಾಖಲೆ ಇಲ್ಲ. ನಿಮ್ಮ ಮೊದಲ ದಾಖಲೆ ಸೇರಿಸಿ — ಉದಾಹರಣೆಗೆ ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ. ಪ್ರಕಾರ, ವರ್ಗ ಮತ್ತು ಮೊತ್ತ ಆಯ್ಕೆ ಮಾಡಿ, ದಾಖಲೆ ಸೇರಿಸಿ ಒತ್ತಿ."
+    :S.lang==="hi"?"अभी आय या खर्च का कोई रिकॉर्ड नहीं है। अपना पहला रिकॉर्ड जोड़ें — जैसे आपकी मासिक आय। प्रकार, श्रेणी और रकम चुनकर रिकॉर्ड जोड़ें दबाएँ।"
+    :"No income or expense records yet. Add your first record — for example, your monthly income. Choose the type, category and amount, then tap Add record.";
   return '<div class="card"><h3>🧾 Income &amp; expenses</h3>'+
-  '<p>'+listenBtn(moneySummaryText(summary()),S.lang)+'</p>'+
+  '<p>'+listenBtn(S.records.length?moneySummaryText(summary()):recPrompt,S.lang)+'</p>'+
   '<div class="grid g2"><div>'+qLabel("recKind","Type",lbl("recType"))+'<select id="recKind"><option value="income">Income</option><option value="expense">Expense</option></select></div>'+
   '<div>'+qLabel("recCat","Category",lbl("recCat"))+'<select id="recCat"><option>Salary / wages</option><option>Farming income</option><option>Business income</option>'+CATS.map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div></div>'+
   qLabel("recAmt","Amount (₹)",lbl("recAmt"))+'<input type="number" id="recAmt" min="1" placeholder="e.g. 500">'+
   '<p><button class="btn" id="addRec">Add record</button></p>'+
-  (rows?'<table>'+rows+'</table>':'<p class="mut">No records yet.</p>')+'</div>';
+  (rows?'<table>'+rows+'</table>':'<p class="mut">No records yet — add your first income or expense above. It is saved on this device.</p>')+'</div>';
 }
 function viewBudget(){
   var cats=CATS.map(function(c){
@@ -1474,6 +1474,7 @@ function viewBudget(){
   }).join("");
   return '<div class="card"><h2>🧺 Smart Budget Planner</h2><p class="mut">First keep money for food, health and education. Then save. Spend what is left — do not save only what is left.</p>'+
   '<p>'+listenBtn(screenQ("budget"),S.lang)+'</p>'+
+  (S.budget.income?"":'<div class="okbox">🌱 <b>Start here:</b> enter your own monthly income, then how much you will keep for each need. Tap 🔊 beside any question to hear it, then Calculate plan.</div>')+
   qLabel("budIncome","Monthly income (₹)",lbl("budIncome"))+'<input type="number" min="0" id="budIncome" value="'+(S.budget.income||0)+'">'+
   '<div class="grid g2">'+cats+'</div>'+
   '<p class="row"><button class="btn" id="calcBudget">Calculate plan</button><button class="btn navy" id="saveBudget">Save budget</button></p>'+
@@ -1481,6 +1482,9 @@ function viewBudget(){
 }
 function budgetSummaryText(income,cats){
   var total=0;CATS.forEach(function(c){total+=cats[c]||0;});
+  if(income<=0&&total<=0)return S.lang==="kn"?"ಮೊದಲು ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ನೀಡಿ, ನಂತರ ಆಹಾರ, ಮನೆ, ಶಿಕ್ಷಣ, ಆರೋಗ್ಯ, ಸಾರಿಗೆ ಮತ್ತು ಉಳಿತಾಯಕ್ಕೆ ಎಷ್ಟು ಇಡುತ್ತೀರಿ ಎಂದು ನೀಡಿ."
+    :S.lang==="hi"?"पहले अपनी मासिक आय भरें, फिर भोजन, घर, शिक्षा, स्वास्थ्य, यात्रा और बचत के लिए कितना रखेंगे, यह भरें।"
+    :"First enter your monthly income, then how much you will keep for food, household, education, health, transport and savings.";
   var left=income-total;
   if(S.lang==="kn")return "ಬಜೆಟ್ ಯೋಜನೆ: ತಿಂಗಳ ಆದಾಯ "+rs(income)+", ಒಟ್ಟು ಯೋಜನೆ "+rs(total)+", ಯೋಜನೆಯ ನಂತರ ಉಳಿದದ್ದು "+rs(left)+". "+(left<0?"ನಿಮ್ಮ ಯೋಜನೆ ಆದಾಯಕ್ಕಿಂತ "+rs(-left)+" ಹೆಚ್ಚು. ಕೆಲವು ವರ್ಗಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.":"ಒಳ್ಳೆಯದು, ನಿಮ್ಮ ಯೋಜನೆ ಆದಾಯಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ಉಳಿದ ಹಣವನ್ನು ಉಳಿತಾಯಕ್ಕೆ ಸೇರಿಸಿ.");
   if(S.lang==="hi")return "बजट योजना: मासिक आय "+rs(income)+", कुल योजना "+rs(total)+", योजना के बाद बचा "+rs(left)+"। "+(left<0?"आपकी योजना आय से "+rs(-left)+" ज़्यादा है। कुछ श्रेणियाँ कम करें।":"अच्छा है, आपकी योजना आय में समा जाती है। बचा पैसा बचत में जोड़ें।");
@@ -1488,6 +1492,7 @@ function budgetSummaryText(income,cats){
 }
 function budgetOutHTML(income,cats){
   var total=0;CATS.forEach(function(c){total+=cats[c]||0;});
+  if(income<=0&&total<=0)return '<div class="okbox">Enter your monthly income and amounts for each need above, then tap <b>Calculate plan</b>. Your saved budget stays on this device.</div><p>'+listenBtn(budgetSummaryText(income,cats),S.lang)+'</p>';
   var left=income-total,max=Math.max.apply(null,CATS.map(function(c){return cats[c]||0;}).concat([1]));
   var bars=CATS.filter(function(c){return cats[c]>0;}).map(function(c){
     return '<div class="barrow"><span>'+c+'</span><div class="bar"><i style="width:'+Math.round(cats[c]/max*100)+'%"></i></div><span class="amt">'+rs(cats[c])+'</span></div>';
@@ -1742,7 +1747,7 @@ function render(){
     /* Every screen's main question is spoken aloud when it opens. */
     speak(screenQ(cur),S.lang);
   };});
-  bindMic();bindDemo();bindModule();
+  bindMic();bindModule();
   if(cur==="mitra"){renderChat();
     if(S.ctx&&S.ctx.awaiting&&voiceState==="idle")answerReady=true;
     updateAnswerBar(voiceState);}
@@ -1777,7 +1782,7 @@ function bindModule(){
   document.querySelectorAll("[data-delrec]").forEach(function(b){b.onclick=function(){S.records.splice(+b.dataset.delrec,1);save();render();};});
   function readBudget(){var cats={};CATS.forEach(function(c){cats[c]=+$("bc_"+c).value||0;});return{income:+$("budIncome").value||0,cats:cats};}
   var cb=$("calcBudget");if(cb)cb.onclick=function(){var b=readBudget();$("budgetOut").innerHTML=budgetOutHTML(b.income,b.cats);speak(budgetSummaryText(b.income,b.cats),S.lang);};
-  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved in this browser.</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
+  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved on this device.</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
   var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML();speak(loanSummaryText(),S.lang);};
   var sl=$("saveLoan");if(sl)sl.onclick=function(){
     var A=readLoan("a"),B=readLoan("b");
