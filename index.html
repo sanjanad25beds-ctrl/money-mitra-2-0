@@ -155,9 +155,9 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 <h1>💚 Money Mitra 2.0</h1>
 <p class="tag" id="tagline">Your money friend — talk, plan and stay safe.</p>
 <div class="langrow" role="group" aria-label="Language">
-<button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
+<button data-langmode="auto" id="langAutoBtn" aria-pressed="true">🌐 Auto</button><button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
 <button id="voiceToggle" class="voicetgl on" aria-pressed="true">🔊 Voice: On</button>
-<span class="small" style="opacity:.9">🌐 Speak or type in ಕನ್ನಡ, English or हिन्दी — Mitra detects your language and replies in it. Buttons still work.</span>
+<span class="small" style="opacity:.9">🌐 Auto listens in ಕನ್ನಡ first, then follows the language you speak — ಕನ್ನಡ, English or हिन्दी. Tap a language to lock it.</span>
 </div>
 <div class="voicerow">
 <button id="knVoiceTest" type="button">🔊 ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ · Test Kannada voice</button>
@@ -202,13 +202,55 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 "use strict";
 /* State persists only in this visitor's browser (localStorage), as labelled. */
 var LS="moneyMitraVoiceDemo.v1";
-var S={lang:"en",records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
+var S={lang:"en",langMode:"auto",lastSpokenLang:null,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];/* Earlier versions could seed sample household figures; remove those so only the visitor's own entries remain. */if(p.demo){S.records=S.records.filter(function(r){return !/^Demo/.test(r.note||"");});S.goals=S.goals.filter(function(g){return !/\(demo\)$/i.test(g.name||"");});S.budget={income:0,cats:{}};S.ctx={};}}}catch(e){}
+if(S.langMode!=="manual")S.langMode="auto";
+if(["kn","en","hi"].indexOf(S.lastSpokenLang)<0)S.lastSpokenLang=null;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
 var SPEECH={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
+/* ---- Recognition language strategy (the Kannada fix) ----
+   Root cause of "English works, Kannada does not": recognition used
+   to start in SPEECH[S.lang], and S.lang defaults to English, so
+   Kannada speech was transcribed by an en-IN recogniser and garbled
+   BEFORE language detection ever saw it — detection after the fact
+   cannot recover mis-transcribed Kannada. There is no custom ASR
+   dataset or trained model here; this is the browser Web Speech API.
+   Fix: in Auto mode (the default) recognition starts in kn-IN —
+   the Kannada recogniser copes with common English loanwords and
+   Kanglish far better than en-IN copes with Kannada — and after
+   each clearly detected transcript, that language is used for the
+   next turn. Tapping ಕನ್ನಡ/English/हिन्दी locks that language
+   (manual) and is respected. A user who last spoke Kannada is
+   never forced back onto en-IN recognition. */
+function recognitionLangFor(){
+  if(S.langMode==="manual")return SPEECH[S.lang]||"kn-IN";
+  return SPEECH[S.lastSpokenLang]||"kn-IN";
+}
+function setManualLanguage(lang){
+  S.lang=lang;S.langMode="manual";S.lastSpokenLang=lang;save();
+}
+function setAutoLanguage(){
+  /* Auto starts listening in Kannada again, then follows the user. */
+  S.langMode="auto";S.lastSpokenLang=null;save();
+}
+/* Unicode-safe transcript handling: NFC-normalise (Kannada vowel
+   signs / conjuncts can arrive decomposed), drop zero-width space
+   and BOM, collapse whitespace. Kannada script itself is preserved
+   exactly; punctuation is only stripped in intentText(), the copy
+   used for intent matching, never in what the user sees. */
+function normalizeTranscript(text){
+  return String(text==null?"":text).normalize("NFC")
+    .replace(/[\u200b\ufeff]/g,"").replace(/\s+/g," ")
+    .replace(/\s+([,.!?।])/g,"$1").trim();
+}
+function intentText(text){
+  return normalizeTranscript(text).toLowerCase()
+    .replace(/[.,!?;:"'\u201c\u201d\u2018\u2019()\[\]{}।॥]/g," ")
+    .replace(/\s+/g," ").trim();
+}
 var T={
 en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
 kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ಮೋಸ ಸೇಫ್ಟಿ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ — ಮಾತಾಡಿ, ಪ್ಲಾನ್ ಮಾಡಿ, ಸೇಫ್ ಆಗಿರಿ.",talk:"ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ, ಮಾತಾಡಿ",listening:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಹೇಳಿ",processing:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ನಿಲ್ಲಿಸೋಕೆ ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್",speakAnswer:"ಉತ್ತರ ಮಾತಲ್ಲೇ ಹೇಳಿ",listeningAnswer:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಉತ್ತರ ಹೇಳಿ",startingAnswer:"ಮೈಕ್ ಶುರು ಆಗ್ತಿದೆ… ಕೇಳಿದ್ರೆ Allow ಒತ್ತಿ",mitraAsking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ಆಮೇಲೆ ನಿಮ್ಮ ಸರದಿ",thinkingAnswer:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",answerByVoice:"ಮಾತಲ್ಲೇ ಉತ್ತರ ಕೊಡಿ — ಬರೆಯೋದು ಬೇಡ",tapAnswer:"ಹಸಿರು ಬಟನ್ ಒತ್ತಿ ಮಾತಾಡಿ. ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ ಮೇಲೆ, ನಿಮ್ಮ ಉತ್ತರನ ತಾವೇ ಕೇಳಿಸ್ಕೊಳ್ತಾರೆ.",yourTurn:"ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ — ಉತ್ತರ ಹೇಳಿ",voiceFailedHint:"ವಾಯ್ಸ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ — ಮತ್ತೆ ಬಟನ್ ಒತ್ತಿ ಪ್ರಯತ್ನ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ."},
@@ -1360,7 +1402,7 @@ function micError(kind){
   else if(kind==="audio-capture")
     msg="No microphone was found, or another app is using it. Close other apps using the mic (calls, recorder), then tap the mic again.";
   else if(kind==="language-not-supported")
-    msg="This phone's speech service does not support the selected voice language. Try English, or install the Kannada/Hindi voice pack in phone Settings → Language / Speech. You can also type your question.";
+    msg="This phone's speech service does not support the listening language (ಕನ್ನಡ in Auto mode), so Mitra will not guess your Kannada with an English recogniser — that is what garbles it. Install the Kannada speech/voice pack in phone Settings → Language / Speech, or tap English above if you want to speak English. You can also type your question in ಕನ್ನಡ, English or हिन्दी.";
   else if(kind==="no-speech")
     msg="I could not hear anything. Tap the mic and speak close to the phone, in ಕನ್ನಡ, English or हिन्दी — Mitra detects the language from your voice.";
   else if(kind==="start-timeout")
@@ -1382,7 +1424,7 @@ function micError(kind){
   var head=$("answerPrompt");if(head)head.textContent=t("answerByVoice");
 }
 function submitHeard(q){
-  q=(q||"").trim();
+  q=normalizeTranscript(q);
   if(!q||recogAnswered)return;
   recogAnswered=true;
   clearRecogTimers();
@@ -1392,10 +1434,25 @@ function submitHeard(q){
   if(recogTarget){var ft=recogTarget;recogTarget=null;handleFieldHeard(ft,q);return;}
   askMitra(q,true);
 }
+/* Pick the alternative that actually carries the script we are
+   listening for: in kn-IN, an alternative containing Kannada script
+   beats a romanised guess; same for Devanagari in hi-IN. */
+function bestAlternative(res,recogLang){
+  var best=res[0];
+  for(var i=1;i<res.length;i++){
+    var alt=res[i];
+    if(recogLang==="kn-IN"&&/[ಀ-೿]/.test(alt.transcript)&&!/[ಀ-೿]/.test(best.transcript))best=alt;
+    else if(recogLang==="hi-IN"&&/[ऀ-ॿ]/.test(alt.transcript)&&!/[ऀ-ॿ]/.test(best.transcript))best=alt;
+  }
+  return best?best.transcript:"";
+}
 function beginRecognition(langOverride){
   var Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
   var r=new Ctor();recog=r;
-  r.lang=langOverride||SPEECH[S.lang];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  /* Auto: kn-IN first, then the language last clearly spoken.
+     Manual: the locked language. Never default to en-IN. */
+  r.lang=langOverride||recognitionLangFor();
+  r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
   interimText="";finalText="";recogAnswered=false;recogErrored=false;
   r.onstart=function(){
     if(recogStartTimer){clearTimeout(recogStartTimer);recogStartTimer=null;}
@@ -1413,8 +1470,9 @@ function beginRecognition(langOverride){
   r.onresult=function(ev){
     var interim="";
     for(var i=ev.resultIndex;i<ev.results.length;i++){
-      if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript;
-      else interim+=ev.results[i][0].transcript;
+      var heardAlt=bestAlternative(ev.results[i],r.lang);
+      if(ev.results[i].isFinal)finalText=normalizeTranscript(finalText+" "+heardAlt);
+      else interim=normalizeTranscript(interim+" "+heardAlt);
     }
     interimText=interim||finalText;
     var tr=$("transcript");if(tr)tr.textContent="🎧 "+interimText;
@@ -1435,16 +1493,12 @@ function beginRecognition(langOverride){
     if((kind==="aborted"||kind==="not-allowed")&&!recogRetried){
       recogRetried=true;
       setVoiceState("starting","Microphone allowed — starting again, get ready to speak…");
-      setTimeout(function(){if(voiceState==="starting")beginRecognition(langOverride);},450);
+      setTimeout(function(){if(voiceState==="starting")beginRecognition(r.lang);},450);
       return;
     }
-    /* Selected language missing on this phone: fall back to Indian English once. */
-    if(kind==="language-not-supported"&&!recogRetried&&r.lang!=="en-IN"){
-      recogRetried=true;
-      setVoiceState("starting","Trying English voice input…");
-      setTimeout(function(){if(voiceState==="starting")beginRecognition("en-IN");},300);
-      return;
-    }
+    /* Listening language missing on this phone: do NOT silently
+       retry in en-IN — an English recogniser garbling Kannada is
+       the original bug. Show the install guidance instead. */
     micError(kind);
   };
   r.onend=function(){
@@ -1461,7 +1515,7 @@ function beginRecognition(langOverride){
   try{r.start();}
   catch(err){
     if(recog===r)recog=null;
-    if(!recogRetried){recogRetried=true;setTimeout(function(){beginRecognition(langOverride);},450);}
+    if(!recogRetried){recogRetried=true;setTimeout(function(){beginRecognition(r.lang);},450);}
     else micError("start-timeout");
     return;
   }
@@ -1797,6 +1851,7 @@ function cleanSpokenText(field,heard){
   return t;
 }
 function handleFieldHeard(ft,heard){
+  heard=normalizeTranscript(heard);
   resetFieldMic(ft);
   setVoiceState("idle");
   var statusEl=ft.statusEl;
@@ -1886,15 +1941,15 @@ function handleFieldHeard(ft,heard){
    only 1 for English, so "nanage loan beku" stays Kannada and
    "mujhe loan chahiye" stays Hindi. */
 var LANG_WORDS={
-kn:{nanna:2,nanage:2,nanu:2,naanu:2,namma:2,neevu:2,nimma:2,nimage:2,avaru:2,hege:2,hegide:2,eshtu:2,enu:2,yaake:2,yavaga:2,elli:2,yaaru:2,beku:2,beda:2,illa:2,ide:2,idhe:2,madbeku:2,maadbeku:2,madi:2,maadi:2,madthini:2,helu:2,heli:2,helthira:2,sambala:2,aadaya:2,adaya:2,kharchu:2,ulitaya:2,ulisbeku:2,ulisi:2,ulisthini:2,sala:2,tingalu:2,tingala:2,thingalu:2,varsha:2,duddu:2,hana:2,namaskara:2,dhanyavada:2,swalpa:2,tumba:2,chennagi:2,mattu:2,aadre:2,alli:2,inda:2,geleyare:2,houdu:2,illaandre:2,kodthira:2,baruthe:2,aguthe:2,agbeku:2,hodre:2,shulka:2,munpavati:2,varakke:2,dinakke:2,tingalige:2,nantara:2,moratorium:1},
+kn:{nanna:2,nanage:2,nanu:2,naanu:2,namma:2,neevu:2,nimma:2,nimage:2,avaru:2,hege:2,hegide:2,eshtu:2,enu:2,yaake:2,yavaga:2,elli:2,yaaru:2,beku:2,beda:2,illa:2,ide:2,idhe:2,madbeku:2,maadbeku:2,madi:2,maadi:2,madthini:2,helu:2,heli:2,helthira:2,sambala:2,aadaya:2,adaya:2,kharchu:2,ulitaya:2,ulisbeku:2,ulisi:2,ulisthini:2,sala:2,tingalu:2,tingala:2,thingalu:2,varsha:2,duddu:2,hana:2,namaskara:2,dhanyavada:2,swalpa:2,tumba:2,chennagi:2,mattu:2,aadre:2,alli:2,inda:2,geleyare:2,houdu:2,illaandre:2,kodthira:2,baruthe:2,aguthe:2,agbeku:2,hodre:2,shulka:2,munpavati:2,varakke:2,dinakke:2,tingalige:2,nantara:2,moratorium:1,sahaya:2,aarogya:2,arogya:2,jwara:2,jvara:2,hegiddiri:2,hegiddira:2,hegiddiya:2,chennagiddini:2,chennagiddira:2,husharilla:2,hushaarilla:2,novu:2,bejaru:2,hogbeku:2,barbeku:2,kelthiddare:2,mosa:2,yojane:2,karchu:2,dayavittu:2,barthini:2,siguthe:2,sigutha:2,beka:2,idiya:2,iddira:2,maadthira:2,mahiti:2,vime:2,kantu:2,sambal:2,adaya:2,ulisbeku:2,ulisthini:2,chennagide:2},
 hi:{mera:2,meri:2,mere:2,mujhe:2,mujhko:2,aap:2,aapka:2,aapki:2,tum:2,kaise:2,kitna:2,kitni:2,kitne:2,kya:2,kyun:2,kyon:2,kab:2,kahan:2,kaun:2,chahiye:2,hai:1,hain:1,nahi:2,nahin:2,karna:2,karo:2,karunga:2,karungi:2,batao:2,bataiye:2,aamdani:2,amdani:2,tankha:2,tankhwah:2,kharcha:2,kharch:2,bachat:2,bachana:2,karz:2,udhar:2,mahina:2,mahine:2,mahino:2,saal:2,yojana:2,sarkari:2,madad:2,kripya:2,dhanyavaad:2,shukriya:2,rupaye:1,paisa:1,paise:1,ka:1,ki:1,ke:1,mein:1,se:1,ko:1,ne:1,par:1,bhi:1,aur:1,lekin:2,agar:2,toh:1,chahte:2,chahata:2,chahta:2,chahti:2,milta:2,milti:2,milega:2,shulk:2,saptahik:2,rozana:2,baad:2,hafte:2,moratorium:1},
-en:{my:2,mine:2,i:2,me:2,we:2,you:2,your:2,how:2,much:2,many:2,what:2,when:2,where:2,why:2,which:2,can:2,could:2,should:2,would:2,please:2,tell:2,help:2,want:2,need:2,save:1,saving:1,savings:1,spend:1,spending:1,earn:1,earning:1,monthly:2,month:1,every:1,hello:2,thanks:2,thank:2,government:1,schemes:1,scheme:1,income:1,salary:1,loan:1,borrow:1,bank:1,account:1,interest:1,rate:1,years:1,year:1,money:1,budget:1,expenses:1,expense:1,is:1,are:1,the:1,and:1,family:1,household:1,fee:1,fees:1,charges:1,moratorium:1,prepayment:1,prepay:1,weekly:1,daily:1,grace:1}};
+en:{my:2,mine:2,i:2,me:2,we:2,you:2,your:2,how:2,much:2,many:2,what:2,when:2,where:2,why:2,which:2,can:2,could:2,should:2,would:2,please:2,tell:2,help:2,want:2,need:2,save:1,saving:1,savings:1,spend:1,spending:1,earn:1,earning:1,monthly:2,month:1,every:1,hello:2,thanks:2,thank:2,government:1,schemes:1,scheme:1,income:1,salary:1,loan:1,borrow:1,bank:1,account:1,interest:1,rate:1,years:1,year:1,money:1,budget:1,expenses:1,expense:1,is:1,are:1,the:1,and:1,family:1,household:1,fee:1,fees:1,charges:1,moratorium:1,prepayment:1,prepay:1,weekly:1,daily:1,grace:1,have:2,feeling:1,sick:1,doctor:1}};
 var NUMBER_WORDS={one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,eleven:1,twelve:1,thirteen:1,fourteen:1,fifteen:1,sixteen:1,seventeen:1,eighteen:1,nineteen:1,twenty:1,thirty:1,forty:1,fifty:1,sixty:1,seventy:1,eighty:1,ninety:1,hundred:1,thousand:1,lakh:1,lac:1,crore:1,
 ondu:1,eradu:1,mooru:1,naalku:1,aidu:1,aaru:1,elu:1,entu:1,ombattu:1,hatthu:1,hannondu:1,hanneradu:1,ippattu:1,moovattu:1,nalavattu:1,aivattu:1,aravattu:1,eppattu:1,embattu:1,tombattu:1,nooru:1,savira:1,laksha:1,
 ek:1,do:1,teen:1,chaar:1,char:1,paanch:1,panch:1,chhe:1,chhah:1,saat:1,aath:1,nau:1,dus:1,das:1,gyarah:1,barah:1,pandrah:1,bees:1,pachchees:1,pachis:1,tees:1,paintees:1,chalis:1,paintalis:1,pachas:1,pachpan:1,saath:1,sattar:1,assi:1,nabbe:1,sau:1,hazar:1,
 rupees:1,rupee:1,rs:1,percent:1};
 function detectLanguage(text){
-  var raw=String(text||"");
+  var raw=normalizeTranscript(text);
   var knLetters=(raw.match(/[ಀ-೿]/g)||[]).filter(function(c){return !/[೦-೯]/.test(c);}).length;
   var hiLetters=(raw.match(/[ऀ-ॿ]/g)||[]).filter(function(c){return !/[०-९]/.test(c);}).length;
   var tokens=raw.toLowerCase().match(/[a-z]+/g)||[];
@@ -1937,10 +1992,19 @@ hi:"🌐 भाषा पहचानी गई: हिन्दी — मि�
    Unclear input changes nothing, so a manual choice stands. */
 function applyAutoLanguage(text){
   var d=detectLanguage(text);
-  if(d.confident&&d.lang!==S.lang){
-    S.lang=d.lang;save();
-    render(); /* selector, tabs and screen re-render in the new language; chat history is kept */
+  if(d.confident){
+    var manualBefore=S.langMode==="manual"?S.lang:null;
+    /* Next recognition turn listens in this language. */
+    S.lastSpokenLang=d.lang;
+    if(manualBefore&&d.lang!==manualBefore)
+      S.langMode="auto"; /* user clearly switched language: follow them, never force the old manual language (e.g. en-IN) on a Kannada speaker */
+    if(d.lang!==S.lang){
+      S.lang=d.lang;save();
+      render(); /* selector, tabs and screen re-render in the new language; chat history is kept */
+    }else save();
   }
+  /* Unclear/bare-number input: lastSpokenLang is kept, so the next
+     listen stays in the language the user has been speaking. */
   return d;
 }
 /* Speech recognition in Kannada/Hindi may return native digits
@@ -2001,9 +2065,9 @@ function parseMonths(text){
    actually mentioned. Rate (%) and duration (months/years) numbers
    are never taken as amounts. */
 var FACT_KEYWORDS=[
-["income",/\b(income|earn|earns|earning|earnings|salary|wages?|aamdani|amdani|tankha|aadaya|sambala)\b|(ಆದಾಯ|ಸಂಬಳ|ಗಳಿಕೆ|ಗಳಿಸ|आय|वेतन|कमाई|कमाता|कमाती|कमाते|मिलती|मिलता)/gi],
-["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|kharcha|kharch|kharchu)\b|(ಖರ್ಚು|खर्च)/gi],
-["saveTarget",/\b(save|saves|saving|savings|bachat|bachana|ulitaya|ulisbeku|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
+["income",/\b(income|earn|earns|earning|earnings|salary|wages?|aamdani|amdani|tankha|aadaya|adaya|sambala|sambal)\b|(ಆದಾಯ|ಸಂಬಳ|ಗಳಿಕೆ|ಗಳಿಸ|ಬರುತ್ತದೆ|ಬರುತ್ತೆ|आय|वेतन|कमाई|कमाता|कमाती|कमाते|मिलती|मिलता)/gi],
+["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|kharcha|kharch|kharchu|karchu)\b|(ಖರ್ಚು|खर्च)/gi],
+["saveTarget",/\b(save|saves|saving|savings|bachat|bachana|ulitaya|ulithaya|ulisbeku|ulisi|ulisthini|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
 ["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar|sala)\b|(ಸಾಲ|ऋण|कर्ज़|कर्ज|उधार|लोन)/gi]];
 function findAmounts(text){
   var out=[],m;
@@ -2315,16 +2379,77 @@ function loanExtraAck(lang,ex){
   return (lang==="kn"?"ಸರಿ, ಬರೆದಿಟ್ಟಿದ್ದೀನಿ. ":lang==="hi"?"ठीक है, नोट किया: ":"Noted: ")+bits.join(", ")+". ";
 }
 function mitraReply(text){
-  text=normalizeDigits(text);
-  var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase();
+  text=normalizeDigits(normalizeTranscript(text));
+  var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase(),si=intentText(text);
   var extras=parseLoanExtras(text);
   var f=extractFacts(extras.maskedText);
   if(!f.captured.length&&!f.unassigned.length){
     var bn=bareNumber(text);
     if(bn!==null)f.unassigned=[bn];
   }
-  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|धोखा|ठग/.test(s)){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.scam};}
-  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)&&!f.captured.length){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.schemes};}
+  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|ಮೋಸ|ಧೋಖಾ|धोखा|ठग/.test(s)||/\b(mosa|thagalu)\b/.test(si)){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.scam};}
+  if((/scheme|yojana|ಯೋಜನೆ|ಯೋಜನೆಗಳು|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)||/\b(yojane|sarkari yojane)\b/.test(si))&&!f.captured.length){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.schemes};}
+  /* ---- Natural conversation: greeting, wellbeing, help, thanks,
+     health worries — Kannada script, romanised Kannada and Kanglish
+     (Kannada-English mixed), understood by meaning, answered in
+     natural spoken Kannada. Only when no money figures were said,
+     so "ನಮಸ್ಕಾರ, ನನ್ನ ಆದಾಯ 20000" still captures the income. ---- */
+  var noFigures=!f.captured.length&&!f.unassigned.length;
+  if(c.awaiting==="healthCare"&&noFigures&&
+     /(ಹೌದು|ಸರಿ|ಆಯ್ತು|houdu|sari|aaytu|\byes\b|\bok\b|ठीक)/.test(si)){
+    c.awaiting="income";
+    return{lang:lang,text:lang==="kn"
+      ?"ಸರಿ, ಮೊದಲು ವಿಶ್ರಾಂತಿ ತಗೊಳ್ಳಿ, ಹುಷಾರಾಗಿ. ಹಣದ ಕಡೆ, ಇಂತಹ ತುರ್ತು ಖರ್ಚಿಗೆ ಅಂತ ಸ್ವಲ್ಪ ಹಣ ಬೇರೆ ಇಟ್ಟಿರೋದು ತುಂಬಾ ಸಹಾಯ ಮಾಡುತ್ತೆ. ನೀವು ಚೆನ್ನಾದ ಮೇಲೆ, ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಆದಾಯ ಬರುತ್ತೆ ಅಂತ ಹೇಳಿ. ತುರ್ತು ಹಣಕ್ಕೆ ಎಷ್ಟು ಉಳಿಸಬಹುದು ಅಂತ ಪ್ಲಾನ್ ಮಾಡೋಣ."
+      :lang==="hi"
+      ?"ठीक है, पहले आराम कीजिए और अपना ध्यान रखिए। पैसे की तरफ, ऐसे आपातकालीन खर्च के लिए थोड़ी रकम अलग रखना बहुत मदद करता है। ठीक होने पर अपनी मासिक आय बताइए, आपातकालीन बचत की योजना बनाएँगे।"
+      :"Good, please rest and take care first. On the money side, keeping a small emergency amount aside helps a lot in times like this. When you feel better, tell me your monthly income and we will plan that emergency saving together."};
+  }
+  var healthQ=/(ಜ್ವರ|ಆರೋಗ್ಯ|ಹುಷಾರಿಲ್ಲ|ನೋವು|ಕಾಯಿಲೆ|ಆಸ್ಪತ್ರೆ|ಔಷಧಿ|बुखार|तबीयत|बीमार|दर्द)/.test(s)||
+    /\b(fever|jwara|jvara|aarogya|arogya|husharilla|hushaarilla|novu|sick|unwell)\b/.test(si);
+  if(healthQ&&noFigures){
+    c.awaiting="healthCare";c.pendingAmount=null;
+    var wantsInfo=/(ಮಾಹಿತಿ|mahiti|information|info|जानकारी)/.test(si)&&
+      !/(ಜ್ವರ|ಹುಷಾರಿಲ್ಲ|ನೋವು|बुखार|बीमार)/.test(s)&&!/\b(fever|jwara|husharilla|sick)\b/.test(si);
+    if(lang==="kn")return{lang:lang,text:wantsInfo
+      ?"ಆರೋಗ್ಯದ ಬಗ್ಗೆ ಹೇಳ್ತೀನಿ. ಚಿಕ್ಕ ಕಾಯಿಲೆಗೆ ಮೊದಲು ಹತ್ತಿರದ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ ಅಥವಾ ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರಕ್ಕೆ ಹೋಗಿ, ಅಲ್ಲಿ ಕಡಿಮೆ ಖರ್ಚಲ್ಲಿ ಚಿಕಿತ್ಸೆ ಸಿಗುತ್ತೆ. ಹಣದ ಕಡೆ, ತುರ್ತು ಖರ್ಚಿಗೆ ಅಂತ ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಲ್ಪ ಹಣ ಬೇರೆ ಇಡಿ. ಸರ್ಕಾರಿ ಯೋಜನೆ ಪೇಜ್‌ನಲ್ಲಿ ವಿಮೆ ಯೋಜನೆಗಳು ನೋಡಿ, ಬ್ಯಾಂಕಲ್ಲಿ ಆರೋಗ್ಯ ವಿಮೆ ಮತ್ತು ಆಯುಷ್ಮಾನ್ ಕಾರ್ಡ್ ಬಗ್ಗೆ ಕೇಳಿ — ನಿಮಗೆ ಸಿಗುತ್ತಾ ಅಂತ ಅವರೇ ಹೇಳ್ತಾರೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿದ್ರೆ, ತುರ್ತು ಹಣಕ್ಕೆ ಎಷ್ಟು ಉಳಿಸಬಹುದು ಅಂತ ಪ್ಲಾನ್ ಮಾಡಿಕೊಡ್ತೀನಿ."
+      :"ಅಯ್ಯೋ, ಹುಷಾರಿಲ್ಲ ಅಂದ್ರೆ ಮೊದಲು ವಿಶ್ರಾಂತಿ ತಗೊಳ್ಳಿ. ನೀರು ಜಾಸ್ತಿ ಕುಡಿಯಿರಿ. ಇದು ಯಾವ ಕಾಯಿಲೆ ಅಂತ ನಾನು ಹೇಳೋಕೆ ಆಗಲ್ಲ — ಜ್ವರ ಜಾಸ್ತಿ ಆದ್ರೆ, ಕಡಿಮೆ ಆಗದೆ ಇದ್ರೆ, ಇಲ್ಲಾಂದ್ರೆ ಉಸಿರಾಟಕ್ಕೆ ಕಷ್ಟ ಆದ್ರೆ ತಕ್ಷಣ ಹತ್ತಿರದ ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆ ಅಥವಾ ಡಾಕ್ಟರ್ ಹತ್ರ ಹೋಗಿ. ಹಣದ ಚಿಂತೆ ಬೇಡ ಮೊದಲು: ಸರ್ಕಾರಿ ಆಸ್ಪತ್ರೆಯಲ್ಲಿ ಖರ್ಚು ಕಡಿಮೆ. ಆಮೇಲೆ, ಇಂತಹ ತುರ್ತು ಖರ್ಚಿಗೆ ಅಂತ ಸ್ವಲ್ಪ ಹಣ ಬೇರೆ ಇಡೋ ಪ್ಲಾನ್ ಮಾಡೋಣ, ಸರ್ಕಾರಿ ಯೋಜನೆ ಪೇಜ್‌ನಲ್ಲಿ ವಿಮೆ ಯೋಜನೆಗಳೂ ನೋಡಬಹುದು. ಈಗ ಸ್ವಲ್ಪ ವಿಶ್ರಾಂತಿ ತಗೋತೀರಾ?"};
+    if(lang==="hi")return{lang:lang,text:
+      "तबीयत ठीक नहीं है तो पहले आराम कीजिए और पानी पीजिए। यह कौन सी बीमारी है, यह मैं नहीं बता सकता — बुखार ज़्यादा हो, कम न हो, या साँस में तकलीफ़ हो तो तुरंत नज़दीकी सरकारी अस्पताल या डॉक्टर के पास जाइए। पैसे की चिंता बाद में: सरकारी अस्पताल में खर्च कम होता है। फिर ऐसे आपातकालीन खर्च के लिए थोड़ी बचत अलग रखने की योजना बनाएँगे, और सरकारी योजनाएँ भाग में बीमा योजनाएँ भी देख सकते हैं। अभी थोड़ा आराम करेंगे?"};
+    return{lang:lang,text:
+      "I am sorry you are unwell — please rest and drink plenty of water first. I cannot say what illness this is; if the fever is high, does not come down, or breathing feels difficult, please go to the nearest government hospital or doctor straight away. Do not worry about money first: treatment at a government hospital costs much less. Afterwards we can plan a small emergency fund for times like this, and you can also check the insurance schemes in the Govt Schemes module. Will you rest a little now?"};
+  }
+  if(noFigures&&/(ಹೇಗಿದ್ದೀರಿ|ಹೇಗಿದ್ದೀರಾ|ಹೇಗಿದ್ದೀಯಾ|ಹೇಗಿದೆ)/.test(s)||
+     noFigures&&/\b(hegiddiri|hegiddira|hegiddiya|how are you)\b/.test(si)){
+    c.awaiting=null;
+    return{lang:lang,text:lang==="kn"
+      ?"ನಮಸ್ಕಾರ! ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಧನ್ಯವಾದ. ನೀವು ಹೇಗಿದ್ದೀರಾ? ಹಣದ ವಿಷಯದಲ್ಲಿ ಏನಾದ್ರೂ ಸಹಾಯ ಬೇಕಾ — ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲದ ಕಂತು, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಇಲ್ಲಾಂದ್ರೆ ಮೋಸ ಸೇಫ್ಟಿ?"
+      :lang==="hi"
+      ?"नमस्ते! मैं ठीक हूँ, धन्यवाद। आप कैसे हैं? पैसे के बारे में कोई मदद चाहिए — बचत, बजट, ऋण की किस्त, सरकारी योजना या धोखाधड़ी सुरक्षा?"
+      :"Hello! I am doing well, thank you. How are you? Would you like help with money — savings, budget, a loan instalment, government schemes, or scam safety?"};
+  }
+  if(noFigures&&/(ನಮಸ್ಕಾರ|ಹಲೋ|नमस्ते|नमस्कार)/.test(s)||
+     noFigures&&/\b(namaskara|namaste|hello|hi|hey)\b/.test(si)){
+    c.awaiting=null;return{lang:lang,text:r.hello};
+  }
+  if(noFigures&&(/(ಸಹಾಯ|मदद)/.test(s)||/\b(sahaya|madad|help)\b/.test(si)||/what can you/.test(si))){
+    c.awaiting=null;return{lang:lang,text:r.help};
+  }
+  if(noFigures&&(/(ಧನ್ಯವಾದ|शुक्रिया|धन्यवाद)/.test(s)||/\b(dhanyavada|dhanyavaad|shukriya|thanks|thank you)\b/.test(si))){
+    c.awaiting=null;
+    return{lang:lang,text:lang==="kn"
+      ?"ಪರವಾಗಿಲ್ಲ, ಸಂತೋಷ ಆಯ್ತು! ಇನ್ನೇನಾದ್ರೂ ಬೇಕಿದ್ರೆ ಹೇಳಿ — ಉಳಿತಾಯ ಪ್ಲಾನ್, ಸಾಲದ ಕಂತು ಲೆಕ್ಕ, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಯಾವುದಾದ್ರೂ ಕೇಳಿ."
+      :lang==="hi"
+      ?"कोई बात नहीं, खुशी हुई! और कुछ चाहिए तो बताइए — बचत योजना, ऋण की किस्त, सरकारी योजना, कुछ भी पूछिए।"
+      :"You are welcome, glad to help! Ask me anything else — a savings plan, a loan instalment calculation, or government schemes."};
+  }
+  if(noFigures&&(/(ಹೋಗಿ ಬರ್ತೀನಿ|ಹೋಗಿ ಬರುತ್ತೇನೆ)/.test(s)||/\b(hogi barthini|bye|goodbye)\b/.test(si))){
+    c.awaiting=null;
+    return{lang:lang,text:lang==="kn"
+      ?"ಸರಿ, ಹೋಗಿ ಬನ್ನಿ! ಹುಷಾರಾಗಿ ಇರಿ. ಹಣದ ವಿಷಯದಲ್ಲಿ ಏನಾದ್ರೂ ಬೇಕಿದ್ರೆ ಮತ್ತೆ ಬನ್ನಿ, ನಾನು ಇಲ್ಲೇ ಇರ್ತೀನಿ."
+      :lang==="hi"
+      ?"ठीक है, फिर मिलेंगे! अपना ध्यान रखिए। पैसे के बारे में कुछ चाहिए तो फिर आइए।"
+      :"Goodbye, take care! Come back any time you need help with money."};
+  }
   /* Answer to "Is ₹X your income, spending, savings or a loan?" —
      the spoken reply may be just "income" / "ಉಳಿತಾಯ" / "बचत". */
   if(c.awaiting==="whatAmount"&&c.pendingAmount){
@@ -2437,15 +2562,15 @@ function mitraReply(text){
     return{lang:lang,text:r.gotIt(capturedParts.length?capturedParts:[(FACT_LABELS[lang]||FACT_LABELS.en)[c.expenses?"expenses":"saveTarget"]+" "+rs(c.expenses||c.saveTarget)])+r.askIncome};
   }
   if(f.hasSaveWord||f.hasIncomeWord||f.hasSpendWord){c.awaiting="income";return{lang:lang,text:r.askIncome};}
-  if(/budget|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();c.awaiting=null;return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
-  if(/^(hi|hello|namaste|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s)){c.awaiting=null;return{lang:lang,text:r.hello};}
-  if(/help|ಸಹಾಯ|मदद|what can you/.test(s)){c.awaiting=null;return{lang:lang,text:r.help};}
-  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)){c.awaiting=null;return{lang:lang,text:r.schemes};}
+  if(/budget|bajet|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();c.awaiting=null;return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
+  if(/^(hi|hello|namaste|namaskara|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s)){c.awaiting=null;return{lang:lang,text:r.hello};}
+  if(/help|sahaya|ಸಹಾಯ|मदद|what can you/.test(s)){c.awaiting=null;return{lang:lang,text:r.help};}
+  if(/scheme|yojana|yojane|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)){c.awaiting=null;return{lang:lang,text:r.schemes};}
   c.awaiting=null;
   return{lang:lang,text:r.fallback};
 }
 function askMitra(text,byVoice){
-  text=(text||"").trim();if(!text)return;
+  text=normalizeTranscript(text);if(!text)return;
   answerReady=false;
   /* Auto language detection first: a clear Kannada/English/Hindi
      message switches the app language before Mitra replies, so the
@@ -2505,7 +2630,7 @@ function micBlock(){
   '<div class="err" id="micErr" style="display:none"></div>'+
   '<p class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="stopSpeakBtn" style="display:none">⏹ '+esc(t("stop"))+'</button>'+
   '<button class="btn ghost" id="newConvBtn">↺ New conversation</button></p>'+
-  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in ಕನ್ನಡ, English or हिन्दी. Mitra detects your language from your voice and replies in the same language; the buttons at the top still work if you prefer to choose yourself. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. When Mitra asks a follow-up question, <b>just speak your answer</b> — listening starts by itself after the question, no typing needed. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
+  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in ಕನ್ನಡ, English or हिन्दी. In <b>Auto</b> mode Mitra listens in <b>ಕನ್ನಡ first</b>, then follows the language you speak and replies in it; tap ಕನ್ನಡ, English or हिन्दी at the top to lock one language instead. You can say everything in <b>one sentence</b>: “My income is 20000, I spend 12000, I want to save 5000” — Mitra makes the full plan at once. When Mitra asks a follow-up question, <b>just speak your answer</b> — listening starts by itself after the question, no typing needed. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
 }
 function bindMic(){
   var b=$("micBtn");if(b)b.onclick=startListening;
@@ -2863,6 +2988,9 @@ var VIEWS={home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,l
 function render(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){b.classList.toggle("on",b.dataset.lang===S.lang);});
+  var autoBtn=$("langAutoBtn");
+  if(autoBtn){autoBtn.classList.toggle("on",S.langMode==="auto");
+    autoBtn.setAttribute("aria-pressed",S.langMode==="auto"?"true":"false");}
   var vt=$("voiceToggle");
   if(vt){vt.textContent=S.voiceOn===false?t("voiceOff"):t("voiceOn");
     vt.classList.toggle("on",S.voiceOn!==false);
@@ -2977,10 +3105,15 @@ function bindModule(){
 }
 document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){
   b.onclick=function(){
-    stopAllVoice();S.lang=b.dataset.lang;save();render();
+    stopAllVoice();setManualLanguage(b.dataset.lang);render();
     speak(screenQ(cur),S.lang); /* hear the question in the new language */
   };
 });
+var langAutoBtnEl=$("langAutoBtn");
+if(langAutoBtnEl)langAutoBtnEl.onclick=function(){
+  stopAllVoice();setAutoLanguage();render();
+  speak(screenQ(cur),S.lang);
+};
 /* Every Listen / speaker button, on every screen and in results
    added later. Tapping it again stops the voice. */
 document.addEventListener("click",function(e){
