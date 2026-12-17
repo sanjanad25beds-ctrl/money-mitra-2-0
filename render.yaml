@@ -1,5 +1,7 @@
 # Money Mitra 2.0 — Render deployment (backend only; frontend is GitHub Pages)
-# NOTE: backend is Python/FastAPI (not Node.js) — runtime: python.
+# Free Edge neural voices by default: NO API key, NO billing needed.
+# Optional Google Cloud upgrade: set GOOGLE_SERVICE_ACCOUNT_JSON or
+# GOOGLE_TTS_API_KEY in Render environment to switch engine automatically.
 services:
   - type: web
     name: money-mitra-tts
@@ -9,11 +11,11 @@ services:
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
-      - key: GOOGLE_SERVICE_ACCOUNT_JSON
-        sync: false   # paste service-account JSON in Render dashboard only
-      - key: GOOGLE_TTS_API_KEY
-        sync: false   # alternative to service account; leave empty if using SA
       - key: ALLOWED_ORIGINS
         value: https://sanjanad25beds-ctrl.github.io
       - key: RATE_LIMIT_PER_MINUTE
         value: "30"
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: GOOGLE_TTS_API_KEY
+        sync: false
