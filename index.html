@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Money Mitra 2.0 — Voice Demo</title>
+<meta name="description" content="Voice-first financial inclusion for rural families: savings, budget, loan EMI, government schemes, scam safety and learning in Kannada, English and Hindi.">
+<style>
+:root{color-scheme:light;--navy:#0b2a4a;--navy2:#103a66;--green:#0e7a3d;--green2:#12a150;--bg:#f4f7f5;--card:#fff;--ink:#16232e;--mut:#5a6b76;--line:#dbe5dd;--amber:#b45309;--red:#b91c1c;--soft:#e8f4ec;--softblue:#e8eff7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 110px}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0d5c33);color:#fff;padding:20px 0 16px}
+header.top .wrap{padding-bottom:0}
+h1{margin:0;font-size:30px}
+.tag{opacity:.92;margin:4px 0 14px;font-size:16px}
+.langrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.langrow button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.langrow button.on{background:#fff;color:var(--navy);border-color:#fff}
+.banner{background:#fff7e6;border:1px solid #f0d9a8;color:#6b4e12;border-radius:12px;padding:10px 14px;margin:14px 0;font-size:15px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--navy)}
+nav.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+section.mod{display:none}section.mod.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(11,42,74,.06)}
+.card h2{margin:0 0 8px;font-size:23px;color:var(--navy)}
+.card h3{margin:14px 0 6px;font-size:18px;color:var(--navy)}
+.mut{color:var(--mut)} .small{font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--green);color:#fff;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none}
+.btn.navy{background:var(--navy)} .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn.red{background:var(--red)}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--softblue);border-radius:14px;padding:14px}
+.stat .n{font-size:26px;font-weight:900;color:var(--navy)}
+.stat .l{color:var(--mut);font-size:14px;font-weight:700}
+.modgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.modtile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:left;cursor:pointer;min-height:104px}
+.modtile .ic{font-size:30px;display:block;margin-bottom:6px}
+.modtile b{color:var(--navy);font-size:17px}.modtile span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.micwrap{text-align:center;padding:8px 0 4px}
+.mic{width:132px;height:132px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,var(--green2),var(--green) 65%);color:#fff;font-size:54px;cursor:pointer;box-shadow:0 8px 24px rgba(14,122,61,.35)}
+.mic.listening{background:radial-gradient(circle at 35% 30%,#e05252,var(--red) 65%);animation:pulse 1.1s infinite}
+.mic.speaking{background:radial-gradient(circle at 35% 30%,#2f6db3,var(--navy) 65%)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,28,28,.35)}70%{box-shadow:0 0 0 26px rgba(185,28,28,0)}100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}}
+@media (prefers-reduced-motion:reduce){.mic{animation:none}}
+.state{font-weight:800;color:var(--navy);font-size:19px;margin:12px 0 2px;min-height:28px}
+.transcript{background:var(--soft);border-radius:12px;padding:12px 14px;min-height:52px;text-align:left}
+.lastreply{background:var(--softblue);border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}
+.lastreply b{color:var(--navy);display:block;font-size:13px;margin-bottom:2px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:420px;overflow:auto}
+.bub{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap}
+.bub.user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.bub.mitra{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.bub .who{font-size:12px;font-weight:800;opacity:.75;display:block;margin-bottom:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 200px}
+label.f{display:block;font-weight:700;color:var(--navy);margin:10px 0 4px}
+input[type=number],input[type=text],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;text-align:left}
+.bar{height:16px;background:#e3ece5;border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:999px}
+.barrow{display:grid;grid-template-columns:110px 1fr 86px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.barrow .bar{height:14px}.barrow .amt{text-align:right;font-weight:800}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--navy)}td.num,th.num{text-align:right;font-weight:700}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800}
+.pill.ok{background:var(--soft);color:var(--green)} .pill.warn{background:#fff1d6;color:var(--amber)} .pill.bad{background:#fde3e3;color:var(--red)} .pill.info{background:var(--softblue);color:var(--navy)}
+a{color:var(--green);font-weight:700}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:36px;padding:6px 0}
+.err{background:#fdecec;border:1px solid #f3b8b8;color:#7a1414;border-radius:12px;padding:12px 14px;margin:12px 0}
+.okbox{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+footer{color:var(--mut);font-size:14px;margin:26px 0 0}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:20}
+.bottomnav button{min-height:58px;border:0;background:none;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 2px}
+.bottomnav button .ic{display:block;font-size:22px}
+.bottomnav button.on{color:var(--green)}
+@media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:40px}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>💚 Money Mitra 2.0</h1>
+<p class="tag" id="tagline">Your money friend — talk, plan and stay safe.</p>
+<div class="langrow" role="group" aria-label="Language">
+<button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
+<span class="small" style="opacity:.9">Voice language follows this choice.</span>
+</div>
+</div></header>
+<div class="wrap">
+<div class="banner"><b>Public voice-testing demo.</b> Your entries are saved only in <b>this browser on this device</b> (localStorage) — nothing is sent to a server and there is no account. Demo figures are fictional. Mitra never asks for OTP, PIN or password.</div>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<footer>Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+<script>
+"use strict";
+/* State persists only in this visitor's browser (localStorage), as labelled. */
+var LS="moneyMitraVoiceDemo.v1";
+var S={lang:"en",demo:false,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{}};
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+var SPEECH={en:"en-IN",kn:"kn-IN",hi:"hi-IN"};
+var T={
+en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra"},
+kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ವಂಚನೆ ಸುರಕ್ಷತೆ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ — ಮಾತನಾಡಿ, ಯೋಜಿಸಿ, ಸುರಕ್ಷಿತವಾಗಿರಿ.",talk:"ಮಿತ್ರರೊಂದಿಗೆ ಮಾತನಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ",listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ… ಈಗ ಮಾತನಾಡಿ",processing:"ಮಿತ್ರ ಯೋಚಿಸುತ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ… ಅಡ್ಡಿಪಡಿಸಲು ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ"},
+hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है"}};
+function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
+var MODS=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]];
+var cur="home";
+function summary(){var inc=0,exp=0;S.records.forEach(function(r){if(r.kind==="income")inc+=r.amount;else exp+=r.amount;});return{income:inc,expenses:exp,remaining:inc-exp};}
+
+/* ---- deterministic finance (never AI-invented) ---- */
+function loanCalc(P,ratePct,months,method,fee){
+  fee=fee||0;var emi,interest;
+  if(method==="flat"){interest=P*ratePct/100*months/12;emi=(P+interest)/months;}
+  else{var r=ratePct/1200;emi=r===0?P/months:P*r*Math.pow(1+r,months)/(Math.pow(1+r,months)-1);interest=emi*months-P;}
+  return{emi:emi,interest:interest,total:emi*months+fee,fee:fee};
+}
+
+/* ---- government schemes (verified 17 Dec 2026, official links) ---- */
+var SCHEMES=[
+{id:"pmjdy",name:"PMJDY — Jan Dhan bank account",one:{en:"A bank account with no minimum balance, for every adult who does not have one.",kn:"ಕನಿಷ್ಠ ಬಾಕಿ ಇಲ್ಲದ ಬ್ಯಾಂಕ್ ಖಾತೆ — ಖಾತೆ ಇಲ್ಲದ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ.",hi:"बिना न्यूनतम बैलेंस वाला बैंक खाता।"},benefit:"Zero-balance savings account, free RuPay debit card, accident insurance of ₹2 lakh on the RuPay card (accounts opened after 28 Aug 2018), overdraft up to ₹10,000 for eligible holders, and government money (DBT) paid straight into the account.",cost:"Nothing to open. No minimum balance.",eligibility:"Any Indian citizen aged 10 years and above who does not already have a bank account.",documents:"Aadhaar or another officially valid ID, and a passport-size photograph.",apply:"Visit any bank branch or Bank Mitra outlet and ask for a Jan Dhan (BSBD) account.",url:"https://pmjdy.gov.in/scheme",portal:"pmjdy.gov.in"},
+{id:"pmjjby",name:"PMJJBY — Life insurance (₹436/year)",one:{en:"Life insurance for ₹436 a year — the nominee gets ₹2 lakh if the insured person dies.",kn:"ವರ್ಷಕ್ಕೆ ₹436 ಕ್ಕೆ ಜೀವ ವಿಮೆ — ನಾಮಿನಿಗೆ ₹2 ಲಕ್ಷ.",hi:"₹436 साल में जीवन बीमा — नामिती को ₹2 लाख।"},benefit:"₹2,00,000 paid to the nominee on death from any cause. One-year policy, renewed every year.",cost:"₹436 per year, auto-debited from the linked bank account.",eligibility:"Age 18–50 at entry, with a bank or post-office savings account.",documents:"Bank account details and consent / auto-debit form at the bank.",apply:"Through your bank — fill the consent form for auto-debit.",url:"https://jansuraksha.gov.in",portal:"jansuraksha.gov.in"},
+{id:"pmsby",name:"PMSBY — Accident insurance (₹20/year)",one:{en:"Accident insurance for ₹20 a year — ₹2 lakh for accidental death or permanent total disability.",kn:"ವರ್ಷಕ್ಕೆ ₹20 ಕ್ಕೆ ಅಪಘಾತ ವಿಮೆ — ₹2 ಲಕ್ಷ.",hi:"₹20 साल में दुर्घटना बीमा — ₹2 लाख।"},benefit:"₹2,00,000 on accidental death or permanent total disability; ₹1,00,000 on permanent partial disability. One-year policy, renewed yearly.",cost:"₹20 per year, auto-debited. Together PMJJBY + PMSBY cost ₹456/year.",eligibility:"Age 18–70, with a bank or post-office savings account.",documents:"Bank account details and consent / auto-debit form at the bank.",apply:"Through your bank — fill the consent form for auto-debit.",url:"https://jansuraksha.gov.in",portal:"jansuraksha.gov.in"},
+{id:"apy",name:"APY — Atal Pension Yojana",one:{en:"Pay a small amount every month now, get a guaranteed pension after age 60.",kn:"ಈಗ ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಲ್ಪ ಕಟ್ಟಿ, 60ರ ನಂತರ ಖಾತ್ರಿ ಪಿಂಚಣಿ.",hi:"अभी हर महीने छोटी रकम भरें, 60 के बाद गारंटीड पेंशन।"},benefit:"Guaranteed monthly pension of ₹1,000–₹5,000 (you choose) from age 60, for life. Run by PFRDA.",cost:"Monthly contribution depends on joining age and pension chosen — e.g. ₹42/month joining at 18 for the ₹1,000 pension. Check the official APY chart.",eligibility:"Indian citizen aged 18–40 with a bank/post-office savings account. Income-tax payers cannot newly join (since 1 Oct 2022).",documents:"Bank account, Aadhaar and mobile number.",apply:"Through your bank — APY enrolment form.",url:"https://jansuraksha.gov.in",portal:"jansuraksha.gov.in"},
+{id:"mudra",name:"PM Mudra Yojana — Small business loan",one:{en:"A bank loan for a small non-farm business — tailor, tea stall, kirana shop — with no collateral.",kn:"ಸಣ್ಣ ವ್ಯಾಪಾರಕ್ಕೆ ಮೇಲಾಧಾರವಿಲ್ಲದ ಬ್ಯಾಂಕ್ ಸಾಲ.",hi:"छोटे गैर-कृषि व्यवसाय के लिए बिना गारंटी बैंक ऋण।"},benefit:"Shishu up to ₹50,000; Kishore above ₹50,000 up to ₹5 lakh; Tarun above ₹5 lakh up to ₹10 lakh; Tarun Plus up to ₹20 lakh only after fully repaying a Tarun loan. Collateral-free.",cost:"Interest, fees and tenure are set by each lender — no fixed government rate. Compare the full cost in the Loan module before signing.",eligibility:"Non-corporate, non-farm micro/small enterprises. Crop/farm loans are not covered.",documents:"Business proof, ID/address proof, bank statements — the lender's list decides.",apply:"Bank/NBFC/MFI branch, or online via the JanSamarth portal.",url:"https://www.mudra.org.in",portal:"mudra.org.in"},
+{id:"pmkisan",name:"PM-KISAN — Farmer income support",one:{en:"₹6,000 a year straight into the bank account of an eligible farmer family. No repayment.",kn:"ಅರ್ಹ ರೈತ ಕುಟುಂಬಕ್ಕೆ ವರ್ಷಕ್ಕೆ ₹6,000 ನೇರವಾಗಿ.",hi:"योग्य किसान परिवार को सालाना ₹6,000 सीधे।"},benefit:"₹6,000 per year in three instalments of ₹2,000, by DBT into the Aadhaar-linked bank account.",cost:"Nothing. Registration is free.",eligibility:"Landholding farmer families with cultivable land in the family's name; eKYC mandatory. Income-tax payers and several other categories are excluded; tenant farmers without titled ownership are not eligible.",documents:"Aadhaar, land record, bank account details, mobile number.",apply:"pmkisan.gov.in → New Farmer Registration, or a CSC, or the village Patwari. Complete eKYC.",url:"https://pmkisan.gov.in",portal:"pmkisan.gov.in"},
+{id:"ssy",name:"SSY — Sukanya Samriddhi (girl child savings)",one:{en:"A government savings account for a daughter under 10, with a high interest rate.",kn:"10 ವರ್ಷದೊಳಗಿನ ಮಗಳಿಗಾಗಿ ಸರ್ಕಾರಿ ಉಳಿತಾಯ ಖಾತೆ.",hi:"10 साल से छोटी बेटी के लिए सरकारी बचत खाता।"},benefit:"Interest 8.2% per year, compounded annually (Q3 FY 2026-27; reviewed quarterly, can change). Deposits for 15 years; matures 21 years from opening.",cost:"Minimum ₹250 and maximum ₹1,50,000 per financial year. One account per girl, maximum two per family.",eligibility:"A parent or legal guardian opens it for a resident Indian girl child below 10 years.",documents:"Girl's birth certificate, guardian's ID/address proof, photograph.",apply:"Post office or authorised bank branch.",url:"https://www.nsiindia.gov.in",portal:"nsiindia.gov.in"}];
+function schemeMatch(id,p){
+  switch(id){
+    case "pmjdy":return p.bank?["no","You already have a bank account."]:["likely","You do not have a bank account yet."];
+    case "pmjjby":return p.bank&&p.age>=18&&p.age<=50?["likely","Your age and bank account fit."]:["no","Needs age 18–50 and a bank account."];
+    case "pmsby":return p.bank&&p.age>=18&&p.age<=70?["likely","Your age and bank account fit."]:["no","Needs age 18–70 and a bank account."];
+    case "apy":return p.bank&&p.age>=18&&p.age<=40&&!p.tax?["likely","Age 18–40 with a bank account, not an income-tax payer."]:["no","Needs age 18–40, a bank account, and no income-tax payment."];
+    case "mudra":return p.occ==="business"?["likely","You run a small business."]:["check","Only for non-farm small businesses."];
+    case "pmkisan":return p.occ==="farmer"&&p.land&&!p.tax?["likely","Farmer family with land in its name."]:["no","Needs cultivable land in the family's name; income-tax payers are excluded."];
+    case "ssy":return p.girl?["likely","You have a daughter below 10."]:["no","Only for a girl child below 10 years."];
+  }return["check",""];
+}
+
+/* ---- scam warning signs (deterministic) ---- */
+var SCAM_RULES=[
+["otp",/\botp\b|one[- ]time password|verification code/i,3,"Asks for an OTP / verification code"],
+["pin",/\bpin\b|cvv|password|upi pin|atm pin/i,3,"Asks for PIN, CVV or password"],
+["link",/https?:\/\/|www\.|bit\.ly|tinyurl|\.apk\b|click (this|the|here)/i,2,"Contains a link to click"],
+["qr",/scan.*(qr|code).*(receive|get|payment)|qr code to receive/i,3,"QR code to 'receive' money — you never scan to receive"],
+["urgent",/urgent|immediately|today only|last day|within \d+ (hour|minute)|account (will be )?(blocked|closed|suspended)|\bkyc\b/i,2,"Pressure and urgency (blocked account, KYC, last day)"],
+["fee",/processing fee|registration fee|pay .* first|advance (fee|payment)/i,3,"Asks you to pay a fee first"],
+["loan",/loan.*(no documents|one hour|instant|approved)|easy loan/i,2,"Too-easy loan offer"],
+["arrest",/digital arrest|police|arrest warrant|court case/i,3,"Police / arrest threat"],
+["secret",/don'?t tell|keep (it )?secret|new number|changed my number/i,2,"Secrecy or a new number claiming to be family"],
+["prize",/\bwon\b|prize|lottery|work from home|earn .* per day/i,2,"Prize, lottery or paid job offer"],
+["bank",/account number|bank details|card number|share your/i,2,"Asks for bank / card details"]];
+function scamCheck(text){var hits=SCAM_RULES.filter(function(r){return r[1].test(text);});var score=hits.reduce(function(s,r){return s+r[2];},0);return{hits:hits,risk:score>=4?"high":score>=2?"medium":"low"};}
+
+/* ---- lessons ---- */
+var LESSONS=[
+{id:"save",icon:"🐷",title:{en:"Saving little, saving regularly",kn:"ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ, ನಿಯಮಿತವಾಗಿ ಉಳಿಸಿ",hi:"थोड़ा-थोड़ा, नियमित बचत"},body:"Saving works by habit, not by amount. If a family saves ₹50 every day, that is about ₹1,500 in a month and ₹18,000 in a year — enough for seeds, school fees or a medical emergency without borrowing. Keep savings separate from daily spending money, ideally in a bank account. Save first when income arrives, then spend what is left.",q:"How much is ₹50 saved every day for about a month?",opts:["About ₹500","About ₹1,500","About ₹5,000"],ans:1,why:"₹50 × 30 days = ₹1,500."},
+{id:"bank",icon:"🏦",title:{en:"Why a bank account protects you",kn:"ಬ್ಯಾಂಕ್ ಖಾತೆ ಏಕೆ ರಕ್ಷಣೆ",hi:"बैंक खाता क्यों सुरक्षा देता है"},body:"Money in a bank account is safer than cash at home and earns interest. A Jan Dhan account needs no minimum balance and gives a free RuPay card. Government money like PM-KISAN comes directly into the account. Never share your PIN or OTP with anyone — bank staff will never ask for them.",q:"Will real bank staff ever ask for your PIN or OTP?",opts:["Yes, for verification","No, never","Only on holidays"],ans:1,why:"No bank ever asks for PIN or OTP. Anyone who asks is a fraudster."},
+{id:"interest",icon:"📈",title:{en:"Interest: money's rent",kn:"ಬಡ್ಡಿ ಎಂದರೇನು",hi:"ब्याज क्या है"},body:"Interest is the rent paid for using money. When you save in a bank, the bank pays you interest. When you borrow, you pay interest to the lender. A higher interest rate and a longer time both make a loan cost much more. Always ask: what is the total amount I will repay?",q:"What makes a loan cost more overall?",opts:["Lower rate, shorter time","Higher rate, longer time","Nothing changes cost"],ans:1,why:"Higher rate and longer duration both increase total interest."},
+{id:"emi",icon:"🧮",title:{en:"EMI and flat vs reducing rate",kn:"EMI ಮತ್ತು ಫ್ಲಾಟ್ vs ರಿಡ್ಯೂಸಿಂಗ್ ದರ",hi:"EMI और फ्लैट बनाम रिड्यूसिंग दर"},body:"EMI is the fixed amount you pay every month. In a reducing-balance loan, interest is charged only on the money still owed, so it falls over time. In a flat-rate loan, interest is charged on the full original amount for the whole period — the same percentage costs much more. A 12% flat loan can cost almost double the interest of a 12% reducing loan. Use the Loan module to compare before signing.",q:"Which usually costs less at the same percentage?",opts:["Flat rate","Reducing balance","Both are equal"],ans:1,why:"Reducing-balance interest falls as you repay; flat interest stays on the full amount."},
+{id:"upi",icon:"📱",title:{en:"UPI safety: scan to pay, never to receive",kn:"UPI ಸುರಕ್ಷತೆ",hi:"UPI सुरक्षा"},body:"With UPI, you scan a QR code only when YOU are paying. To receive money you never scan anything and never enter your PIN. Entering your UPI PIN always means money leaves your account. If a 'buyer' sends a QR code to receive payment, it is a scam.",q:"Someone sends a QR code so you can 'receive' money. What do you do?",opts:["Scan and enter PIN","Do not scan — it is a scam","Scan but don't enter PIN"],ans:1,why:"You never scan or enter a PIN to receive money."},
+{id:"scam",icon:"🛡️",title:{en:"Spotting scams and the 1930 helpline",kn:"ವಂಚನೆ ಗುರುತಿಸಿ, 1930 ಸಹಾಯವಾಣಿ",hi:"धोखाधड़ी पहचानें, 1930 हेल्पलाइन"},body:"Fraudsters create urgency: account blocked, KYC pending, digital arrest, lottery won. Real banks and government offices do not ask for OTP, PIN or payment over a call. Stop, do not click links, and call the bank's official number yourself. If money is lost, call 1930 immediately and report at cybercrime.gov.in — quick reporting improves the chance of freezing the money.",q:"Money was taken by a fraud call. First step?",opts:["Wait and see","Call 1930 immediately","Call the fraudster back"],ans:1,why:"Calling 1930 quickly gives the best chance to freeze the transfer."}];
+
+/* ============ voice: browser speech recognition + synthesis ============ */
+/* Robustness notes (Chrome/Android quirks this handles):
+   - The tap that triggers the permission popup often kills that first
+     recognition session (error "aborted"/"not-allowed") even after the
+     user taps Allow. So permission is requested first via getUserMedia,
+     and a dead first session is retried automatically once.
+   - Android Chrome sometimes delivers only interim results, then ends
+     without a final result. The interim transcript is then submitted
+     instead of being dropped with the mic stuck red.
+   - Real error codes are shown to the user (network, audio-capture...)
+     instead of one generic message, so failures are diagnosable.
+   - The utterance object is retained and speak() is deferred a tick
+     after cancel(); otherwise Chrome can silently swallow the reply. */
+var voiceState="idle", recog=null, interimText="", finalText="";
+var recogRetried=false, recogAnswered=false, recogErrored=false;
+var recogStartTimer=null, recogWatchTimer=null, currentUtterance=null, speakTimer=null;
+function recogSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function clearRecogTimers(){
+  if(recogStartTimer){clearTimeout(recogStartTimer);recogStartTimer=null;}
+  if(recogWatchTimer){clearTimeout(recogWatchTimer);recogWatchTimer=null;}
+}
+function setVoiceState(st,msg){
+  voiceState=st;
+  var mic=$("micBtn"),stEl=$("voiceState");
+  if(mic){mic.className="mic"+((st==="listening"||st==="starting")?" listening":st==="speaking"?" speaking":"");}
+  if(stEl)stEl.textContent=msg||(st==="listening"?t("listening"):st==="starting"?"Starting microphone… tap Allow if asked":st==="processing"?t("processing"):st==="speaking"?t("speaking"):t("tap"));
+  var stop=$("stopSpeakBtn");if(stop)stop.style.display=(st==="speaking"||st==="listening"||st==="starting")?"":"none";
+}
+function speak(text,lang){
+  if(!("speechSynthesis" in window)){setVoiceState("idle");return;}
+  window.speechSynthesis.cancel();
+  if(speakTimer)clearTimeout(speakTimer);
+  var u=new SpeechSynthesisUtterance(text.replace(/₹/g," rupees "));
+  currentUtterance=u; /* retained: Chrome may drop speech if the utterance is GC'd */
+  u.lang=SPEECH[lang||S.lang];u.rate=0.95;u.pitch=1.05;
+  var voices=window.speechSynthesis.getVoices(),pref=u.lang.toLowerCase();
+  var m=voices.filter(function(v){return v.lang.toLowerCase().indexOf(pref)===0;})[0]||
+        voices.filter(function(v){return v.lang.toLowerCase().indexOf(pref.slice(0,2))===0;})[0];
+  if(m)u.voice=m;
+  u.onend=function(){if(currentUtterance===u)currentUtterance=null;if(voiceState==="speaking")setVoiceState("idle");};
+  u.onerror=function(){if(currentUtterance===u)currentUtterance=null;if(voiceState==="speaking")setVoiceState("idle");};
+  setVoiceState("speaking");
+  /* A short delay after cancel() stops Chrome/Android swallowing the reply. */
+  speakTimer=setTimeout(function(){
+    try{window.speechSynthesis.resume();}catch(e){}
+    window.speechSynthesis.speak(u);
+  },80);
+}
+if("speechSynthesis" in window){
+  /* Voice list loads asynchronously; refresh it so Kannada/Hindi voices are found. */
+  window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();};
+}
+function stopAllVoice(){
+  clearRecogTimers();
+  if(speakTimer){clearTimeout(speakTimer);speakTimer=null;}
+  if(recog){var r=recog;recog=null;try{r.abort();}catch(e){}}
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  currentUtterance=null;recogRetried=false;
+  setVoiceState("idle");
+}
+function micError(kind){
+  var msg;
+  if(kind==="not-allowed"||kind==="service-not-allowed")
+    msg="Microphone is blocked for this page. In Chrome: tap the tune/lock icon in the address bar → Permissions → Microphone → Allow, then reload this page and tap the mic again. Also check phone Settings → Apps → Chrome → Permissions → Microphone → Allow. Or type your question below.";
+  else if(kind==="frame-blocked")
+    msg="Chrome has microphone permission, but this page is inside another app's frame that blocks the microphone. Open this link directly in a Chrome tab (not inside another app), then tap the mic. Or type your question below.";
+  else if(kind==="unsupported")
+    msg="Voice input is not supported in this browser. Please open this page in Chrome, or type your question below — Mitra can still speak the answer aloud.";
+  else if(kind==="insecure")
+    msg="Voice input needs a secure (https) page. Open this link directly in Chrome over https, or type your question below.";
+  else if(kind==="network")
+    msg="Speech recognition needs internet and could not reach the speech service. Check your mobile data/Wi-Fi, then tap the mic and try again. Or type your question below.";
+  else if(kind==="audio-capture")
+    msg="No microphone was found, or another app is using it. Close other apps using the mic (calls, recorder), then tap the mic again.";
+  else if(kind==="language-not-supported")
+    msg="This phone's speech service does not support the selected voice language. Try English, or install the Kannada/Hindi voice pack in phone Settings → Language / Speech. You can also type your question.";
+  else if(kind==="no-speech")
+    msg="I could not hear anything. Tap the mic and speak close to the phone, in the language selected at the top (ಕನ್ನಡ / English / हिन्दी).";
+  else if(kind==="start-timeout")
+    msg="The microphone did not start. If you just tapped Allow, tap the mic once more and speak. If it still does not start, open this link directly in a Chrome tab (in-app browsers block the mic), or type your question below.";
+  else
+    msg="I could not hear that clearly (error: "+kind+"). Please tap the mic and try again, or type your question below.";
+  var e=$("micErr");if(e){e.textContent=msg;e.style.display="";}
+  clearRecogTimers();
+  setVoiceState("idle");
+}
+function submitHeard(q){
+  q=(q||"").trim();
+  if(!q||recogAnswered)return;
+  recogAnswered=true;
+  clearRecogTimers();
+  var r=recog;recog=null;
+  if(r){try{r.stop();}catch(e){}}
+  recogRetried=false;
+  askMitra(q,true);
+}
+function beginRecognition(langOverride){
+  var Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var r=new Ctor();recog=r;
+  r.lang=langOverride||SPEECH[S.lang];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  interimText="";finalText="";recogAnswered=false;recogErrored=false;
+  r.onstart=function(){
+    if(recogStartTimer){clearTimeout(recogStartTimer);recogStartTimer=null;}
+    setVoiceState("listening");
+    var tr=$("transcript");if(tr)tr.textContent="🎧 …";
+    /* Safety net: never leave the mic red forever. */
+    recogWatchTimer=setTimeout(function(){
+      if(recog===r&&!recogAnswered){
+        if(interimText.trim())submitHeard(interimText);
+        else{recog=null;try{r.abort();}catch(e){}micError("no-speech");}
+      }
+    },20000);
+  };
+  r.onresult=function(ev){
+    var interim="";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript;
+      else interim+=ev.results[i][0].transcript;
+    }
+    interimText=interim||finalText;
+    var tr=$("transcript");if(tr)tr.textContent="🎧 "+interimText;
+    if(finalText.trim())submitHeard(finalText);
+  };
+  r.onerror=function(ev){
+    var kind=(ev&&ev.error)||"error";
+    recogErrored=true;
+    if(recog===r)recog=null;
+    clearRecogTimers();
+    if(recogAnswered)return;
+    /* Session killed by the permission popup, or a transient abort:
+       retry once automatically instead of failing after Allow. */
+    if((kind==="aborted"||kind==="not-allowed")&&!recogRetried){
+      recogRetried=true;
+      setVoiceState("starting","Microphone allowed — starting again, get ready to speak…");
+      setTimeout(function(){if(voiceState==="starting")beginRecognition(langOverride);},450);
+      return;
+    }
+    /* Selected language missing on this phone: fall back to Indian English once. */
+    if(kind==="language-not-supported"&&!recogRetried&&r.lang!=="en-IN"){
+      recogRetried=true;
+      setVoiceState("starting","Trying English voice input…");
+      setTimeout(function(){if(voiceState==="starting")beginRecognition("en-IN");},300);
+      return;
+    }
+    micError(kind);
+  };
+  r.onend=function(){
+    if(recog===r)recog=null;
+    clearRecogTimers();
+    if(recogAnswered||recogErrored)return;
+    if(voiceState!=="listening"&&voiceState!=="starting")return; /* user stopped it */
+    /* Android quirk: interim-only transcript, no final result. Use it. */
+    var heard=(finalText||interimText).trim();
+    if(heard)submitHeard(heard);
+    else micError("no-speech");
+  };
+  setVoiceState("starting");
+  try{r.start();}
+  catch(err){
+    if(recog===r)recog=null;
+    if(!recogRetried){recogRetried=true;setTimeout(function(){beginRecognition(langOverride);},450);}
+    else micError("start-timeout");
+    return;
+  }
+  /* If onstart never fires, the frame/browser silently blocked the mic. */
+  recogStartTimer=setTimeout(function(){
+    if(recog===r&&voiceState==="starting"){
+      recog=null;try{r.abort();}catch(e){}
+      micError("start-timeout");
+    }
+  },6000);
+}
+function startListening(){
+  var e=$("micErr");if(e)e.style.display="none";
+  if(voiceState==="listening"||voiceState==="starting"){stopAllVoice();return;}
+  if("speechSynthesis" in window)window.speechSynthesis.cancel(); /* interrupt Mitra */
+  if(window.isSecureContext===false){micError("insecure");return;}
+  if(!recogSupported()){micError("unsupported");return;}
+  recogRetried=false;
+  setVoiceState("starting");
+  /* Ask for mic permission FIRST, then start recognition. Starting
+     recognition in the same tap that shows the Allow popup is what made
+     voice fail right after the user allowed it. */
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      stream.getTracks().forEach(function(tr){try{tr.stop();}catch(err){}});
+      if(voiceState==="starting")beginRecognition();
+    }).catch(function(err){
+      var name=(err&&err.name)||"";
+      if(name==="NotFoundError"||name==="OverconstrainedError"){micError("audio-capture");return;}
+      /* Permission says granted but capture still fails => an embedding
+         frame (in-app browser) is blocking the microphone. */
+      if(navigator.permissions&&navigator.permissions.query){
+        navigator.permissions.query({name:"microphone"}).then(function(st){
+          micError(st.state==="granted"?"frame-blocked":"not-allowed");
+        }).catch(function(){micError("not-allowed");});
+      }else micError("not-allowed");
+    });
+  }else{
+    beginRecognition();
+  }
+}
+
+/* ============ Mitra brain: deterministic, multi-turn, 3 languages ============ */
+function detectLang(text){
+  if(/[ಀ-೿]/.test(text))return "kn";
+  if(/[ऀ-ॿ]/.test(text))return "hi";
+  return S.lang;
+}
+var WORDNUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
+function parseAmount(text){
+  var s=text.toLowerCase().replace(/,/g,"");
+  var m=s.match(/(\d+(?:\.\d+)?)\s*(lakh|lac|ಲಕ್ಷ|लाख)/);if(m)return parseFloat(m[1])*100000;
+  m=s.match(/(\d+(?:\.\d+)?)\s*(thousand|ಸಾವಿರ|हज़ार|हजार)/);if(m)return parseFloat(m[1])*1000;
+  m=s.match(/(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty)\s*(lakh|lac)/);if(m)return WORDNUM[m[1]]*100000;
+  m=s.match(/(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|twenty five|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s*thousand/);if(m)return (WORDNUM[m[1]]||0)*1000;
+  if(/ಇಪ್ಪತ್ತು\s*ಸಾವಿರ/.test(s))return 20000;
+  if(/ಹತ್ತು\s*ಸಾವಿರ/.test(s))return 10000;
+  if(/ಐದು\s*ಸಾವಿರ/.test(s))return 5000;
+  if(/बीस\s*(हज़ार|हजार)/.test(s))return 20000;
+  if(/दस\s*(हज़ार|हजार)/.test(s))return 10000;
+  m=s.match(/₹?\s*(\d{3,})/);if(m)return parseFloat(m[1]);
+  m=s.match(/₹\s*(\d+)/);if(m)return parseFloat(m[1]);
+  return null;
+}
+function parseRate(text){var m=text.match(/(\d+(?:\.\d+)?)\s*(%|percent|ಶೇಕಡ|प्रतिशत)/i);return m?parseFloat(m[1]):null;}
+function parseMonths(text){
+  var m=text.match(/(\d+)\s*(months?|ತಿಂಗಳು|महीने|महीना)/i);if(m)return parseInt(m[1],10);
+  m=text.match(/(\d+(?:\.\d+)?)\s*(years?|ವರ್ಷ|साल|वर्ष)/i);if(m)return Math.round(parseFloat(m[1])*12);
+  m=text.match(/(one|two|three|four|five|six|seven|eight|nine|ten)\s*years?/i);if(m)return WORDNUM[m[1].toLowerCase()]*12;
+  return null;
+}
+var R={
+en:{askSpend:function(inc){return "Okay! I can help you plan your "+rs(inc)+" monthly income. How much do you usually spend in a month?";},
+plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "Your income is "+rs(inc)+" and spending is "+rs(exp)+", so "+rs(rem)+" remains. "+(save>0?(buf>=0?"Saving "+rs(save)+" every month is a good target — you will still keep "+rs(buf)+" as a safety buffer. In 12 months that is "+rs(save*12)+" saved.":"Saving "+rs(save)+" is more than the "+rs(rem)+" left over. Try saving "+rs(Math.max(0,Math.floor(rem*0.6/100)*100))+" first, or reduce spending a little."):"A good first target is saving about "+rs(Math.floor(rem*0.5/100)*100)+" a month and keeping the rest as a buffer. How much would you like to save?");},
+askIncome:"Tell me your monthly income first — for example, “My income is ₹15,000”. Then I will make a savings plan with you.",
+askLoanRate:function(a){return "For a loan of "+rs(a)+", I need two more things: the yearly interest rate (for example 12%) and the duration (for example 3 years). What rate did the lender quote?";},
+askLoanMonths:function(a,r){return "Loan "+rs(a)+" at "+r+"% per year. For how many months or years will you repay?";},
+emi:function(a,r,mo,c){return "Loan "+rs(a)+" at "+r+"% reducing-balance for "+mo+" months: EMI is about "+rs(c.emi)+" per month, total interest "+rs(c.interest)+", total repayment "+rs(c.total)+". This is an illustrative calculation, not a lender's offer. Compare flat vs reducing in the Loan & EMI module before signing.";},
+schemes:"Open the Govt Schemes module and answer 5 small questions — I will show which of the 7 verified schemes may fit your family, with official links. Final eligibility is decided by the bank or government authority.",
+scam:"Stop — never share an OTP, PIN or password with anyone. A real bank or government office will never ask for them. Do not click links in that message. If money is lost, call 1930 immediately and report at cybercrime.gov.in. You can also paste the message in the Scam Safety module and I will check the warning signs.",
+budget:function(inc,exp){return "This month you recorded income "+rs(inc)+" and expenses "+rs(exp)+", leaving "+rs(inc-exp)+". Open the Budget module to plan food, education, health, transport and savings before the month begins.";},
+hello:"Namaste! I am Mitra, your money friend. Ask me about saving, budget, loan EMI, government schemes or scam safety — by voice or by typing.",
+help:"You can ask me: “My income is ₹15,000, how can I save?”, “I need a loan of two lakh rupees”, “Which government schemes can help my family?”, or “Someone asked for my OTP, what should I do?”",
+fallback:"I can help with savings plans, budgets, loan EMI calculations, government schemes and scam safety. Try telling me your monthly income, or ask about a loan amount."},
+kn:{askSpend:function(inc){return "ಸರಿ! ನಿಮ್ಮ "+rs(inc)+" ತಿಂಗಳ ಆದಾಯವನ್ನು ಯೋಜಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ನೀವು ತಿಂಗಳಿಗೆ ಸಾಮಾನ್ಯವಾಗಿ ಎಷ್ಟು ಖರ್ಚು ಮಾಡುತ್ತೀರಿ?";},
+plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "ನಿಮ್ಮ ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಹಾಗಾಗಿ "+rs(rem)+" ಉಳಿಯುತ್ತದೆ. "+(save>0?(buf>=0?"ತಿಂಗಳಿಗೆ "+rs(save)+" ಉಳಿಸುವುದು ಒಳ್ಳೆಯ ಗುರಿ — "+rs(buf)+" ಸುರಕ್ಷತೆಗೆ ಉಳಿಯುತ್ತದೆ. 12 ತಿಂಗಳಲ್ಲಿ "+rs(save*12)+" ಉಳಿತಾಯವಾಗುತ್ತದೆ.":"ಉಳಿದ "+rs(rem)+" ಕ್ಕಿಂತ "+rs(save)+" ಹೆಚ್ಚು. ಮೊದಲು ಕಡಿಮೆ ಮೊತ್ತದಿಂದ ಆರಂಭಿಸಿ."):"ಮೊದಲು ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(Math.floor(rem*0.5/100)*100)+" ಉಳಿಸುವ ಗುರಿ ಇಡಿ. ನೀವು ಎಷ್ಟು ಉಳಿಸಲು ಬಯಸುತ್ತೀರಿ?");},
+askIncome:"ಮೊದಲು ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ — ಉದಾಹರಣೆಗೆ “ನನ್ನ ಆದಾಯ ₹15,000”. ನಂತರ ಉಳಿತಾಯ ಯೋಜನೆ ಮಾಡೋಣ.",
+askLoanRate:function(a){return rs(a)+" ಸಾಲಕ್ಕೆ ಇನ್ನೂ ಎರಡು ಮಾಹಿತಿ ಬೇಕು: ವಾರ್ಷಿಕ ಬಡ್ಡಿದರ (ಉದಾ. 12%) ಮತ್ತು ಅವಧಿ (ಉದಾ. 3 ವರ್ಷ). ಸಾಲದಾತರು ಎಷ್ಟು ಬಡ್ಡಿ ಹೇಳಿದರು?";},
+askLoanMonths:function(a,r){return "ಸಾಲ "+rs(a)+", ಬಡ್ಡಿ "+r+"%. ಎಷ್ಟು ತಿಂಗಳು ಅಥವಾ ವರ್ಷಗಳಲ್ಲಿ ಮರುಪಾವತಿ ಮಾಡುತ್ತೀರಿ?";},
+emi:function(a,r,mo,c){return rs(a)+" ಸಾಲ, "+r+"% ಕಡಿಮೆಯಾಗುವ ಬಾಕಿ ಬಡ್ಡಿ, "+mo+" ತಿಂಗಳು: ತಿಂಗಳ EMI ಸುಮಾರು "+rs(c.emi)+", ಒಟ್ಟು ಬಡ್ಡಿ "+rs(c.interest)+", ಒಟ್ಟು ಮರುಪಾವತಿ "+rs(c.total)+". ಇದು ಉದಾಹರಣೆ ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲದಾತರ ಆಫರ್ ಅಲ್ಲ.";},
+schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ವಿಭಾಗ ತೆರೆದು 5 ಸಣ್ಣ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ — 7 ಪರಿಶೀಲಿಸಿದ ಯೋಜನೆಗಳಲ್ಲಿ ಯಾವುದು ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಹೊಂದಬಹುದು ಎಂದು ಅಧಿಕೃತ ಲಿಂಕ್‌ಗಳೊಂದಿಗೆ ತೋರಿಸುತ್ತೇನೆ. ಅಂತಿಮ ಅರ್ಹತೆಯನ್ನು ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಪ್ರಾಧಿಕಾರ ನಿರ್ಧರಿಸುತ್ತದೆ.",
+scam:"ನಿಲ್ಲಿಸಿ — OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ. ನಿಜವಾದ ಬ್ಯಾಂಕ್ ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ಹಣ ಕಳೆದುಹೋದರೆ ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು cybercrime.gov.in ನಲ್ಲಿ ದೂರು ನೀಡಿ.",
+budget:function(inc,exp){return "ಈ ತಿಂಗಳು ಆದಾಯ "+rs(inc)+", ಖರ್ಚು "+rs(exp)+", ಉಳಿದದ್ದು "+rs(inc-exp)+". ಬಜೆಟ್ ವಿಭಾಗದಲ್ಲಿ ತಿಂಗಳ ಯೋಜನೆ ಮಾಡಿ.";},
+hello:"ನಮಸ್ಕಾರ! ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಹಣದ ಸ್ನೇಹಿತ. ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಅಥವಾ ವಂಚನೆ ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ಧ್ವನಿಯಲ್ಲಿ ಅಥವಾ ಬರವಣಿಗೆಯಲ್ಲಿ ಕೇಳಿ.",
+help:"ಹೀಗೆ ಕೇಳಬಹುದು: “ನನ್ನ ಆದಾಯ ₹15,000, ಹೇಗೆ ಉಳಿಸಲಿ?”, “ನನಗೆ ಎರಡು ಲಕ್ಷ ಸಾಲ ಬೇಕು”, “ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ?”",
+fallback:"ಉಳಿತಾಯ ಯೋಜನೆ, ಬಜೆಟ್, ಸಾಲ EMI, ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ವಂಚನೆ ಸುರಕ್ಷತೆಯಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹೇಳಿ, ಅಥವಾ ಸಾಲದ ಮೊತ್ತ ಕೇಳಿ."},
+hi:{askSpend:function(inc){return "ठीक है! मैं आपकी "+rs(inc)+" मासिक आय की योजना बनाने में मदद करूँगा। आप महीने में आमतौर पर कितना खर्च करते हैं?";},
+plan:function(inc,exp,save){var rem=inc-exp,buf=rem-save;return "आपकी आय "+rs(inc)+" और खर्च "+rs(exp)+" है, इसलिए "+rs(rem)+" बचता है। "+(save>0?(buf>=0?"हर महीने "+rs(save)+" बचाना अच्छा लक्ष्य है — "+rs(buf)+" सुरक्षा के लिए बचेगा। 12 महीनों में "+rs(save*12)+" बचत होगी।":"बचे हुए "+rs(rem)+" से "+rs(save)+" ज़्यादा है। पहले छोटी रकम से शुरुआत करें।"):"पहला लक्ष्य महीने में लगभग "+rs(Math.floor(rem*0.5/100)*100)+" बचाना रखें। आप कितना बचाना चाहते हैं?");},
+askIncome:"पहले अपनी मासिक आय बताइए — जैसे “मेरी आय ₹15,000 है”। फिर बचत योजना बनाएँगे।",
+askLoanRate:function(a){return rs(a)+" के ऋण के लिए दो बातें और चाहिए: सालाना ब्याज दर (जैसे 12%) और अवधि (जैसे 3 साल)। ऋणदाता ने कितनी दर बताई?";},
+askLoanMonths:function(a,r){return "ऋण "+rs(a)+", दर "+r+"%। कितने महीने या साल में चुकाएँगे?";},
+emi:function(a,r,mo,c){return rs(a)+" ऋण, "+r+"% रिड्यूसिंग बैलेंस, "+mo+" महीने: EMI लगभग "+rs(c.emi)+" प्रति माह, कुल ब्याज "+rs(c.interest)+", कुल भुगतान "+rs(c.total)+"। यह उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं।";},
+schemes:"सरकारी योजनाएँ भाग खोलकर 5 छोटे सवालों के जवाब दें — मैं 7 सत्यापित योजनाओं में से आपके परिवार के लिए उपयुक्त योजनाएँ आधिकारिक लिंक के साथ दिखाऊँगा। अंतिम पात्रता बैंक या सरकारी प्राधिकरण तय करता है।",
+scam:"रुकिए — OTP, PIN या पासवर्ड किसी के साथ साझा न करें। असली बैंक ये कभी नहीं माँगता। पैसे गए हों तो तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर रिपोर्ट करें।",
+budget:function(inc,exp){return "इस महीने आय "+rs(inc)+", खर्च "+rs(exp)+", बचा "+rs(inc-exp)+"। बजट भाग में महीने की योजना बनाएँ।";},
+hello:"नमस्ते! मैं मित्र हूँ, आपका पैसे का दोस्त। बचत, बजट, ऋण EMI, सरकारी योजनाओं या धोखाधड़ी सुरक्षा के बारे में आवाज़ से या लिखकर पूछिए।",
+help:"आप पूछ सकते हैं: “मेरी आय ₹15,000 है, बचत कैसे करूँ?”, “मुझे दो लाख का ऋण चाहिए”, “कौन सी सरकारी योजनाएँ मदद करेंगी?”",
+fallback:"मैं बचत योजना, बजट, ऋण EMI, सरकारी योजनाओं और धोखाधड़ी सुरक्षा में मदद कर सकता हूँ। अपनी मासिक आय बताइए, या ऋण की रकम पूछिए।"}};
+function mitraReply(text){
+  var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase();
+  var amt=parseAmount(text),rate=parseRate(text),months=parseMonths(text);
+  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|धोखा|ठग/.test(s))return{lang:lang,text:r.scam};
+  if(/scheme|yojana|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s))return{lang:lang,text:r.schemes};
+  if(/loan|emi|borrow|ಸಾಲ|ऋण|कर्ज|उधार/.test(s)||c.awaiting==="loanRate"||c.awaiting==="loanMonths"){
+    if(amt&&(!c.loanAmount||/loan|ಸಾಲ|ऋण/.test(s)))c.loanAmount=amt;
+    if(rate)c.loanRate=rate;
+    if(months)c.loanMonths=months;
+    if(!c.loanAmount){c.awaiting=null;return{lang:lang,text:r.fallback};}
+    if(!c.loanRate){c.awaiting="loanRate";return{lang:lang,text:r.askLoanRate(c.loanAmount)};}
+    if(!c.loanMonths){c.awaiting="loanMonths";return{lang:lang,text:r.askLoanMonths(c.loanAmount,c.loanRate)};}
+    var calc=loanCalc(c.loanAmount,c.loanRate,c.loanMonths,"reducing",0);
+    var out=r.emi(c.loanAmount,c.loanRate,c.loanMonths,calc);
+    c.awaiting=null;return{lang:lang,text:out};
+  }
+  if(/income|earn|salary|ಆದಾಯ|ಸಂಬಳ|आय|वेतन|कमाई/.test(s)&&amt){
+    c.income=amt;
+    if(c.expenses)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
+    c.awaiting="spend";return{lang:lang,text:r.askSpend(amt)};
+  }
+  if(/spend|expense|ಖರ್ಚು|खर्च/.test(s)&&amt){
+    c.expenses=amt;
+    if(c.income)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
+    return{lang:lang,text:r.askIncome};
+  }
+  if(/save|saving|ಉಳಿಸ|उಳಿತಾಯ|बचत|बचाना/.test(s)){
+    if(amt)c.saveTarget=amt;
+    if(c.income&&c.expenses)return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};
+    if(c.income){c.awaiting="spend";return{lang:lang,text:r.askSpend(c.income)};}
+    return{lang:lang,text:r.askIncome};
+  }
+  if(c.awaiting==="spend"&&amt){c.expenses=amt;c.awaiting=null;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};}
+  if(amt&&c.income&&!c.expenses){c.expenses=amt;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0)};}
+  if(amt&&c.income&&c.expenses&&!c.saveTarget){c.saveTarget=amt;return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget)};}
+  if(/budget|ಬಜೆಟ್|बजट/.test(s)){var sm=summary();return{lang:lang,text:r.budget(sm.income||c.income||0,sm.expenses||c.expenses||0)};}
+  if(/^(hi|hello|namaste|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s))return{lang:lang,text:r.hello};
+  if(/help|ಸಹಾಯ|मदद|what can you/.test(s))return{lang:lang,text:r.help};
+  return{lang:lang,text:r.fallback};
+}
+function askMitra(text,byVoice){
+  text=(text||"").trim();if(!text)return;
+  S.chat.push({role:"user",text:text});
+  setVoiceState("processing");
+  var reply=mitraReply(text);
+  S.chat.push({role:"mitra",text:reply.text});
+  if(S.chat.length>60)S.chat=S.chat.slice(-60);
+  save();renderChat();
+  var tr=$("transcript");if(tr)tr.textContent="🎧 "+text;
+  /* Always show the reply as text too, so it is never lost if the
+     phone has no voice installed for the language. */
+  var lr=$("lastReply");if(lr){lr.innerHTML="<b>Mitra</b>"+esc(reply.text);lr.style.display="";}
+  speak(reply.text,reply.lang);
+}
+function renderChat(){
+  var el=$("chat");if(!el)return;
+  el.innerHTML=S.chat.map(function(m){
+    return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?"You":"Mitra")+'</span>'+esc(m.text)+'</div>';
+  }).join("")||'<p class="mut">No conversation yet. Tap the microphone or type below.</p>';
+  el.scrollTop=el.scrollHeight;
+}
+
+/* ============ rendering ============ */
+function micBlock(){
+  return '<div class="micwrap"><button class="mic" id="micBtn" aria-label="'+esc(t("talk"))+'">🎙️</button>'+
+  '<div class="state" id="voiceState">'+esc(t("tap"))+'</div>'+
+  '<p class="mut small" style="margin:2px 0 10px">'+esc(t("talk"))+' · ಕನ್ನಡ / English / हिन्दी</p>'+
+  '<div class="transcript" id="transcript">🎧 …</div>'+
+  '<div class="lastreply" id="lastReply" style="display:none"></div>'+
+  '<div class="err" id="micErr" style="display:none"></div>'+
+  '<p class="row" style="justify-content:center;margin-top:12px"><button class="btn red" id="stopSpeakBtn" style="display:none">⏹ '+esc(t("stop"))+'</button>'+
+  '<button class="btn ghost" id="newConvBtn">↺ New conversation</button></p>'+
+  '<p class="mut small">Tap the mic, tap <b>Allow</b> if Chrome asks, then speak when the mic turns red — in the language selected at the top. Voice needs internet and works best opened directly in a Chrome tab; in-app browsers block the microphone. If anything fails, the exact reason is shown above in red.</p></div>';
+}
+function bindMic(){
+  var b=$("micBtn");if(b)b.onclick=startListening;
+  var st=$("stopSpeakBtn");if(st)st.onclick=stopAllVoice;
+  var nc=$("newConvBtn");if(nc)nc.onclick=function(){stopAllVoice();S.chat=[];S.ctx={};save();renderChat();var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
+}
+function demoCard(){
+  if(S.demo)return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p>Income ₹15,000 · Expenses ₹10,000 · Savings target ₹10,000 · Saved ₹3,000. These figures are fictional demo data, not your money.</p><button class="btn ghost" id="clearDemo">Clear demo data</button></div>';
+  return '<div class="card"><h2>🎓 Judge demo household <span class="pill warn">fictional</span></h2><p class="mut">Load sample figures — ₹15,000 income, ₹10,000 expenses, ₹10,000 savings target, ₹3,000 saved — to try every module. Clearly fictional.</p><button class="btn navy" id="loadDemo">Load demo household</button></div>';
+}
+function bindDemo(){
+  var l=$("loadDemo");if(l)l.onclick=function(){
+    S.demo=true;
+    S.records=[{kind:"income",category:"Salary / wages",amount:15000,note:"Demo (fictional)"},
+      {kind:"expense",category:"Food",amount:4500,note:"Demo"},{kind:"expense",category:"Household",amount:2500,note:"Demo"},
+      {kind:"expense",category:"Education",amount:1500,note:"Demo"},{kind:"expense",category:"Transport",amount:1000,note:"Demo"},
+      {kind:"expense",category:"Healthcare",amount:500,note:"Demo"}];
+    S.goals=[{name:"Emergency fund (demo)",target:10000,saved:3000}];
+    S.budget={income:15000,cats:{Food:4500,Household:2500,Education:1500,Healthcare:800,Transport:1000,Farming:0,Savings:3000,Other:700}};
+    S.ctx={income:15000,expenses:10000,saveTarget:3000};
+    save();render();
+  };
+  var c=$("clearDemo");if(c)c.onclick=function(){S.demo=false;S.records=[];S.goals=[];S.budget={income:0,cats:{}};S.ctx={};save();render();};
+}
+var CATS=["Food","Household","Education","Healthcare","Transport","Farming","Savings","Other"];
+function viewHome(){
+  var sm=summary(),g=S.goals[0];
+  var tiles=MODS.slice(1).map(function(m){
+    var sub={mitra:"Speak or type, 3 languages",savings:"Goals and progress",budget:"Plan the month",loan:"Reducing vs flat EMI",schemes:"7 verified schemes",scam:"Check a message · 1930",learn:"Lessons, audio, quizzes"}[m[0]];
+    return '<button class="modtile" data-go="'+m[0]+'"><span class="ic">'+m[1]+'</span><b>'+esc(t(m[0]))+'</b><span>'+sub+'</span></button>';
+  }).join("");
+  return '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
+  '<div class="grid g3"><div class="stat"><div class="l">'+esc(t("income"))+'</div><div class="n">'+rs(sm.income)+'</div></div>'+
+  '<div class="stat"><div class="l">'+esc(t("expenses"))+'</div><div class="n">'+rs(sm.expenses)+'</div></div>'+
+  '<div class="stat"><div class="l">'+esc(t("remaining"))+'</div><div class="n">'+rs(sm.remaining)+'</div></div></div>'+
+  (g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' saved of '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' still to save</p></div>':"")+
+  demoCard()+'<div class="modgrid">'+tiles+'</div>';
+}
+function viewMitra(){
+  var sugg=["My monthly income is ₹15,000. How can I save?","I need a loan of two lakh rupees.","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ. ನಾನು ಹಣ ಉಳಿಸಬೇಕು.","मेरी आय ₹15,000 है, बचत कैसे करूँ?"];
+  return '<div class="card"><h2>🎙️ Mitra AI</h2>'+micBlock()+
+  '<div class="chat" id="chat"></div>'+
+  '<div class="row"><input class="grow" type="text" id="chatInput" placeholder="Or type your question here — ಕನ್ನಡ / English / हिन्दी" aria-label="Type your question">'+
+  '<button class="btn" id="chatSend">Send</button></div>'+
+  '<h3>Try asking</h3><div class="row">'+sugg.map(function(s){return '<button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'+
+  '<p class="mut small">Mitra remembers figures during this conversation and calculates with tested formulas. Educational guidance only — never share OTP, PIN or password.</p></div>';
+}
+function viewSavings(){
+  var goals=S.goals.map(function(g,i){
+    var pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
+    return '<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<p><b>'+rs(g.saved)+'</b> saved of <b>'+rs(g.target)+'</b> · '+rs(Math.max(0,g.target-g.saved))+' still to save ('+pct+'%)</p>'+
+    '<div class="row"><input type="number" min="1" placeholder="Amount ₹" id="gamt'+i+'" style="max-width:180px" aria-label="Amount">'+
+    '<button class="btn" data-addsave="'+i+'">Add saving</button><button class="btn ghost" data-withdraw="'+i+'">Withdraw</button>'+
+    '<button class="btn ghost" data-delgoal="'+i+'">Delete</button></div></div>';
+  }).join("")||'<div class="card"><p class="mut">No savings goal yet. Create one below, or load the demo household on Home.</p></div>';
+  return '<div class="card"><h2>🐷 Savings Tracker</h2><p class="mut">Small, regular saving works. Even ₹50 a day becomes about ₹1,500 in a month.</p>'+
+  '<label class="f" for="goalName">Goal name</label><input type="text" id="goalName" placeholder="e.g. Emergency fund">'+
+  '<label class="f" for="goalTarget">Target amount (₹)</label><input type="number" id="goalTarget" min="1" placeholder="10000">'+
+  '<label class="f" for="goalSaved">Already saved (₹)</label><input type="number" id="goalSaved" min="0" placeholder="0">'+
+  '<p><button class="btn" id="createGoal">Create savings goal</button></p><div class="err" id="goalErr" style="display:none"></div></div>'+goals+
+  recordsCard();
+}
+function recordsCard(){
+  var rows=S.records.slice().reverse().map(function(r,i){
+    var idx=S.records.length-1-i;
+    return '<tr><td>'+(r.kind==="income"?"🟢":"🔴")+' '+esc(r.category)+(r.note?' <span class="mut small">'+esc(r.note)+'</span>':"")+'</td><td class="num">'+(r.kind==="income"?"+":"−")+rs(r.amount)+'</td><td><button class="chip" data-delrec="'+idx+'">Delete</button></td></tr>';
+  }).join("");
+  return '<div class="card"><h3>🧾 Income &amp; expenses</h3>'+
+  '<div class="grid g2"><div><label class="f" for="recKind">Type</label><select id="recKind"><option value="income">Income</option><option value="expense">Expense</option></select></div>'+
+  '<div><label class="f" for="recCat">Category</label><select id="recCat"><option>Salary / wages</option><option>Farming income</option><option>Business income</option>'+CATS.map(function(c){return "<option>"+c+"</option>";}).join("")+'</select></div></div>'+
+  '<label class="f" for="recAmt">Amount (₹)</label><input type="number" id="recAmt" min="1" placeholder="e.g. 500">'+
+  '<p><button class="btn" id="addRec">Add record</button></p>'+
+  (rows?'<table>'+rows+'</table>':'<p class="mut">No records yet.</p>')+'</div>';
+}
+function viewBudget(){
+  var cats=CATS.map(function(c){
+    return '<div><label class="f" for="bc_'+c+'">'+c+' (₹)</label><input type="number" min="0" id="bc_'+c+'" value="'+(S.budget.cats[c]||0)+'"></div>';
+  }).join("");
+  return '<div class="card"><h2>🧺 Smart Budget Planner</h2><p class="mut">First keep money for food, health and education. Then save. Spend what is left — do not save only what is left.</p>'+
+  '<label class="f" for="budIncome">Monthly income (₹)</label><input type="number" min="0" id="budIncome" value="'+(S.budget.income||0)+'">'+
+  '<div class="grid g2">'+cats+'</div>'+
+  '<p class="row"><button class="btn" id="calcBudget">Calculate plan</button><button class="btn navy" id="saveBudget">Save budget</button></p>'+
+  '<div id="budgetOut"></div></div>';
+}
+function budgetOutHTML(income,cats){
+  var total=0;CATS.forEach(function(c){total+=cats[c]||0;});
+  var left=income-total,max=Math.max.apply(null,CATS.map(function(c){return cats[c]||0;}).concat([1]));
+  var bars=CATS.filter(function(c){return cats[c]>0;}).map(function(c){
+    return '<div class="barrow"><span>'+c+'</span><div class="bar"><i style="width:'+Math.round(cats[c]/max*100)+'%"></i></div><span class="amt">'+rs(cats[c])+'</span></div>';
+  }).join("");
+  return bars+'<table><tr><td>Monthly income</td><td class="num">'+rs(income)+'</td></tr>'+
+  '<tr><td>Total planned</td><td class="num">'+rs(total)+'</td></tr>'+
+  '<tr><td><b>Left after plan</b></td><td class="num">'+rs(left)+'</td></tr></table>'+
+  (left<0?'<div class="err">Your plan is more than your income by '+rs(-left)+'. Reduce some categories or increase income.</div>':
+   '<div class="okbox">Good — your plan fits your income with '+rs(left)+' to spare. Consider adding it to savings.</div>');
+}
+function loanForm(prefix,title,def){
+  return '<div class="card"><h3>'+title+'</h3>'+
+  '<label class="f">Loan amount (₹)</label><input type="number" min="1" id="'+prefix+'P" value="'+def.p+'">'+
+  '<label class="f">Yearly interest rate (%)</label><input type="number" min="0" step="0.1" id="'+prefix+'R" value="'+def.r+'">'+
+  '<label class="f">Duration (months)</label><input type="number" min="1" id="'+prefix+'M" value="'+def.m+'">'+
+  '<label class="f">Processing fee (₹)</label><input type="number" min="0" id="'+prefix+'F" value="'+def.f+'">'+
+  '<label class="f">Interest method</label><select id="'+prefix+'Method"><option value="reducing"'+(def.method==="reducing"?" selected":"")+'>Reducing balance</option><option value="flat"'+(def.method==="flat"?" selected":"")+'>Flat rate</option></select></div>';
+}
+function viewLoan(){
+  var saved=S.loans.map(function(l){
+    return '<tr><td>'+esc(l.label)+'</td><td class="num">'+rs(l.emi)+'</td><td class="num">'+rs(l.total)+'</td></tr>';
+  }).join("");
+  return '<div class="card"><h2>🏦 Loan &amp; EMI Comparison</h2><p class="mut">Illustrative calculations from the figures you enter — not a lender\'s offer. A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.</p></div>'+
+  '<div class="grid g2">'+loanForm("a","Option A",{p:200000,r:12,m:36,f:0,method:"reducing"})+loanForm("b","Option B",{p:200000,r:12,m:36,f:0,method:"flat"})+'</div>'+
+  '<div class="card"><p class="row"><button class="btn" id="calcLoan">Compare two loans</button><button class="btn ghost" id="saveLoan">Save comparison</button></p><div id="loanOut"></div>'+
+  (saved?'<h3>Saved comparisons</h3><table><tr><th>Calculation</th><th class="num">EMI</th><th class="num">Total repayment</th></tr>'+saved+'</table>':"")+'</div>';
+}
+function readLoan(prefix){
+  return{p:+$(prefix+"P").value||0,r:+$(prefix+"R").value||0,m:+$(prefix+"M").value||0,f:+$(prefix+"F").value||0,method:$(prefix+"Method").value};
+}
+function loanCompareHTML(){
+  var A=readLoan("a"),B=readLoan("b");
+  if(A.p<=0||A.m<=0||B.p<=0||B.m<=0)return '<div class="err">Please enter a loan amount and duration more than zero for both options.</div>';
+  var ca=loanCalc(A.p,A.r,A.m,A.method,A.f),cb=loanCalc(B.p,B.r,B.m,B.method,B.f);
+  var cheaper=ca.total===cb.total?"Both options cost the same overall.":
+    (ca.total<cb.total?"Option A":"Option B")+" is cheaper overall by "+rs(Math.abs(ca.total-cb.total))+".";
+  return '<table><tr><th></th><th class="num">Option A ('+A.method+')</th><th class="num">Option B ('+B.method+')</th></tr>'+
+  '<tr><td>Monthly EMI</td><td class="num">'+rs(ca.emi)+'</td><td class="num">'+rs(cb.emi)+'</td></tr>'+
+  '<tr><td>Total interest</td><td class="num">'+rs(ca.interest)+'</td><td class="num">'+rs(cb.interest)+'</td></tr>'+
+  '<tr><td>Processing fee</td><td class="num">'+rs(ca.fee)+'</td><td class="num">'+rs(cb.fee)+'</td></tr>'+
+  '<tr><td><b>Total repayment</b></td><td class="num">'+rs(ca.total)+'</td><td class="num">'+rs(cb.total)+'</td></tr></table>'+
+  '<div class="okbox">✅ '+cheaper+'</div>';
+}
+function viewSchemes(){
+  return '<div class="card"><h2>🏛️ Government Scheme Finder</h2><p class="mut">Answer a few questions. We show central government schemes that may match. <b>Final eligibility and approval depend on the bank or government authority.</b> Information checked 17 December 2026.</p>'+
+  '<div class="grid g2"><div><label class="f" for="scAge">Your age</label><input type="number" id="scAge" min="1" max="110" value="32"></div>'+
+  '<div><label class="f" for="scOcc">Occupation</label><select id="scOcc"><option value="farmer">Farmer</option><option value="business">Small business / shop</option><option value="worker">Worker / daily wage</option><option value="student">Student</option><option value="homemaker">Homemaker</option><option value="other">Other</option></select></div>'+
+  '<div><label class="f" for="scBank">Do you have a bank account?</label><select id="scBank"><option value="yes">Yes</option><option value="no">No</option></select></div>'+
+  '<div><label class="f" for="scLand">Cultivable land in family name?</label><select id="scLand"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
+  '<div><label class="f" for="scGirl">Daughter below 10 years?</label><select id="scGirl"><option value="no">No</option><option value="yes">Yes</option></select></div>'+
+  '<div><label class="f" for="scTax">Do you pay income tax?</label><select id="scTax"><option value="no">No</option><option value="yes">Yes</option></select></div></div>'+
+  '<p><button class="btn" id="findSchemes">Find my schemes</button></p></div><div id="schemeOut">'+schemeCards(null)+'</div>'+
+  '<div class="card"><p class="mut small">Scheme rules and amounts can change. Confirm on the official website or at the bank/CSC before applying. Never pay anyone who promises guaranteed approval.</p></div>';
+}
+function schemeCards(profile){
+  return SCHEMES.map(function(s){
+    var badge="";
+    if(profile){var m=schemeMatch(s.id,profile);
+      badge=m[0]==="likely"?'<span class="pill ok">Likely match</span>':m[0]==="check"?'<span class="pill warn">Check if this fits you</span>':'<span class="pill info">Probably not for you</span>';
+      badge+=' <span class="mut small">'+esc(m[1])+'</span>';}
+    return '<div class="card"><h3>'+esc(s.name)+'</h3><p>'+esc(s.one[S.lang]||s.one.en)+'</p><p>'+badge+'</p>'+
+    '<details><summary>Benefit, eligibility, documents, how to apply</summary>'+
+    '<p><b>What you get:</b> '+esc(s.benefit)+'</p><p><b>What it costs:</b> '+esc(s.cost)+'</p>'+
+    '<p><b>Who can join:</b> '+esc(s.eligibility)+'</p><p><b>Documents needed:</b> '+esc(s.documents)+'</p>'+
+    '<p><b>How to apply:</b> '+esc(s.apply)+'</p></details>'+
+    '<p><a href="'+s.url+'" target="_blank" rel="noreferrer">Official website: '+s.portal+' ↗</a></p></div>';
+  }).join("");
+}
+function viewScam(){
+  return '<div class="card"><h2>🛡️ Scam Safety</h2>'+
+  '<div class="err"><b>The one rule:</b> a bank, government office or real company will NEVER ask for your OTP, PIN or password. If someone asks, it is a scam. Stop, do not share, do not click.</div>'+
+  '<p class="mut">Paste a suspicious SMS or WhatsApp message, or describe a suspicious call. Mitra looks for warning signs. Never type your OTP, PIN or password here. No checker can catch every scam — when in doubt, call the bank\'s official number yourself.</p>'+
+  '<label class="f" for="scamText">Suspicious message</label><textarea id="scamText" placeholder="Paste the suspicious message here…"></textarea>'+
+  '<p class="row"><button class="btn" id="checkScam">Check this message</button><button class="btn ghost" id="scamExample">Try an example</button></p>'+
+  '<div id="scamOut"></div>'+
+  '<h3>Money lost in a scam?</h3><p>Call <b>1930</b> immediately and report at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>. Quick reporting improves the chance of freezing the money.</p>'+
+  '<p><a class="btn red" href="tel:1930">📞 Call 1930</a></p></div>';
+}
+function viewLearn(){
+  var done=LESSONS.filter(function(l){return S.learn[l.id]&&S.learn[l.id].done;}).length;
+  var cards=LESSONS.map(function(l,i){
+    var st=S.learn[l.id]||{};
+    return '<div class="card"><h3>'+l.icon+' '+esc(l.title[S.lang]||l.title.en)+' '+(st.done?'<span class="pill ok">Completed</span>':"")+'</h3>'+
+    '<p>'+esc(l.body)+'</p>'+
+    '<p class="row"><button class="btn ghost" data-listen="'+i+'">🔊 Listen</button></p>'+
+    '<h3>Quick quiz</h3><p><b>'+esc(l.q)+'</b></p>'+
+    '<div class="row">'+l.opts.map(function(o,j){return '<button class="chip" data-quiz="'+i+':'+j+'">'+esc(o)+'</button>';}).join("")+'</div>'+
+    '<div id="quizOut'+i+'">'+(st.quiz!==undefined?(st.quiz?'<div class="okbox">✅ Correct! '+esc(l.why)+'</div>':'<div class="err">Not quite. '+esc(l.why)+'</div>'):"")+'</div>'+
+    '<p><button class="btn" data-done="'+i+'">'+(st.done?"Completed ✓":"Finish lesson")+'</button></p></div>';
+  }).join("");
+  return '<div class="card"><h2>📚 Financial Learning Centre</h2><p class="mut">Short lessons with audio and a quiz.</p>'+
+  '<p><b>Your progress: '+done+' / '+LESSONS.length+'</b></p><div class="bar"><i style="width:'+Math.round(done/LESSONS.length*100)+'%"></i></div></div>'+cards;
+}
+var VIEWS={home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
+function render(){
+  document.querySelectorAll(".langrow button").forEach(function(b){b.classList.toggle("on",b.dataset.lang===S.lang);});
+  $("tagline").textContent=t("tag");
+  $("tabs").innerHTML=MODS.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'">'+m[1]+" "+esc(t(m[0]))+'</button>';}).join("");
+  var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
+  $("bottomnav").innerHTML=bn.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("");
+  $("main").innerHTML=VIEWS[cur]();
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){stopAllVoice();cur=b.dataset.go;render();window.scrollTo(0,0);};});
+  bindMic();bindDemo();bindModule();
+  if(cur==="mitra")renderChat();
+  if(cur==="budget")$("budgetOut").innerHTML=budgetOutHTML(S.budget.income||0,S.budget.cats||{});
+  if(cur==="loan")$("loanOut").innerHTML=loanCompareHTML();
+}
+function bindModule(){
+  var send=$("chatSend");
+  if(send){var doSend=function(){var v=$("chatInput").value;$("chatInput").value="";askMitra(v,false);};
+    send.onclick=doSend;$("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSend();});}
+  document.querySelectorAll("[data-ask]").forEach(function(b){b.onclick=function(){askMitra(b.dataset.ask,false);};});
+  var cg=$("createGoal");
+  if(cg)cg.onclick=function(){
+    var name=$("goalName").value.trim(),target=+$("goalTarget").value||0,saved=+$("goalSaved").value||0;
+    if(!name||target<=0){var e=$("goalErr");e.textContent="Please enter a goal name and a target amount more than zero.";e.style.display="";return;}
+    S.goals.push({name:name,target:target,saved:Math.min(saved,target)});save();render();
+  };
+  document.querySelectorAll("[data-addsave],[data-withdraw]").forEach(function(b){
+    b.onclick=function(){
+      var i=+(b.dataset.addsave!==undefined?b.dataset.addsave:b.dataset.withdraw);
+      var amt=+$("gamt"+i).value||0;if(amt<=0)return;
+      if(b.dataset.addsave!==undefined)S.goals[i].saved+=amt;else S.goals[i].saved=Math.max(0,S.goals[i].saved-amt);
+      save();render();
+    };
+  });
+  document.querySelectorAll("[data-delgoal]").forEach(function(b){b.onclick=function(){S.goals.splice(+b.dataset.delgoal,1);save();render();};});
+  var ar=$("addRec");
+  if(ar)ar.onclick=function(){
+    var amt=+$("recAmt").value||0;if(amt<=0)return;
+    S.records.push({kind:$("recKind").value,category:$("recCat").value,amount:amt,note:""});save();render();
+  };
+  document.querySelectorAll("[data-delrec]").forEach(function(b){b.onclick=function(){S.records.splice(+b.dataset.delrec,1);save();render();};});
+  function readBudget(){var cats={};CATS.forEach(function(c){cats[c]=+$("bc_"+c).value||0;});return{income:+$("budIncome").value||0,cats:cats};}
+  var cb=$("calcBudget");if(cb)cb.onclick=function(){var b=readBudget();$("budgetOut").innerHTML=budgetOutHTML(b.income,b.cats);};
+  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">Budget saved in this browser.</div>';};
+  var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML();};
+  var sl=$("saveLoan");if(sl)sl.onclick=function(){
+    var A=readLoan("a"),B=readLoan("b");if(A.p<=0||A.m<=0)return;
+    var ca=loanCalc(A.p,A.r,A.m,A.method,A.f);
+    S.loans.unshift({label:rs(A.p)+" @ "+A.r+"% × "+A.m+" mo ("+A.method+")",emi:ca.emi,total:ca.total});
+    save();render();
+  };
+  var fs=$("findSchemes");
+  if(fs)fs.onclick=function(){
+    var p={age:+$("scAge").value||0,occ:$("scOcc").value,bank:$("scBank").value==="yes",land:$("scLand").value==="yes",girl:$("scGirl").value==="yes",tax:$("scTax").value==="yes"};
+    $("schemeOut").innerHTML=schemeCards(p);
+    $("schemeOut").scrollIntoView({behavior:"smooth"});
+  };
+  var cs=$("checkScam");
+  if(cs)cs.onclick=function(){
+    var text=$("scamText").value.trim();
+    if(!text){$("scamOut").innerHTML='<div class="err">Please paste a message first.</div>';return;}
+    var r=scamCheck(text);
+    var head=r.risk==="high"?'<span class="pill bad">High risk — likely a scam</span>':r.risk==="medium"?'<span class="pill warn">Be careful — warning signs found</span>':'<span class="pill ok">No strong warning signs found</span>';
+    $("scamOut").innerHTML='<div class="'+(r.risk==="low"?"okbox":"err")+'"><p>'+head+'</p>'+
+      (r.hits.length?'<p><b>Warning signs found:</b></p><ul>'+r.hits.map(function(h){return "<li>"+esc(h[3])+"</li>";}).join("")+"</ul>":"<p>Still, never share OTP/PIN and verify through official numbers.</p>")+
+      '<p><b>What to do:</b> do not click links, do not share OTP/PIN/password, do not pay. Call the bank\'s official number yourself. If money is lost, call <b>1930</b> immediately and report at cybercrime.gov.in.</p></div>';
+  };
+  var se=$("scamExample");
+  if(se)se.onclick=function(){$("scamText").value="Dear customer, your account will be blocked today. Complete KYC immediately and share the OTP sent to you: http://bank-kyc.example";};
+  document.querySelectorAll("[data-listen]").forEach(function(b){b.onclick=function(){var l=LESSONS[+b.dataset.listen];speak((l.title[S.lang]||l.title.en)+". "+l.body,S.lang);};});
+  document.querySelectorAll("[data-quiz]").forEach(function(b){b.onclick=function(){
+    var parts=b.dataset.quiz.split(":"),l=LESSONS[+parts[0]],ok=+parts[1]===l.ans;
+    S.learn[l.id]=S.learn[l.id]||{};S.learn[l.id].quiz=ok;save();
+    $("quizOut"+parts[0]).innerHTML=ok?'<div class="okbox">✅ Correct! '+esc(l.why)+'</div>':'<div class="err">Not quite. '+esc(l.why)+'</div>';
+  };});
+  document.querySelectorAll("[data-done]").forEach(function(b){b.onclick=function(){
+    var l=LESSONS[+b.dataset.done];S.learn[l.id]=S.learn[l.id]||{};S.learn[l.id].done=true;save();render();
+  };});
+}
+document.querySelectorAll(".langrow button").forEach(function(b){
+  b.onclick=function(){stopAllVoice();S.lang=b.dataset.lang;save();render();};
+});
+if("speechSynthesis" in window)window.speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
