@@ -148,6 +148,17 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 .ttscontrols button:disabled{opacity:.4;cursor:default}
 #ttsStopBtn{background:var(--red);color:#fff}
 #ttsErrorClose{float:right;min-width:44px;min-height:44px;border:0;border-radius:999px;background:#fff;color:var(--red);font-weight:900;cursor:pointer;margin-left:8px}
+.bigbtn{width:100%;justify-content:center;min-height:58px;font-size:18px;margin:8px 0}
+.remind{border-radius:14px;padding:13px 15px;margin:10px 0;font-weight:700;line-height:1.5}
+.remind.bad{background:#fdecec;border:2px solid #e05252;color:#7a1414}
+.remind.warn{background:#fff1d6;border:2px solid #e8b34b;color:#6b4e12}
+.remind.info{background:var(--softblue);border:1px solid #c3d4ea;color:var(--navy)}
+.remind.ok{background:var(--soft);border:1px solid #bfe0cc;color:var(--navy)}
+.histitem{border-bottom:1px solid var(--line);padding:8px 0}
+.histitem b{color:var(--navy)}
+.loginlang{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.loginlang button{min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;cursor:pointer;font-size:16px}
+.loginlang button.on{background:var(--navy);color:#fff}
 @media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:120px}h1{font-size:36px}#globalStop{bottom:96px}#ttsPlayer{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 28px));bottom:16px}#ttsPlayerLabel{flex:1 1 150px}}
 </style>
 </head>
@@ -204,11 +215,25 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 "use strict";
 /* State persists only in this visitor's browser (localStorage), as labelled. */
 var LS="moneyMitraVoiceDemo.v1";
-var S={lang:"en",langMode:"auto",lastSpokenLang:null,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true};
+function defaultImp(){return{income:0,saveTarget:0,saveActual:0,saveDay:5,lastSaveMonth:"",emi:0,emiDueDay:0,expenses:0,budgetLimit:0};}
+var S={lang:"en",langMode:"auto",lastSpokenLang:null,records:[],goals:[],budget:{income:0,cats:{}},loans:[],chat:[],learn:{},ctx:{},voiceOn:true,profile:null,guest:false,users:{},currentUser:null,imp:defaultImp()};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);for(var k in S)if(p[k]!==undefined)S[k]=p[k];/* Earlier versions could seed sample household figures; remove those so only the visitor's own entries remain. */if(p.demo){S.records=S.records.filter(function(r){return !/^Demo/.test(r.note||"");});S.goals=S.goals.filter(function(g){return !/\(demo\)$/i.test(g.name||"");});S.budget={income:0,cats:{}};S.ctx={};}}}catch(e){}
+if(!S.users||typeof S.users!=="object")S.users={};
+if(!S.imp||typeof S.imp!=="object")S.imp=defaultImp();
+else{var _di=defaultImp();for(var _k in _di)if(S.imp[_k]===undefined)S.imp[_k]=_di[_k];}
 if(S.langMode!=="manual")S.langMode="auto";
 if(["kn","en","hi"].indexOf(S.lastSpokenLang)<0)S.lastSpokenLang=null;
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function snapshotData(){return JSON.parse(JSON.stringify({records:S.records,goals:S.goals,budget:S.budget,loans:S.loans,chat:S.chat,learn:S.learn,ctx:S.ctx,imp:S.imp}));}
+function applySnapshot(snap){
+  snap=snap||{};
+  S.records=snap.records||[];S.goals=snap.goals||[];S.budget=snap.budget||{income:0,cats:{}};
+  S.loans=snap.loans||[];S.chat=snap.chat||[];S.learn=snap.learn||{};S.ctx=snap.ctx||{};
+  S.imp=Object.assign(defaultImp(),snap.imp||{});
+}
+function persistCurrent(){
+  if(S.currentUser&&S.users)S.users[S.currentUser]={profile:S.profile,guest:!!S.guest,snap:snapshotData()};
+}
+function save(){persistCurrent();try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
@@ -264,8 +289,175 @@ function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
    on every screen. */
 function loc(en,kn,hi){return S.lang==="kn"?kn:S.lang==="hi"?hi:en;}
 var MODS=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]];
-var cur="home";
+var cur="login";var loginShowForm=false;
 function summary(){var inc=0,exp=0;S.records.forEach(function(r){if(r.kind==="income")inc+=r.amount;else exp+=r.amount;});return{income:inc,expenses:exp,remaining:inc-exp};}
+
+/* ---- Local profile, important records, reminders ----
+   Login is a LOCAL profile saved on this device only (browser
+   storage). There is no server account, no OTP and no password —
+   Mitra never asks for those. Each profile keeps its own chat
+   history and records; switching user loads that person's data. */
+var confirmAction=null;
+function monthKey(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1);}
+function userKeyFor(name,phone){
+  return (String(name||"").trim().toLowerCase()+"|"+String(phone||"").replace(/\D/g,"").slice(-10));
+}
+function displayName(){
+  if(S.guest)return loc("Guest","ಅತಿಥಿ","अतिथि");
+  return (S.profile&&S.profile.name)||loc("friend","ಗೆಳೆಯ","दोस्त");
+}
+function doLogin(name,phone,guest){
+  stopAllVoice();persistCurrent();
+  var key=guest?"__guest__":userKeyFor(name,phone);
+  var hadUsers=Object.keys(S.users||{}).length>0;
+  var existing=S.users[key];
+  if(existing&&key!==S.currentUser){
+    applySnapshot(existing.snap);
+  }else if(!existing&&hadUsers&&key!==S.currentUser){
+    /* A brand-new person on a shared phone starts with empty
+       records — the previous person's data stays under their name. */
+    applySnapshot({});
+  }
+  /* First-ever login keeps any figures already entered on this
+     device, so nothing the user typed before logging in is lost. */
+  S.currentUser=key;S.guest=!!guest;
+  S.profile=guest?{name:"Guest",phone:""}:{name:String(name).trim(),phone:String(phone||"").replace(/\D/g,"").slice(-10)};
+  /* Known records seed the conversation, so Mitra never re-asks
+     income / EMI / saving the user already saved. */
+  if(!S.ctx)S.ctx={};
+  if(S.imp.income&&!S.ctx.income)S.ctx.income=S.imp.income;
+  if(S.imp.saveTarget&&!S.ctx.saveTarget)S.ctx.saveTarget=S.imp.saveTarget;
+  if(S.imp.emi&&!S.ctx.existingEmi)S.ctx.existingEmi=S.imp.emi;
+  if(S.imp.expenses&&!S.ctx.expenses)S.ctx.expenses=S.imp.expenses;
+  loginShowForm=false;confirmAction=null;cur="home";save();render();window.scrollTo(0,0);
+  var greet=S.lang==="kn"?"ನಮಸ್ಕಾರ "+displayName()+"! ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ದಾಖಲೆ, ನೆನಪುಗಳು ಕೆಳಗೆ ಇವೆ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ನಿಮ್ಮ ಆದಾಯ ಹೇಳಿ — ಉಳಿತಾಯ, ಕಂತು, ಸಾಲ, ಖರ್ಚು ಆಯ್ಕೆಗಳನ್ನು ಹೇಳ್ತೀನಿ."
+    :S.lang==="hi"?"नमस्ते "+displayName()+"! मनी मित्र में स्वागत है। आपके रिकॉर्ड और रिमाइंडर नीचे हैं। माइक दबाकर बोलें, या अपनी आय बताएँ — बचत, किस्त, ऋण और खर्च के विकल्प बताऊँगा।"
+    :"Hello "+displayName()+"! Welcome to Money Mitra. Your records and reminders are below. Tap the microphone and talk, or tell me your income — I will offer saving, EMI, loan and expense options.";
+  speak(greet,S.lang);
+}
+function switchUser(){
+  stopAllVoice();persistCurrent();save();
+  loginShowForm=true;confirmAction=null;cur="login";render();window.scrollTo(0,0);
+  speak(screenQ("login"),S.lang);
+}
+function deleteMyData(){
+  stopAllVoice();
+  if(S.currentUser&&S.users)delete S.users[S.currentUser];
+  S.currentUser=null;S.profile=null;S.guest=false;
+  applySnapshot({});loginShowForm=true;confirmAction=null;cur="login";save();render();window.scrollTo(0,0);
+}
+/* Keep the important-records dashboard in step with what the user
+   tells Mitra in chat — income, saving, EMI, expenses — so nobody
+   has to type the same figure twice. */
+function syncImpFromChat(text){
+  var c=S.ctx||{},imp=S.imp;
+  if(c.income)imp.income=c.income;
+  if(c.saveTarget)imp.saveTarget=c.saveTarget;
+  if(c.existingEmi)imp.emi=c.existingEmi;
+  if(c.expenses||c.essentials)imp.expenses=c.expenses||c.essentials;
+  if(c.goalAmount&&c.goalMonths&&!imp.saveTarget)
+    imp.saveTarget=Math.ceil(c.goalAmount/c.goalMonths/10)*10;
+  var t=normalizeDigits(String(text||""));
+  /* "I saved 5000" / "ಉಳಿಸಿದೆ" / "बचाया" = money already saved. */
+  if(/(i saved|saved|ಉಳಿಸಿದೆ|ಉಳಿಸಿದ್ದೀನಿ|बचाया|बचत की)/i.test(t)&&c.saveTarget){
+    imp.saveActual=c.saveTarget;imp.lastSaveMonth=monthKey();
+  }
+  /* "EMI due on 10th" / "ಕಂತು 10ನೇ ತಾರೀಖು" / "किस्त 10 तारीख" */
+  /* The due DAY only — never digits of the EMI amount itself
+     ("EMI is 3000 due on 10th" must give day 10, not day 30). */
+  var dm=t.match(/(?:due|pay|date|ಕಟ್ಟಬೇಕು|ಕಟ್ಟೋ|तारीख)[^0-9]{0,20}?(\d{1,2})(?:st|nd|rd|th|ನೇ)?(?!\d)/i)||
+         t.match(/(\d{1,2})(?:st|nd|rd|th|ನೇ)\s*(?:ತಾರೀಖು|तारीख)?[^0-9]{0,20}?(?:emi|kantu|ಕಂತು|किस्त)/i);
+  if(dm&&/(emi|kantu|ಕಂತು|किस्त|due)/i.test(t)){
+    var day=parseInt(dm[1],10);if(day>=1&&day<=31)imp.emiDueDay=day;
+  }
+  var sm=t.match(/(?:save|saving|ಉಳಿತಾಯ|बचत)[^0-9]{0,30}?(?:on|day|ದಿನ|तारीख)\s*(\d{1,2})/i);
+  if(sm){var sd=parseInt(sm[1],10);if(sd>=1&&sd<=31)imp.saveDay=sd;}
+}
+function reminderList(){
+  var imp=S.imp,out=[],now=new Date(),today=now.getDate();
+  var income=imp.income||S.budget.income||0;
+  var expenses=imp.expenses||0;
+  if(income>0&&expenses>income)
+    out.push({level:"bad",text:loc(
+      "⚠️ Expenses "+rs(expenses)+" are more than your income "+rs(income)+" — you are short by "+rs(expenses-income)+" this month. Cut non-essential spending first; do not take a new loan to cover it.",
+      "⚠️ ಖರ್ಚು "+rs(expenses)+", ಆದಾಯ "+rs(income)+"ಗಿಂತ ಜಾಸ್ತಿ ಆಗಿದೆ. ಈ ತಿಂಗಳು "+rs(expenses-income)+" ಕಡಿಮೆ ಬೀಳುತ್ತೆ. ಮೊದಲು ಅಗತ್ಯವಲ್ಲದ ಖರ್ಚು ಕಡಿಮೆ ಮಾಡಿ. ಹೊಸ ಸಾಲ ಮಾಡಬೇಡಿ.",
+      "⚠️ खर्च "+rs(expenses)+" आपकी आय "+rs(income)+" से ज़्यादा है — इस महीने "+rs(expenses-income)+" कम पड़ रहा है। पहले गैर-ज़रूरी खर्च घटाएँ; नया ऋण न लें।")});
+  else if(imp.budgetLimit>0&&expenses>imp.budgetLimit)
+    out.push({level:"bad",text:loc(
+      "⚠️ Expenses "+rs(expenses)+" have crossed your budget limit of "+rs(imp.budgetLimit)+" by "+rs(expenses-imp.budgetLimit)+".",
+      "⚠️ ಖರ್ಚು "+rs(expenses)+" ನಿಮ್ಮ ಬಜೆಟ್ ಮಿತಿ "+rs(imp.budgetLimit)+" ಮೀರಿದೆ. "+rs(expenses-imp.budgetLimit)+" ಜಾಸ್ತಿ ಆಗಿದೆ.",
+      "⚠️ खर्च "+rs(expenses)+" आपकी बजट सीमा "+rs(imp.budgetLimit)+" से "+rs(expenses-imp.budgetLimit)+" ज़्यादा हो गया है।")});
+  if(imp.emi>0&&imp.emiDueDay>=1){
+    var due=new Date(now.getFullYear(),now.getMonth(),Math.min(imp.emiDueDay,28));
+    if(today>imp.emiDueDay)due=new Date(now.getFullYear(),now.getMonth()+1,Math.min(imp.emiDueDay,28));
+    var days=Math.round((due-new Date(now.getFullYear(),now.getMonth(),today))/86400000);
+    if(days===0)out.push({level:"bad",text:loc(
+      "🔴 Your EMI of "+rs(imp.emi)+" is due TODAY (day "+imp.emiDueDay+"). Keep that money aside and pay on time to avoid late fees.",
+      "🔴 ನಿಮ್ಮ ಕಂತು "+rs(imp.emi)+" ಇವತ್ತೇ ಕಟ್ಟಬೇಕು. ಹಣ ಬೇರೆ ಇಟ್ಟು ಸಮಯಕ್ಕೆ ಕಟ್ಟಿ, ಇಲ್ಲಾಂದ್ರೆ ಲೇಟ್ ಫೀಸು ಬರುತ್ತೆ.",
+      "🔴 आपकी किस्त "+rs(imp.emi)+" आज ही देनी है। रकम अलग रखकर समय पर भरें, वरना लेट फीस लगेगी।")});
+    else if(days<=3)out.push({level:"warn",text:loc(
+      "⏰ Your EMI of "+rs(imp.emi)+" is due in "+days+" day"+(days===1?"":"s")+" (day "+imp.emiDueDay+" of the month). Keep that money aside now.",
+      "⏰ ನಿಮ್ಮ ಕಂತು "+rs(imp.emi)+" ಇನ್ನೂ "+days+" ದಿನದಲ್ಲಿ ಕಟ್ಟಬೇಕು. ಈಗಲೇ ಹಣ ಬೇರೆ ಇಡಿ.",
+      "⏰ आपकी किस्त "+rs(imp.emi)+" "+days+" दिन में देनी है। रकम अभी अलग रख दें।")});
+  }
+  if(imp.saveTarget>0&&imp.lastSaveMonth!==monthKey(now)&&today>=(imp.saveDay||5))
+    out.push({level:"warn",text:loc(
+      "🐷 Saving reminder: you planned to save "+rs(imp.saveTarget)+" by day "+(imp.saveDay||5)+" of this month, and it is not marked saved yet. Save it now, or tap “I saved this month” below.",
+      "🐷 ಉಳಿತಾಯ ನೆನಪು: ಈ ತಿಂಗಳು "+(imp.saveDay||5)+"ನೇ ತಾರೀಖಿನ ಒಳಗೆ "+rs(imp.saveTarget)+" ಉಳಿಸಬೇಕು ಅಂತ ಪ್ಲಾನ್ ಇತ್ತು. ಇನ್ನೂ ಉಳಿಸಿದ ಹಾಗೆ ಕಾಣಿಸ್ತಿಲ್ಲ. ಈಗ ಉಳಿಸಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ “ಈ ತಿಂಗಳು ಉಳಿಸಿದೆ” ಒತ್ತಿ.",
+      "🐷 बचत रिमाइंडर: आपने इस महीने की "+(imp.saveDay||5)+" तारीख तक "+rs(imp.saveTarget)+" बचाने की योजना बनाई थी, और यह अभी तक सहेजा नहीं गया है। अभी बचाएँ, या नीचे “इस महीने बचाया” दबाएँ।")});
+  if(income>0){
+    var left=income-expenses-(imp.emi||0)-(imp.saveTarget||0);
+    if(left>=0&&left<1000&&(expenses||imp.emi||imp.saveTarget))
+      out.push({level:"warn",text:loc(
+        "💡 Low balance warning: after expenses, EMI and saving, only "+rs(left)+" is left from your "+rs(income)+" income. Keep it for emergencies.",
+        "💡 ಎಚ್ಚರಿಕೆ: ಖರ್ಚು, ಕಂತು, ಉಳಿತಾಯ ಹೋದ ಮೇಲೆ ನಿಮ್ಮ ಆದಾಯ "+rs(income)+" ಇಂದ "+rs(left)+" ಮಾತ್ರ ಉಳಿಯುತ್ತೆ. ಅದನ್ನ ತುರ್ತು ಖರ್ಚಿಗೆ ಇಡಿ.",
+        "💡 कम बैलेंस चेतावनी: खर्च, किस्त और बचत के बाद आपकी आय "+rs(income)+" से सिर्फ़ "+rs(left)+" बचा है। इसे आपातकाल के लिए रखें।")});
+  }
+  if(!out.length&&(income||expenses||imp.emi||imp.saveTarget))
+    out.push({level:"ok",text:loc(
+      "✅ All good right now — no saving, EMI or expense reminder is due.",
+      "✅ ಈಗ ಎಲ್ಲಾ ಸರಿ ಇದೆ. ಉಳಿತಾಯ, ಕಂತು, ಖರ್ಚು ಯಾವ ನೆನಪೂ ಬಾಕಿ ಇಲ್ಲ.",
+      "✅ अभी सब ठीक है — कोई बचत, किस्त या खर्च रिमाइंडर बाकी नहीं है।")});
+  return out;
+}
+function recordsSummaryText(){
+  var imp=S.imp,parts=[];
+  var name=displayName();
+  if(S.lang==="kn"){
+    parts.push(name+" ಅವರ ದಾಖಲೆ.");
+    if(imp.income)parts.push("ತಿಂಗಳ ಆದಾಯ "+rs(imp.income)+".");
+    if(imp.saveTarget)parts.push("ತಿಂಗಳಿಗೆ ಉಳಿಸೋ ಗುರಿ "+rs(imp.saveTarget)+". ಈ ತಿಂಗಳು ಉಳಿಸಿದ್ದು "+rs(imp.saveActual||0)+".");
+    if(imp.emi)parts.push("ಕಂತು "+rs(imp.emi)+(imp.emiDueDay?", ಪ್ರತಿ ತಿಂಗಳು "+imp.emiDueDay+"ನೇ ತಾರೀಖು ಕಟ್ಟಬೇಕು":"")+".");
+    if(imp.expenses)parts.push("ಖರ್ಚು "+rs(imp.expenses)+".");
+    if(imp.budgetLimit)parts.push("ಬಜೆಟ್ ಮಿತಿ "+rs(imp.budgetLimit)+".");
+    S.goals.forEach(function(g){parts.push(goalSummaryText(g));});
+    reminderList().forEach(function(r){parts.push(r.text.replace(/[⚠️🔴⏰🐷💡✅]/g,""));});
+    if(parts.length===1)parts.push("ಇನ್ನೂ ದಾಖಲೆ ಇಲ್ಲ. ಮಿತ್ರಗೆ ನಿಮ್ಮ ಆದಾಯ ಹೇಳಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಹಾಕಿ.");
+    return parts.join(" ");
+  }
+  if(S.lang==="hi"){
+    parts.push(name+" के रिकॉर्ड।");
+    if(imp.income)parts.push("मासिक आय "+rs(imp.income)+"।");
+    if(imp.saveTarget)parts.push("हर महीने बचत लक्ष्य "+rs(imp.saveTarget)+"। इस महीने बचाया "+rs(imp.saveActual||0)+"।");
+    if(imp.emi)parts.push("किस्त "+rs(imp.emi)+(imp.emiDueDay?", हर महीने की "+imp.emiDueDay+" तारीख को देनी है":"")+"।");
+    if(imp.expenses)parts.push("खर्च "+rs(imp.expenses)+"।");
+    if(imp.budgetLimit)parts.push("बजट सीमा "+rs(imp.budgetLimit)+"।");
+    S.goals.forEach(function(g){parts.push(goalSummaryText(g));});
+    reminderList().forEach(function(r){parts.push(r.text.replace(/[⚠️🔴⏰🐷💡✅]/g,""));});
+    if(parts.length===1)parts.push("अभी कोई रिकॉर्ड नहीं है। मित्र को अपनी आय बताएँ, या नीचे भरें।");
+    return parts.join(" ");
+  }
+  parts.push(name+"'s records.");
+  if(imp.income)parts.push("Monthly income "+rs(imp.income)+".");
+  if(imp.saveTarget)parts.push("Saving target "+rs(imp.saveTarget)+" a month; saved this month "+rs(imp.saveActual||0)+".");
+  if(imp.emi)parts.push("EMI "+rs(imp.emi)+(imp.emiDueDay?", due on day "+imp.emiDueDay+" every month":"")+".");
+  if(imp.expenses)parts.push("Expenses "+rs(imp.expenses)+".");
+  if(imp.budgetLimit)parts.push("Budget limit "+rs(imp.budgetLimit)+".");
+  S.goals.forEach(function(g){parts.push(goalSummaryText(g));});
+  reminderList().forEach(function(r){parts.push(r.text.replace(/[⚠️🔴⏰🐷💡✅]/g,""));});
+  if(parts.length===1)parts.push("No records yet. Tell Mitra your income, or fill the boxes below.");
+  return parts.join(" ");
+}
 
 /* ---- Listen buttons: voice on every question, result and card ---- */
 function listenBtn(text,lang,label){
@@ -283,6 +475,9 @@ function qLabel(forId,labelText,speakText,lang){
 /* The main question of each screen, spoken when the screen opens
    (Voice On) and readable any time with its big Listen button. */
 var SCREEN_Q={
+login:{en:"Welcome to Money Mitra. First choose your language: Kannada, English or Hindi. Then type your name, or tap the green microphone beside the name box and speak your name. Mobile number is optional. This is a local profile saved on this device only. Mitra never asks for OTP, PIN or password.",
+kn:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಮೊದಲು ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ. ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್, ಇಲ್ಲಾಂದ್ರೆ ಹಿಂದಿ. ಆಮೇಲೆ ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ. ಇಲ್ಲಾಂದ್ರೆ ಹೆಸರಿನ ಬಾಕ್ಸ್ ಪಕ್ಕದ ಹಸಿರು ಮೈಕ್ ಒತ್ತಿ, ನಿಮ್ಮ ಹೆಸರು ಮಾತಲ್ಲೇ ಹೇಳಿ. ಮೊಬೈಲ್ ನಂಬರ್ ಬೇಕಿದ್ರೆ ಮಾತ್ರ ಹಾಕಿ. ಇದು ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯೋ ಪ್ರೊಫೈಲ್. ಮಿತ್ರ ಎಂದೂ ಒ ಟಿ ಪಿ, ಪಿನ್, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ.",
+hi:"मनी मित्र में स्वागत है। पहले अपनी भाषा चुनें: कन्नड़, अंग्रेज़ी या हिन्दी। फिर अपना नाम लिखें, या नाम बॉक्स के पास हरा माइक दबाकर अपना नाम बोलें। मोबाइल नंबर वैकल्पिक है। यह केवल इस डिवाइस पर सहेजी गई स्थानीय प्रोफ़ाइल है। मित्र कभी OTP, PIN या पासवर्ड नहीं माँगता।"},
 home:{en:"Welcome to Money Mitra. What would you like to do today? Tap the big microphone and talk to Mitra, or choose savings, budget, loan, government schemes, scam safety, or learning below.",
 kn:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಇವತ್ತು ಏನು ಮಾಡಬೇಕು? ದೊಡ್ಡ ಮೈಕ್ ಒತ್ತಿ. ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ. ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಮೋಸ ಸೇಫ್ಟಿ, ಕಲಿಕೆ — ಯಾವುದು ಬೇಕೋ ಆರಿಸಿ. ಪ್ರತಿ ಬಾಕ್ಸ್ ಪಕ್ಕದಲ್ಲೂ ಮೈಕ್ ಇದೆ. ಬರೆಯೋ ಬದಲು ಮಾತಲ್ಲೇ ಉತ್ತರ ಕೊಡಬಹುದು.",
 hi:"मनी मित्र में आपका स्वागत है। आज आप क्या करना चाहते हैं? बड़ा माइक दबाकर मित्र से बात करें, या नीचे बचत, बजट, ऋण, सरकारी योजनाएँ, धोखाधड़ी सुरक्षा या सीखना चुनें।"},
@@ -344,7 +539,9 @@ correct:{en:"Correct!",kn:"ಸರಿ ಉತ್ತರ!",hi:"सही जवा�
 notQuite:{en:"Not quite.",kn:"ಅದು ಸರಿ ಅಲ್ಲ.",hi:"सही नहीं।"},
 budgetSaved:{en:"Budget saved on this device.",kn:"ಬಜೆಟ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿದ್ದೀನಿ.",hi:"बजट इस डिवाइस पर सहेजा गया।"},
 loanSaved:{en:"Loan comparison saved on this device.",kn:"ಸಾಲದ ಲೆಕ್ಕ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿದ್ದೀನಿ.",hi:"ऋण तुलना इस डिवाइस पर सहेजी गई।"},
-voiceOnMsg:{en:"Voice is on. Every question will be spoken aloud.",kn:"ವಾಯ್ಸ್ ಆನ್ ಆಗಿದೆ. ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನೂ ಗಟ್ಟಿಯಾಗಿ ಹೇಳ್ತೀನಿ.",hi:"आवाज़ चालू है। हर प्रश्न बोला जाएगा।"}};
+voiceOnMsg:{en:"Voice is on. Every question will be spoken aloud.",kn:"ವಾಯ್ಸ್ ಆನ್ ಆಗಿದೆ. ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನೂ ಗಟ್ಟಿಯಾಗಿ ಹೇಳ್ತೀನಿ.",hi:"आवाज़ चालू है। हर प्रश्न बोला जाएगा।"},
+loginName:{en:"Your name. Type it, or tap the green microphone and speak your name in Kannada, Hindi or English.",kn:"ನಿಮ್ಮ ಹೆಸರು. ಬರೆಯಿರಿ, ಇಲ್ಲಾಂದ್ರೆ ಹಸಿರು ಮೈಕ್ ಒತ್ತಿ ನಿಮ್ಮ ಹೆಸರು ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ.",hi:"आपका नाम। लिखें, या हरा माइक दबाकर अपना नाम हिन्दी में बोलें।"},
+loginPhone:{en:"Mobile number, optional. Type it, or speak the digits. This is only saved on this device.",kn:"ಮೊಬೈಲ್ ನಂಬರ್, ಬೇಕಿದ್ರೆ ಮಾತ್ರ. ಬರೆಯಿರಿ, ಇಲ್ಲಾಂದ್ರೆ ಮೈಕ್ ಒತ್ತಿ ಅಂಕಿ ಹೇಳಿ. ಇದು ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.",hi:"मोबाइल नंबर, वैकल्पिक। लिखें, या माइक दबाकर अंक बोलें। यह केवल इस डिवाइस पर सहेजा जाता है।"}};
 function lbl(k){var v=VOICE_LBL[k];return v?(v[S.lang]||v.en):k;}
 function moneySummaryText(sm){
   if(S.lang==="kn")return "ನಿಮ್ಮ ಹಣ. ಆದಾಯ "+rs(sm.income)+". ಖರ್ಚು "+rs(sm.expenses)+". ಉಳಿದ ಹಣ "+rs(sm.remaining)+".";
@@ -1852,6 +2049,13 @@ function matchSelectOption(field,heard){
 }
 function cleanSpokenText(field,heard){
   var t=String(heard||"").trim();
+  if(field.id==="loginName"){
+    t=t.replace(/^(ನನ್ನ ಹೆಸರು|ಹೆಸರು|my name is|i am|name is|मेरा नाम|नाम)\s*[:\-]?\s*/i,"");
+  }
+  if(field.id==="loginPhone"){
+    var digits=t.replace(/\D/g,"");
+    if(digits.length>=10)t=digits.slice(-10);
+  }
   if(field.id==="goalName"){
     t=t.replace(/^(ನನ್ನ ಹೆಸರು|ಗುರಿ ಹೆಸರು|ಗುರಿ|my name is|goal name is|goal is|मेरा नाम|लक्ष्य)\s*[:\-]?\s*/i,"");
   }
@@ -2568,6 +2772,77 @@ function goalReply(lang,c,prefix){
     ?name+" के लिए "+rs(c.goalAmount)+", "+c.goalMonths+" महीनों में चाहिए। इसलिए हर महीने "+rs(monthly)+" बचाएँ। वेतन आते ही यह रकम अलग रख दें, खर्च न करें।"+afford+" एक महीना छूट जाए तो अगले महीने थोड़ा ज़्यादा बचाकर पूरा करें।"
     :"For "+name+": "+rs(c.goalAmount)+" in "+c.goalMonths+" months means saving "+rs(monthly)+" every month. Keep that amount aside on salary day itself, before spending."+afford+" If you miss one month, save a little extra the next month to catch up.")};
 }
+
+/* ---- Guided options: after an income (or a short spoken choice),
+   Mitra shows AND speaks tappable options and continues the chosen
+   flow with the figures already known — never re-asking them. ---- */
+function optionChips(lang){
+  if(lang==="kn")return["ಆದಾಯದಿಂದ ಉಳಿತಾಯ ಪ್ಲಾನ್ ಮಾಡಿ","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ","ನನಗೆ ಹೊಸ ಸಾಲ ಬೇಕು","ಖರ್ಚು ನಿರ್ವಹಿಸಿ","ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು","ಮೋಸ ಮೆಸೇಜ್ ಪರೀಕ್ಷಿಸಿ"];
+  if(lang==="hi")return["आय से बचत योजना बनाएँ","मेरी पहले से EMI है","मुझे नया ऋण चाहिए","खर्च संभालें","सरकारी योजनाएँ","धोखाधड़ी संदेश जाँचें"];
+  return["Plan saving from my income","About my EMI","I want to take a loan","Manage my expenses","Government schemes","Check a scam message"];
+}
+function incomeOptionsReply(lang,c){
+  c.awaiting="optionChoice";c.intent="options";
+  var inc=rs(c.income);
+  var text=lang==="kn"
+    ?"ಸರಿ, ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ "+inc+" ಅಂತ ಬರೆದಿಟ್ಟಿದ್ದೀನಿ. ಈಗ ಯಾವುದು ಬೇಕು? ಒಂದು: ಆದಾಯದಿಂದ ಉಳಿತಾಯ ಪ್ಲಾನ್. ಎರಡು: ನಿಮ್ಮ ಈಗಿರುವ ಕಂತು ಬಗ್ಗೆ. ಮೂರು: ಹೊಸ ಸಾಲ ತಗೊಳೋದು. ನಾಲ್ಕು: ಖರ್ಚು ನಿರ್ವಹಿಸೋದು. ಐದು: ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು. ಆರು: ಮೋಸ ಮೆಸೇಜ್ ಪರೀಕ್ಷೆ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ, ಇಲ್ಲಾಂದ್ರೆ ಮಾತಲ್ಲೇ ಹೇಳಿ."
+    :lang==="hi"
+    ?"ठीक है, आपकी मासिक आय "+inc+" नोट कर ली। अब क्या चाहिए? एक: आय से बचत योजना। दो: आपकी मौजूदा किस्त के बारे में। तीन: नया ऋण लेना। चार: खर्च संभालना। पाँच: सरकारी योजनाएँ। छह: धोखाधड़ी संदेश की जाँच। नीचे का बटन दबाएँ, या बोलकर बताएँ।"
+    :"Got it — your monthly income is "+inc+", and I have saved it in your records. What would you like next? One: plan saving from this income. Two: about your existing EMI. Three: take a new loan. Four: manage your expenses. Five: government schemes. Six: check a scam message. Tap an option below, or just say it.";
+  return{lang:lang,chips:optionChips(lang),text:text};
+}
+function routeOption(lang,c,choice){
+  var r=R[lang]||R.en;
+  if(choice==="save"){
+    c.intent="savePlan";
+    if(!c.income){c.awaiting="income";return{lang:lang,text:r.askIncome};}
+    var sug=Math.max(100,Math.floor(c.income*0.2/100)*100);
+    if(c.expenses||c.essentials){
+      var left=c.income-(c.expenses||c.essentials)-(c.existingEmi||0);
+      c.awaiting="saveTarget";
+      return{lang:lang,text:lang==="kn"
+        ?"ಸರಿ, ಉಳಿತಾಯ ಪ್ಲಾನ್ ಮಾಡೋಣ. ಆದಾಯ "+rs(c.income)+", ಖರ್ಚು "+rs(c.expenses||c.essentials)+(c.existingEmi?", ಕಂತು "+rs(c.existingEmi):"")+". ಉಳಿಯೋದು "+rs(left)+". ಸಾಮಾನ್ಯವಾಗಿ ಆದಾಯದ ಇಪ್ಪತ್ತು ಶೇಕಡಾ, ಅಂದ್ರೆ "+rs(sug)+" ಉಳಿಸಿದ್ರೆ ಒಳ್ಳೇದು. ನೀವು ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಉಳಿಸಬೇಕು? ಹೇಳಿ."
+        :lang==="hi"
+        ?"ठीक है, बचत योजना बनाते हैं। आय "+rs(c.income)+", खर्च "+rs(c.expenses||c.essentials)+(c.existingEmi?", किस्त "+rs(c.existingEmi):"")+"। बचता है "+rs(left)+"। आमतौर पर आय का बीस प्रतिशत, यानी "+rs(sug)+", बचाना अच्छा रहता है। आप हर महीने कितना बचाना चाहते हैं?"
+        :"Okay, let us plan saving. Income "+rs(c.income)+", expenses "+rs(c.expenses||c.essentials)+(c.existingEmi?", EMI "+rs(c.existingEmi):"")+", leaving "+rs(left)+". A common starting point is 20% of income, which is "+rs(sug)+" for you. How much would you like to save every month?"};
+    }
+    c.awaiting="spend";
+    return{lang:lang,text:lang==="kn"
+      ?"ಸರಿ, ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+" ಇಂದ ಉಳಿತಾಯ ಪ್ಲಾನ್ ಮಾಡೋಣ. ಆದಾಯದ ಇಪ್ಪತ್ತು ಶೇಕಡಾ ಅಂದ್ರೆ "+rs(sug)+" ಉಳಿಸಿದ್ರೆ ಒಳ್ಳೇದು, ಆದ್ರೆ ನಿಮ್ಮ ಖರ್ಚು ಗೊತ್ತಾದ್ರೆ ಸರಿಯಾದ ಪ್ಲಾನ್ ಕೊಡ್ತೀನಿ. ತಿಂಗಳಿಗೆ ಒಟ್ಟು ಎಷ್ಟು ಖರ್ಚು ಮಾಡ್ತೀರಾ? ಹೇಳಿ."
+      :lang==="hi"
+      ?"ठीक है, आपकी आय "+rs(c.income)+" से बचत योजना बनाते हैं। आय का बीस प्रतिशत यानी "+rs(sug)+" अच्छा लक्ष्य है, लेकिन आपका खर्च पता हो तो सही योजना दूँगा। आप महीने में कुल कितना खर्च करते हैं?"
+      :"Okay, let us plan saving from your "+rs(c.income)+" income. Twenty percent of income would be "+rs(sug)+" a month — a good target — but I can make the exact plan once I know your spending. How much do you spend in a month in total?"};
+  }
+  if(choice==="emi"){
+    c.intent="manageExisting";
+    return manageReply(lang,c,"","manageExisting");
+  }
+  if(choice==="loan"){
+    c.intent="newLoan";c.awaiting="loanAmount";
+    var known=c.income?(lang==="kn"?"ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+" ಗೊತ್ತಿದೆ, ಮತ್ತೆ ಕೇಳಲ್ಲ. ":lang==="hi"?"आपकी आय "+rs(c.income)+" पता है, फिर नहीं पूछूँगा। ":"I already know your income is "+rs(c.income)+", so I will not ask again. "):"";
+    return{lang:lang,text:known+r.askLoanAmount};
+  }
+  if(choice==="expenses"){
+    c.intent=c.existingEmi?"manageExisting":"manage";
+    return manageReply(lang,c,"",c.intent);
+  }
+  if(choice==="schemes"){c.intent="scheme";c.awaiting=null;return{lang:lang,text:r.schemes};}
+  if(choice==="scam"){c.intent="scam";c.awaiting=null;return{lang:lang,text:r.scam};}
+  return null;
+}
+function optionChoiceFrom(text,si,c){
+  /* Full chip phrases always route; short words only while Mitra
+     has just offered the options. */
+  if(/plan saving|ಉಳಿತಾಯ ಪ್ಲಾನ್|बचत योजना/.test(si)||/ಉಳಿತಾಯ ಪ್ಲಾನ್|बचत योजना/.test(text))return "save";
+  if(c.awaiting!=="optionChoice")return null;
+  if(/^(emi|kantu|ಕಂತು|किस्त)$/.test(si)||/\bemi\b|ಕಂತು|किस्त/.test(si)&&!/loan|ಸಾಲ|ऋण/.test(si))return "emi";
+  if(/loan|borrow|ಸಾಲ|ऋण|कर्ज/.test(si)||/ಸಾಲ|ऋण/.test(text))return "loan";
+  if(/save|saving|ಉಳಿತಾಯ|ಉಳಿಸ|बचत/.test(si)||/ಉಳಿತಾಯ|बचत/.test(text))return "save";
+  if(/expense|spend|manage|ಖರ್ಚು|खर्च/.test(si)||/ಖರ್ಚು|खर्च/.test(text))return "expenses";
+  if(/scheme|yojana|ಯೋಜನೆ|योजना/.test(si)||/ಯೋಜನೆ|योजना/.test(text))return "schemes";
+  if(/scam|otp|ಮೋಸ|धोखा/.test(si)||/ಮೋಸ|धोखा/.test(text))return "scam";
+  return null;
+}
 function mitraReply(text){
   text=normalizeDigits(normalizeTranscript(text));
   var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase(),si=intentText(text);
@@ -2643,6 +2918,11 @@ function mitraReply(text){
       ?"ठीक है, फिर मिलेंगे! अपना ध्यान रखिए। पैसे के बारे में कुछ चाहिए तो फिर आइए।"
       :"Goodbye, take care! Come back any time you need help with money."};
   }
+  var optChoice=optionChoiceFrom(text,si,c);
+  if(optChoice&&noFigures){
+    var routed=routeOption(lang,c,optChoice);
+    if(routed)return routed;
+  }
   /* ---- Intent layer: existing EMI / manage / savings goal ----
      Runs before the new-loan flow, so "already have EMI" can never
      be mistaken for a loan enquiry. Explicit new topics switch
@@ -2686,6 +2966,7 @@ function mitraReply(text){
     var prefix=switchAck(lang,prevIntent,convIntent);
     /* Capture every labelled figure in this message into slots. */
     if(f.income!==null)c.income=f.income;
+    if(f.saveTarget!==null)c.saveTarget=f.saveTarget;
     if(f.expenses!==null){c.expenses=f.expenses;c.essentials=f.expenses;}
     if(convIntent==="manageExisting"||convIntent==="manage"){
       var emiAmt=null;
@@ -2824,9 +3105,10 @@ function mitraReply(text){
   if(c.income&&c.expenses){
     /* Complete plan in one go — no re-asking what was already said. */
     c.awaiting=c.saveTarget?null:"saveTarget";
-    return{lang:lang,text:r.plan(c.income,c.expenses,c.saveTarget||0,f.months||null)};
+    return{lang:lang,chips:c.saveTarget?optionChips(lang):null,text:r.plan(c.income,c.expenses,c.saveTarget||0,f.months||null)};
   }
   if(c.income&&!c.expenses){
+    if(f.income!==null&&f.saveTarget===null)return incomeOptionsReply(lang,c);
     c.awaiting="spend";
     var pre=(f.saveTarget!==null)?r.gotIt(capturedParts):"";
     return{lang:lang,text:pre+r.askSpend(c.income)};
@@ -2865,10 +3147,11 @@ function askMitra(text,byVoice){
      the detected language. Bare numbers and mixed/short answers
      keep the current (possibly manually chosen) language. */
   var detected=applyAutoLanguage(text);
-  S.chat.push({role:"user",text:text});
+  S.chat.push({role:"user",text:text,ts:Date.now()});
   setVoiceState("processing");
   var reply=mitraReply(text);
-  S.chat.push({role:"mitra",text:reply.text,lang:reply.lang,chips:reply.chips||null});
+  syncImpFromChat(text);
+  S.chat.push({role:"mitra",text:reply.text,lang:reply.lang,chips:reply.chips||null,ts:Date.now()});
   if(S.chat.length>60)S.chat=S.chat.slice(-60);
   save();renderChat();
   var tr=$("transcript");if(tr)tr.textContent="🎧 "+text;
@@ -2929,13 +3212,146 @@ function bindMic(){
   var ab=$("answerMicBtn");if(ab)ab.onclick=startListening;
   var as=$("answerStopBtn");if(as)as.onclick=stopAllVoice;
   var st=$("stopSpeakBtn");if(st)st.onclick=stopAllVoice;
-  var nc=$("newConvBtn");if(nc)nc.onclick=function(){stopAllVoice();S.chat=[];S.ctx={};save();renderChat();var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
+  var nc=$("newConvBtn");if(nc)nc.onclick=function(){
+    if(S.chat.length&&confirmAction!=="newConv"){
+      confirmAction="newConv";
+      nc.textContent="🗑️ "+loc("Tap again to delete this chat and start new","ಈ ಮಾತುಕತೆ ಅಳಿಸಿ ಹೊಸದು ಶುರು ಮಾಡೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","यह बातचीत हटाकर नई शुरू करने के लिए फिर दबाएँ");
+      return;
+    }
+    confirmAction=null;stopAllVoice();S.chat=[];S.ctx={};save();renderChat();
+    nc.textContent="↺ "+loc("New conversation","ಹೊಸ ಮಾತುಕತೆ","नई बातचीत");
+    var tr=$("transcript");if(tr)tr.textContent="🎧 …";var lr=$("lastReply");if(lr)lr.style.display="none";};
 }
 var CATS=["Food","Household","Education","Healthcare","Transport","Farming","Savings","Other"];
 function startPromptText(){
   if(S.lang==="kn")return "ನಿಮ್ಮ ಸ್ವಂತ ಅಂಕಿಗಳಿಂದ ಶುರು ಮಾಡಿ. ಮೈಕ್ ಒತ್ತಿ. ಮಿತ್ರಗೆ ಒಂದೇ ಮಾತಲ್ಲಿ ಹೇಳಿ: ನನ್ನ ತಿಂಗಳ ಆದಾಯ ಇಪ್ಪತ್ತು ಸಾವಿರ ರೂಪಾಯಿ. ನಾನು ಹನ್ನೆರಡು ಸಾವಿರ ಖರ್ಚು ಮಾಡ್ತೀನಿ. ಐದು ಸಾವಿರ ಉಳಿಸಬೇಕು. ಇಲ್ಲಾಂದ್ರೆ ಉಳಿತಾಯ ಪೇಜ್‌ನಲ್ಲಿ ಆದಾಯ, ಖರ್ಚು ಹಾಕಿ. ಬಜೆಟ್ ಪೇಜ್‌ನಲ್ಲಿ ತಿಂಗಳ ಪ್ಲಾನ್ ಮಾಡಿ. ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.";
   if(S.lang==="hi")return "अपने खुद के आँकड़ों से शुरू करें। माइक दबाकर मित्र को एक ही वाक्य में बताएँ: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। या बचत में अपनी आय और खर्च जोड़ें, और बजट में अपने महीने की योजना बनाएँ। आपकी जानकारी इस डिवाइस पर सहेजी जाती है।";
   return "Start with your own figures. Tap the microphone and tell Mitra in one sentence: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. Or add your income and expenses in Savings, and plan your month in Budget. Your entries are saved on this device.";
+}
+function viewLogin(){
+  var langBtns=[["auto","🌐 Auto"],["kn","ಕನ್ನಡ"],["en","English"],["hi","हिन्दी"]].map(function(x){
+    var on=x[0]==="auto"?S.langMode==="auto":(S.langMode==="manual"&&S.lang===x[0]);
+    return '<button type="button" data-loginlang="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>';
+  }).join("");
+  var head='<div class="card"><h2>💚 '+loc("Welcome to Money Mitra","ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ","मनी मित्र में स्वागत है")+'</h2>'+
+  '<p class="mut">'+loc("First choose your language. In <b>Auto</b>, Mitra listens in <b>ಕನ್ನಡ first</b>, then follows you — Hindi or English if Kannada is not working for you.",
+    "ಮೊದಲು ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ. <b>Auto</b> ಇದ್ರೆ ಮಿತ್ರ ಮೊದಲು <b>ಕನ್ನಡ</b> ಕೇಳ್ತಾರೆ. ಕನ್ನಡ ಆಗದಿದ್ರೆ ಹಿಂದಿ, ಇಂಗ್ಲಿಷ್ ಕೂಡ ಆಗುತ್ತೆ.",
+    "पहले अपनी भाषा चुनें। <b>Auto</b> में मित्र पहले <b>कन्नड़</b> सुनता है, फिर आपकी भाषा — हिन्दी या अंग्रेज़ी — में जवाब देता है।")+'</p>'+
+  '<div class="loginlang" role="group" aria-label="Language">'+langBtns+'</div>'+
+  '<p>'+listenBtn(screenQ("login"),S.lang)+'</p>';
+  var honesty='<div class="okbox">🔒 '+loc(
+    "This login is a <b>local profile saved on this device only</b> — your name, chat history and records stay in this phone's browser. There is no server account, and Mitra <b>never asks for OTP, PIN or password</b>. Anyone with this phone can open this profile, so do not enter bank secrets.",
+    "ಇದು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯೋ ಪ್ರೊಫೈಲ್</b> ಮಾತ್ರ. ನಿಮ್ಮ ಹೆಸರು, ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತೆ. ಸರ್ವರ್ ಖಾತೆ ಇಲ್ಲ. ಮಿತ್ರ <b>ಎಂದೂ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ</b>. ಈ ಫೋನ್ ಇರೋರು ಯಾರಾದ್ರೂ ತೆಗೆಯಬಹುದು, ಹಾಗಾಗಿ ಬ್ಯಾಂಕ್ ಗುಟ್ಟು ಹಾಕಬೇಡಿ.",
+    "यह लॉगिन <b>केवल इस डिवाइस पर सहेजी गई स्थानीय प्रोफ़ाइल</b> है — आपका नाम, बातचीत और रिकॉर्ड इसी फोन के ब्राउज़र में रहते हैं। कोई सर्वर खाता नहीं है, और मित्र <b>कभी OTP, PIN या पासवर्ड नहीं माँगता</b>। इस फोन वाला कोई भी इसे खोल सकता है, इसलिए बैंक के रहस्य न डालें।")+'</div>';
+  var hasProfile=!!(S.profile&&S.currentUser&&!S.guest);
+  var welcome="";
+  if(hasProfile&&!loginShowForm){
+    welcome='<h3>👋 '+loc("Welcome back, ","ಮತ್ತೆ ಸ್ವಾಗತ, ","फिर स्वागत है, ")+esc(S.profile.name)+'!</h3>'+
+    '<p class="mut">'+loc("Your chat history and records are saved on this device.","ನಿಮ್ಮ ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿದಿದೆ.","आपकी बातचीत और रिकॉर्ड इस डिवाइस पर सहेजे हैं।")+'</p>'+
+    '<button type="button" class="btn bigbtn" id="continueBtn">▶ '+loc("Continue as ","ಮುಂದುವರಿಯಿರಿ, ","जारी रखें, ")+esc(S.profile.name)+'</button>'+
+    '<button type="button" class="btn ghost bigbtn" id="switchBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>';
+  }
+  var form="";
+  if(!hasProfile||loginShowForm){
+    form='<h3>'+loc("Your name","ನಿಮ್ಮ ಹೆಸರು","आपका नाम")+'</h3>'+
+    '<p class="mut">'+loc("Type your name, <b>or tap the green 🎙️ mic beside the box and speak your name</b> in your local language — ಕನ್ನಡ, हिन्दी or English.",
+      "ಹೆಸರು ಬರೆಯಿರಿ, <b>ಇಲ್ಲಾಂದ್ರೆ ಬಾಕ್ಸ್ ಪಕ್ಕದ ಹಸಿರು 🎙️ ಮೈಕ್ ಒತ್ತಿ, ಹೆಸರು ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ</b>. ಹಿಂದಿ, ಇಂಗ್ಲಿಷ್ ಆದ್ರೂ ಸರಿ.",
+      "नाम लिखें, <b>या बॉक्स के पास हरा 🎙️ माइक दबाकर अपनी भाषा में नाम बोलें</b> — हिन्दी, ಕನ್ನಡ या English।")+'</p>'+
+    qLabel("loginName",loc("Name","ಹೆಸರು","नाम"),lbl("loginName"))+
+    '<input type="text" id="loginName" autocomplete="name" placeholder="'+esc(loc("e.g. Lakshmi","ಉದಾ: ಲಕ್ಷ್ಮಿ","जैसे लक्ष्मी"))+'">'+
+    qLabel("loginPhone",loc("Mobile number (optional)","ಮೊಬೈಲ್ ನಂಬರ್ (ಬೇಕಿದ್ರೆ ಮಾತ್ರ)","मोबाइल नंबर (वैकल्पिक)"),lbl("loginPhone"))+
+    '<input type="text" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">'+
+    '<div class="err" id="loginErr" style="display:none"></div>'+
+    '<button type="button" class="btn bigbtn" id="loginBtn">✅ '+loc("Start with my profile","ನನ್ನ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಶುರು ಮಾಡಿ","मेरी प्रोफ़ाइल से शुरू करें")+'</button>'+
+    (hasProfile?'<button type="button" class="btn ghost bigbtn" id="cancelSwitchBtn">↩ '+loc("Back to ","ಹಿಂದೆ, ","वापस, ")+esc(S.profile.name)+'</button>':"")+
+    '<button type="button" class="btn navy bigbtn" id="guestBtn">👤 '+loc("Continue as guest — no login","ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ — ಲಾಗಿನ್ ಬೇಡ","अतिथि के रूप में जारी रखें — लॉगिन नहीं")+'</button>'+
+    '<p class="mut small">'+loc("Guest records are also saved on this device, separately from named profiles.","ಅತಿಥಿ ದಾಖಲೆಯೂ ಈ ಫೋನ್‌ನಲ್ಲೇ, ಬೇರೆ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಬೇರೆಯಾಗಿ ಉಳಿಯುತ್ತೆ.","अतिथि रिकॉर्ड भी इसी डिवाइस पर, नाम वाली प्रोफ़ाइलों से अलग सहेजे जाते हैं।")+'</p>';
+  }
+  return head+welcome+form+honesty+'</div>';
+}
+function dashboardHTML(){
+  var imp=S.imp;
+  var rems=reminderList();
+  var remHTML=rems.map(function(r){return '<div class="remind '+r.level+'">'+esc(r.text)+'</div>';}).join("");
+  function stat(label,val,sub){
+    return '<div class="stat"><div class="l">'+esc(label)+'</div><div class="n">'+esc(val)+'</div>'+(sub?'<div class="small mut">'+esc(sub)+'</div>':"")+'</div>';
+  }
+  var stats='<div class="grid g3">'+
+    stat(loc("Monthly income","ತಿಂಗಳ ಆದಾಯ","मासिक आय"),imp.income?rs(imp.income):"—")+
+    stat(loc("Saving target / month","ತಿಂಗಳ ಉಳಿತಾಯ ಗುರಿ","बचत लक्ष्य / महीना"),imp.saveTarget?rs(imp.saveTarget):"—",
+      imp.saveTarget?loc("saved this month ","ಈ ತಿಂಗಳು ಉಳಿಸಿದ್ದು ","इस महीने बचाया ")+rs(imp.saveActual||0):"")+
+    stat(loc("EMI / month","ತಿಂಗಳ ಕಂತು","किस्त / महीना"),imp.emi?rs(imp.emi):"—",
+      imp.emi&&imp.emiDueDay?loc("due day ","ಕಟ್ಟೋ ದಿನ ","देने की तारीख ")+imp.emiDueDay:"")+
+    stat(loc("Expenses","ಖರ್ಚು","खर्च"),imp.expenses?rs(imp.expenses):"—",
+      imp.budgetLimit?loc("budget limit ","ಬಜೆಟ್ ಮಿತಿ ","बजट सीमा ")+rs(imp.budgetLimit):"")+
+    stat(loc("Savings goals","ಉಳಿತಾಯ ಗುರಿಗಳು","बचत लक्ष्य"),String(S.goals.length),
+      S.goals.length?rs(S.goals.reduce(function(a,g){return a+(g.saved||0);},0))+loc(" saved"," ಉಳಿಸಿದ್ದು"," बचाया"):"")+
+    stat(loc("Left after plan","ಪ್ಲಾನ್ ಆದ ಮೇಲೆ ಉಳಿದಿದ್ದು","योजना के बाद बचा"),
+      imp.income?rs(imp.income-(imp.expenses||0)-(imp.emi||0)-(imp.saveTarget||0)):"—")+
+  '</div>';
+  function numField(id,label,speak,val,min,max){
+    return '<div>'+qLabel(id,label,speak)+'<input type="number" id="'+id+'" min="'+(min||0)+'"'+(max?' max="'+max+'"':"")+' value="'+(val||0)+'"></div>';
+  }
+  var edit='<details><summary>✏️ '+loc("Edit my important records","ನನ್ನ ಮುಖ್ಯ ದಾಖಲೆ ಬದಲಾಯಿಸಿ","मेरे महत्वपूर्ण रिकॉर्ड बदलें")+'</summary>'+
+  '<p class="mut small">'+loc("These fill automatically when you tell Mitra in chat. Change any box — tap its green 🎙️ mic to speak instead of typing — then tap Save records.",
+    "ಮಿತ್ರಗೆ ಮಾತಲ್ಲಿ ಹೇಳಿದ್ರೆ ಇವು ತಾವೇ ತುಂಬುತ್ತೆ. ಯಾವ ಬಾಕ್ಸ್ ಬೇಕಾದ್ರೂ ಬದಲಾಯಿಸಿ — ಬರೆಯೋ ಬದಲು ಹಸಿರು 🎙️ ಮೈಕ್ ಒತ್ತಿ ಹೇಳಿ — ಆಮೇಲೆ ದಾಖಲೆ ಉಳಿಸಿ ಒತ್ತಿ.",
+    "मित्र को बातचीत में बताने पर ये अपने आप भर जाते हैं। कोई भी बॉक्स बदलें — लिखने के बजाय हरा 🎙️ माइक दबाकर बोलें — फिर रिकॉर्ड सहेजें दबाएँ।")+'</p>'+
+  '<div class="grid g2">'+
+  numField("impIncome",loc("Monthly income (₹)","ತಿಂಗಳ ಆದಾಯ (₹)","मासिक आय (₹)"),lbl("budIncome"),imp.income)+
+  numField("impSaveTarget",loc("Saving target / month (₹)","ತಿಂಗಳ ಉಳಿತಾಯ ಗುರಿ (₹)","बचत लक्ष्य / महीना (₹)"),
+    loc("How much do you want to save every month, in rupees?","ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಉಳಿಸಬೇಕು? ರೂಪಾಯಿಯಲ್ಲಿ ಹೇಳಿ.","हर महीने कितना बचाना चाहते हैं, रुपये में?"),imp.saveTarget)+
+  numField("impSaveActual",loc("Saved this month (₹)","ಈ ತಿಂಗಳು ಉಳಿಸಿದ್ದು (₹)","इस महीने बचाया (₹)"),
+    loc("How much have you saved this month, in rupees?","ಈ ತಿಂಗಳು ಎಷ್ಟು ಉಳಿಸಿದ್ದೀರಾ? ರೂಪಾಯಿಯಲ್ಲಿ ಹೇಳಿ.","इस महीने कितना बचाया, रुपये में?"),imp.saveActual)+
+  numField("impSaveDay",loc("Save by day of month (1–31)","ಯಾವ ತಾರೀಖಿನ ಒಳಗೆ ಉಳಿಸಬೇಕು (1–31)","किस तारीख तक बचाएँ (1–31)"),
+    loc("By which day of the month will you save? For example, five.","ತಿಂಗಳ ಯಾವ ತಾರೀಖಿನ ಒಳಗೆ ಉಳಿಸ್ತೀರಾ? ಉದಾಹರಣೆಗೆ ಐದು.","महीने की किस तारीख तक बचाएँगे? जैसे पाँच।"),imp.saveDay||5,1,31)+
+  numField("impEmi",loc("EMI / month (₹)","ತಿಂಗಳ ಕಂತು (₹)","किस्त / महीना (₹)"),
+    loc("How much EMI do you pay every month, in rupees?","ಪ್ರತಿ ತಿಂಗಳು ಕಂತು ಎಷ್ಟು ಕಟ್ಟ್ತೀರಾ? ರೂಪಾಯಿಯಲ್ಲಿ ಹೇಳಿ.","हर महीने किस्त कितनी देते हैं, रुपये में?"),imp.emi)+
+  numField("impEmiDue",loc("EMI due day (1–31, 0 = not set)","ಕಂತು ಕಟ್ಟೋ ದಿನ (1–31, 0 = ಇಲ್ಲ)","किस्त की तारीख (1–31, 0 = तय नहीं)"),
+    loc("On which day of the month is your EMI due? For example, ten.","ತಿಂಗಳ ಯಾವ ತಾರೀಖಿಗೆ ಕಂತು ಕಟ್ಟಬೇಕು? ಉದಾಹರಣೆಗೆ ಹತ್ತು.","महीने की किस तारीख को किस्त देनी है? जैसे दस।"),imp.emiDueDay,0,31)+
+  numField("impExpenses",loc("Monthly expenses (₹)","ತಿಂಗಳ ಖರ್ಚು (₹)","मासिक खर्च (₹)"),
+    loc("How much do you spend in a month in total, in rupees?","ತಿಂಗಳಿಗೆ ಒಟ್ಟು ಎಷ್ಟು ಖರ್ಚು ಮಾಡ್ತೀರಾ? ರೂಪಾಯಿಯಲ್ಲಿ ಹೇಳಿ.","महीने में कुल कितना खर्च करते हैं, रुपये में?"),imp.expenses)+
+  numField("impBudget",loc("Budget limit (₹, 0 = not set)","ಬಜೆಟ್ ಮಿತಿ (₹, 0 = ಇಲ್ಲ)","बजट सीमा (₹, 0 = तय नहीं)"),
+    loc("What is your monthly expense budget limit, in rupees?","ತಿಂಗಳ ಖರ್ಚಿನ ಮಿತಿ ಎಷ್ಟು? ರೂಪಾಯಿಯಲ್ಲಿ ಹೇಳಿ.","मासिक खर्च की बजट सीमा कितनी है, रुपये में?"),imp.budgetLimit)+
+  '</div><p class="row"><button type="button" class="btn" id="saveImpBtn">💾 '+loc("Save records","ದಾಖಲೆ ಉಳಿಸಿ","रिकॉर्ड सहेजें")+'</button>'+
+  '<button type="button" class="btn navy" id="savedMonthBtn">🐷 '+loc("I saved this month","ಈ ತಿಂಗಳು ಉಳಿಸಿದೆ","इस महीने बचाया")+'</button></p>'+
+  '<div class="okbox" id="impMsg" style="display:none"></div></details>';
+  var actions='<p class="row">'+listenBtn(recordsSummaryText(),S.lang,
+      loc("Listen to my records","ನನ್ನ ದಾಖಲೆ ಕೇಳಿ","मेरे रिकॉर्ड सुनें"))+
+    '<button type="button" class="btn ghost" id="copySummaryBtn">📋 '+loc("Copy summary","ಸಾರಾಂಶ ಕಾಪಿ ಮಾಡಿ","सारांश कॉपी करें")+'</button>'+
+    '<button type="button" class="btn ghost" id="notifyBtn">🔔 '+loc("Turn on reminder notifications","ನೆನಪು ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಮಾಡಿ","रिमाइंडर नोटिफिकेशन चालू करें")+'</button></p>'+
+    '<div class="okbox" id="dashMsg" style="display:none" aria-live="polite"></div>'+
+    '<p class="mut small">'+loc("Reminders are <b>in-app reminders on this device</b> — they show here when you open Money Mitra. Notifications are asked only when you tap the button above; nothing is sent to a server.",
+      "ನೆನಪುಗಳು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ, ಆ್ಯಪ್ ಒಳಗೆ</b> ಕಾಣಿಸುತ್ತೆ — ಮನಿ ಮಿತ್ರ ತೆರೆದಾಗ ಕಾಣಿಸುತ್ತೆ. ನೋಟಿಫಿಕೇಶನ್ ಬೇಕಿದ್ರೆ ಮೇಲಿನ ಬಟನ್ ಒತ್ತಿದಾಗ ಮಾತ್ರ ಕೇಳುತ್ತೆ. ಸರ್ವರ್‌ಗೆ ಏನೂ ಹೋಗಲ್ಲ.",
+      "रिमाइंडर <b>इसी डिवाइस पर, ऐप के अंदर</b> दिखते हैं — मनी मित्र खोलने पर। नोटिफिकेशन केवल ऊपर का बटन दबाने पर माँगा जाता है; सर्वर पर कुछ नहीं भेजा जाता।")+'</p>';
+  return '<div class="card"><h2>👋 '+loc("Hello, ","ನಮಸ್ಕಾರ, ","नमस्ते, ")+esc(displayName())+
+    (S.guest?' <span class="pill info">'+loc("Guest","ಅತಿಥಿ","अतिथि")+'</span>':"")+'</h2>'+
+    '<p class="mut">'+loc("Your important records — kept automatically from your chat and forms, saved on this device.",
+      "ನಿಮ್ಮ ಮುಖ್ಯ ದಾಖಲೆ — ಮಾತುಕತೆ, ಫಾರ್ಮ್ ಇಂದ ತಾವೇ ಉಳಿಯುತ್ತೆ, ಈ ಫೋನ್‌ನಲ್ಲೇ.",
+      "आपके महत्वपूर्ण रिकॉर्ड — बातचीत और फ़ॉर्म से अपने आप, इसी डिवाइस पर सहेजे जाते हैं।")+'</p>'+
+    remHTML+stats+actions+edit+
+    '<p class="row"><button type="button" class="btn ghost" id="switchUserBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>'+
+    (confirmAction==="deleteData"
+      ?'<button type="button" class="btn red" id="deleteDataBtn">🗑️ '+loc("Tap again to delete ALL my data on this device","ಈ ಫೋನ್‌ನಲ್ಲಿರೋ ನನ್ನ ಎಲ್ಲಾ ಮಾಹಿತಿ ಅಳಿಸೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","इस डिवाइस पर मेरा सारा डेटा हटाने के लिए फिर दबाएँ")+'</button>'
+      :'<button type="button" class="btn ghost" id="deleteDataBtn">🗑️ '+loc("Delete my data","ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ","मेरा डेटा हटाएँ")+'</button>')+
+    '</p><p class="mut small">🔒 '+loc("Privacy: your profile, chat and records never leave this device. Deleting removes this profile's data from this browser.",
+      "ಗೌಪ್ಯತೆ: ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್ ಬಿಟ್ಟು ಹೋಗಲ್ಲ. ಅಳಿಸಿದ್ರೆ ಈ ಪ್ರೊಫೈಲ್ ಮಾಹಿತಿ ಈ ಬ್ರೌಸರ್‌ನಿಂದ ಹೋಗುತ್ತೆ.",
+      "गोपनीयता: आपकी प्रोफ़ाइल, बातचीत और रिकॉर्ड इस डिवाइस से बाहर नहीं जाते। हटाने से इस प्रोफ़ाइल का डेटा इस ब्राउज़र से हट जाएगा।")+'</p></div>';
+}
+function historyHTML(){
+  var items=S.chat.slice(-8);
+  var list=items.length?items.map(function(m){
+    var when=m.ts?new Date(m.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" ":"";
+    return '<div class="histitem"><b>'+esc(when+(m.role==="user"?loc("You","ನೀವು","आप"):loc("Mitra","ಮಿತ್ರ","मित्र")))+':</b> '+
+      esc(m.text.length>160?m.text.slice(0,160)+"…":m.text)+'</div>';
+  }).join(""):'<p class="mut">'+loc("No chat history yet. Talk to Mitra — your conversation will be saved here on this device.",
+    "ಇನ್ನೂ ಮಾತುಕತೆ ಇಲ್ಲ. ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ — ನಿಮ್ಮ ಮಾತುಕತೆ ಇಲ್ಲಿ, ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.",
+    "अभी बातचीत का इतिहास नहीं है। मित्र से बात करें — आपकी बातचीत यहाँ, इसी डिवाइस पर सहेजी जाएगी।")+'</p>';
+  return '<div class="card"><h3>💬 '+loc("My chat history","ನನ್ನ ಮಾತುಕತೆ","मेरी बातचीत का इतिहास")+'</h3>'+list+
+  '<p class="row"><button type="button" class="btn" data-go="mitra">🎙️ '+loc("Open Mitra chat","ಮಿತ್ರ ಚಾಟ್ ತೆಗೆಯಿರಿ","मित्र चैट खोलें")+'</button>'+
+  (S.chat.length?(confirmAction==="clearChat"
+    ?'<button type="button" class="btn red" id="clearChatBtn">🗑️ '+loc("Tap again to delete chat history","ಮಾತುಕತೆ ಅಳಿಸೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","बातचीत हटाने के लिए फिर दबाएँ")+'</button>'
+    :'<button type="button" class="btn ghost" id="clearChatBtn">🗑️ '+loc("Delete chat history","ಮಾತುಕತೆ ಅಳಿಸಿ","बातचीत हटाएँ")+'</button>'):"")+
+  '</p></div>';
 }
 function viewHome(){
   var sm=summary(),g=S.goals[0];
@@ -2965,8 +3381,9 @@ function viewHome(){
   }
   var goalBlock=g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' / '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' '+loc("still to save","ಇನ್ನೂ ಉಳಿಸಬೇಕು","और बचाना है")+'</p><p>'+listenBtn(goalSummaryText(g),S.lang)+'</p></div>'
     :(S.records.length?'<div class="card"><h3>🐷 '+loc("No savings goal yet","ಇನ್ನೂ ಉಳಿತಾಯ ಗುರಿ ಇಲ್ಲ","अभी बचत लक्ष्य नहीं है")+'</h3><p class="mut">'+loc("Give your saving a name and a target — for example, an emergency fund — and watch it grow.","ನಿಮ್ಮ ಉಳಿತಾಯಕ್ಕೆ ಒಂದು ಹೆಸರು, ಒಂದು ಗುರಿ ಕೊಡಿ — ಉದಾಹರಣೆಗೆ ತುರ್ತು ಖರ್ಚಿಗೆ. ಆಮೇಲೆ ಅದು ಬೆಳೆಯೋದು ನೋಡಿ.","अपनी बचत को नाम और लक्ष्य दें — जैसे आपातकालीन कोष — और उसे बढ़ते देखें।")+'</p><p class="row">'+listenBtn(lbl("goalName")+" "+lbl("goalTarget"),S.lang)+'<button class="btn" data-go="savings">'+loc("Create a savings goal","ಉಳಿತಾಯ ಗುರಿ ಮಾಡಿ","बचत लक्ष्य बनाएँ")+'</button></p></div>':"");
-  return '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
-  moneyBlock+goalBlock+
+  return dashboardHTML()+
+  '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
+  moneyBlock+goalBlock+historyHTML()+
   '<h2 style="color:var(--navy);margin:22px 0 12px">'+loc("What would you like to do?","ಏನು ಮಾಡಬೇಕು?","आप क्या करना चाहते हैं?")+'</h2>'+
   '<div class="modgrid">'+tiles+'</div>';
 }
@@ -3312,7 +3729,7 @@ function viewLearn(){
   return '<div class="card"><h2>📚 '+loc("Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र")+'</h2><p class="mut">'+loc("Short lessons with audio and a quiz.","ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.","छोटे पाठ, ऑडियो और प्रश्न के साथ।")+'</p><p>'+listenBtn(screenQ("learn"),S.lang)+'</p>'+
   '<p><b>'+loc("Your progress:","ನಿಮ್ಮ ಪ್ರಗತಿ:","आपकी प्रगति:")+' '+done+' / '+LESSONS.length+'</b></p><div class="bar"><i style="width:'+Math.round(done/LESSONS.length*100)+'%"></i></div></div>'+cards;
 }
-var VIEWS={home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
+var VIEWS={login:viewLogin,home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
 function render(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){
@@ -3351,6 +3768,11 @@ function render(){
     vt.setAttribute("aria-pressed",S.voiceOn!==false?"true":"false");}
   $("tagline").textContent=t("tag");
   updateVoiceStatus();
+  /* Login is the front page: module tabs appear after login/guest. */
+  var onLogin=cur==="login";
+  $("tabs").style.display=onLogin?"none":"";
+  $("bottomnav").style.display=onLogin?"none":"";
+  if(wb)wb.style.display=onLogin?"none":"";
   $("tabs").innerHTML=MODS.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'">'+m[1]+" "+esc(t(m[0]))+'</button>';}).join("");
   var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
   $("bottomnav").innerHTML=bn.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("");
@@ -3368,6 +3790,135 @@ function render(){
   if(cur==="loan")$("loanOut").innerHTML=loanCompareHTML();
 }
 function bindModule(){
+  /* ---- login / profile / dashboard ---- */
+  document.querySelectorAll("[data-loginlang]").forEach(function(b){
+    b.onclick=function(){
+      stopAllVoice();
+      if(b.dataset.loginlang==="auto")setAutoLanguage();
+      else setManualLanguage(b.dataset.loginlang);
+      render();speak(screenQ(cur),S.lang);
+    };
+  });
+  var contBtn=$("continueBtn");
+  if(contBtn)contBtn.onclick=function(){doLogin(S.profile.name,S.profile.phone,false);};
+  var swBtn=$("switchBtn");if(swBtn)swBtn.onclick=switchUser;
+  var sw2=$("switchUserBtn");if(sw2)sw2.onclick=switchUser;
+  var cancelSw=$("cancelSwitchBtn");
+  if(cancelSw)cancelSw.onclick=function(){loginShowForm=false;render();};
+  var guestBtn=$("guestBtn");
+  if(guestBtn)guestBtn.onclick=function(){doLogin("Guest","",true);};
+  var loginBtn=$("loginBtn");
+  if(loginBtn){
+    var doFormLogin=function(){
+      var name=($("loginName").value||"").trim();
+      var phone=($("loginPhone").value||"").replace(/\D/g,"");
+      var err=$("loginErr");
+      if(name.length<2){
+        var msg=loc("Please type your name, or tap the green 🎙️ mic beside the name box and speak it. Or continue as guest below.",
+          "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೆಸರಿನ ಬಾಕ್ಸ್ ಪಕ್ಕದ ಹಸಿರು 🎙️ ಮೈಕ್ ಒತ್ತಿ ಹೆಸರು ಹೇಳಿ. ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ.",
+          "अपना नाम लिखें, या नाम बॉक्स के पास हरा 🎙️ माइक दबाकर नाम बोलें। या नीचे अतिथि के रूप में जारी रखें।");
+        if(err){err.textContent=msg;err.style.display="";}
+        speak(msg,S.lang);return;
+      }
+      if(phone&&phone.length<10){
+        var pmsg=loc("That mobile number looks short — check it, or clear the box and continue without it. Mobile is optional.",
+          "ಮೊಬೈಲ್ ನಂಬರ್ ಚಿಕ್ಕದಾಗಿದೆ. ನೋಡಿ ಸರಿ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಬಾಕ್ಸ್ ಖಾಲಿ ಮಾಡಿ ಮುಂದುವರಿಯಿರಿ. ಮೊಬೈಲ್ ಬೇಕೇಬೇಕು ಅಂತ ಇಲ್ಲ.",
+          "मोबाइल नंबर छोटा लग रहा है — जाँचें, या बॉक्स खाली करके बिना नंबर जारी रखें। मोबाइल वैकल्पिक है।");
+        if(err){err.textContent=pmsg;err.style.display="";}
+        speak(pmsg,S.lang);return;
+      }
+      doLogin(name,phone,false);
+    };
+    loginBtn.onclick=doFormLogin;
+    ["loginName","loginPhone"].forEach(function(id){
+      var el=$(id);if(el)el.addEventListener("keydown",function(e){if(e.key==="Enter")doFormLogin();});
+    });
+  }
+  function dashMsg(msg){
+    var el=$("dashMsg")||$("impMsg");
+    if(el){el.textContent=msg;el.style.display="";}
+  }
+  var saveImp=$("saveImpBtn");
+  if(saveImp)saveImp.onclick=function(){
+    S.imp.income=Math.max(0,+$("impIncome").value||0);
+    S.imp.saveTarget=Math.max(0,+$("impSaveTarget").value||0);
+    S.imp.saveActual=Math.max(0,+$("impSaveActual").value||0);
+    S.imp.saveDay=Math.min(31,Math.max(1,+$("impSaveDay").value||5));
+    S.imp.emi=Math.max(0,+$("impEmi").value||0);
+    S.imp.emiDueDay=Math.min(31,Math.max(0,+$("impEmiDue").value||0));
+    S.imp.expenses=Math.max(0,+$("impExpenses").value||0);
+    S.imp.budgetLimit=Math.max(0,+$("impBudget").value||0);
+    if(S.imp.saveActual>0)S.imp.lastSaveMonth=monthKey();
+    if(S.imp.income){S.ctx.income=S.imp.income;S.budget.income=S.imp.income;}
+    if(S.imp.saveTarget)S.ctx.saveTarget=S.imp.saveTarget;
+    if(S.imp.emi)S.ctx.existingEmi=S.imp.emi;
+    if(S.imp.expenses)S.ctx.expenses=S.imp.expenses;
+    save();render();
+    var msg=loc("Records saved on this device.","ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿದ್ದೀನಿ.","रिकॉर्ड इस डिवाइस पर सहेजे गए।");
+    dashMsg(msg);speak(msg+" "+recordsSummaryText(),S.lang);
+  };
+  var savedMonth=$("savedMonthBtn");
+  if(savedMonth)savedMonth.onclick=function(){
+    if(S.imp.saveTarget>0&&S.imp.saveActual<S.imp.saveTarget)S.imp.saveActual=S.imp.saveTarget;
+    S.imp.lastSaveMonth=monthKey();save();render();
+    var msg=S.lang==="kn"?"ಒಳ್ಳೇದು! ಈ ತಿಂಗಳ ಉಳಿತಾಯ "+rs(S.imp.saveActual)+" ಅಂತ ಬರೆದಿಟ್ಟಿದ್ದೀನಿ."
+      :S.lang==="hi"?"बहुत बढ़िया! इस महीने की बचत "+rs(S.imp.saveActual)+" नोट कर ली।"
+      :"Well done! I have marked "+rs(S.imp.saveActual)+" saved this month.";
+    dashMsg(msg);speak(msg,S.lang);
+  };
+  var copyBtn=$("copySummaryBtn");
+  if(copyBtn)copyBtn.onclick=function(){
+    var text=recordsSummaryText();
+    function done(ok){
+      dashMsg(ok?loc("Summary copied — paste it anywhere.","ಸಾರಾಂಶ ಕಾಪಿ ಆಯ್ತು — ಎಲ್ಲಿ ಬೇಕಾದ್ರೂ ಹಾಕಿ.","सारांश कॉपी हो गया — कहीं भी चिपकाएँ।")
+        :loc("Copy did not work on this phone. Tap Listen to my records instead.","ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾಪಿ ಆಗಲಿಲ್ಲ. ನನ್ನ ದಾಖಲೆ ಕೇಳಿ ಒತ್ತಿ.","इस फोन पर कॉपी नहीं हुई। मेरे रिकॉर्ड सुनें दबाएँ।"));
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(function(){done(true);}).catch(function(){done(false);});
+    else{
+      var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+      ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+      document.body.removeChild(ta);done(ok);
+    }
+  };
+  var notifyBtn=$("notifyBtn");
+  if(notifyBtn)notifyBtn.onclick=function(){
+    /* Permission is requested ONLY on this user tap. */
+    if(!("Notification" in window)){
+      dashMsg(loc("This browser does not support notifications. Reminders will still show here in the app when you open Money Mitra.",
+        "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನೋಟಿಫಿಕೇಶನ್ ಇಲ್ಲ. ಆದ್ರೂ ಮನಿ ಮಿತ್ರ ತೆರೆದಾಗ ನೆನಪುಗಳು ಇಲ್ಲೇ ಕಾಣಿಸುತ್ತೆ.",
+        "यह ब्राउज़र नोटिफिकेशन नहीं देता। फिर भी मनी मित्र खोलने पर रिमाइंडर यहीं दिखेंगे।"));return;
+    }
+    Notification.requestPermission().then(function(perm){
+      if(perm==="granted"){
+        var rems=reminderList().filter(function(r){return r.level!=="ok";});
+        var body=rems.length?rems[0].text:loc("Reminder notifications are on. Saving, EMI and expense reminders will show here.",
+          "ನೆನಪು ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಆಗಿದೆ.","रिमाइंडर नोटिफिकेशन चालू हैं।");
+        try{new Notification("Money Mitra 2.0",{body:body});}catch(e){}
+        dashMsg(loc("Reminder notifications are on for this device. Reminders also always show in the app above.",
+          "ಈ ಫೋನ್‌ಗೆ ನೆನಪು ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಆಗಿದೆ. ನೆನಪುಗಳು ಮೇಲೆ ಆ್ಯಪ್‌ನಲ್ಲೂ ಕಾಣಿಸುತ್ತೆ.",
+          "इस डिवाइस के लिए रिमाइंडर नोटिफिकेशन चालू हैं। रिमाइंडर ऊपर ऐप में भी दिखते हैं।"));
+      }else{
+        dashMsg(loc("Notifications are off. No problem — reminders still show in the app above whenever you open Money Mitra.",
+          "ನೋಟಿಫಿಕೇಶನ್ ಆಫ್ ಇದೆ. ಪರವಾಗಿಲ್ಲ — ಮನಿ ಮಿತ್ರ ತೆರೆದಾಗ ನೆನಪುಗಳು ಮೇಲೆ ಕಾಣಿಸುತ್ತೆ.",
+          "नोटिफिकेशन बंद हैं। कोई बात नहीं — मनी मित्र खोलने पर रिमाइंडर ऊपर दिखते हैं।"));
+      }
+    }).catch(function(){
+      dashMsg(loc("Notifications could not be turned on. Reminders still show in the app above.",
+        "ನೋಟಿಫಿಕೇಶನ್ ಆನ್ ಆಗಲಿಲ್ಲ. ನೆನಪುಗಳು ಮೇಲೆ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತೆ.",
+        "नोटिफिकेशन चालू नहीं हुए। रिमाइंडर ऊपर ऐप में दिखते हैं।"));
+    });
+  };
+  var delData=$("deleteDataBtn");
+  if(delData)delData.onclick=function(){
+    if(confirmAction!=="deleteData"){confirmAction="deleteData";render();return;}
+    deleteMyData();
+  };
+  var clearChat=$("clearChatBtn");
+  if(clearChat)clearChat.onclick=function(){
+    if(confirmAction!=="clearChat"){confirmAction="clearChat";render();return;}
+    confirmAction=null;S.chat=[];S.ctx={};save();render();
+  };
   var send=$("chatSend");
   if(send){var doSend=function(){var v=$("chatInput").value;$("chatInput").value="";askMitra(v,false);};
     send.onclick=doSend;$("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSend();});}
@@ -3383,7 +3934,8 @@ function bindModule(){
       var i=+(b.dataset.addsave!==undefined?b.dataset.addsave:b.dataset.withdraw);
       var amt=+$("gamt"+i).value||0;
       if(amt<=0){var gm=$("gmsg"+i);if(gm){gm.textContent=loc("Enter an amount more than zero first, then tap Add saving or Withdraw.","ಮೊದಲು ಸೊನ್ನೆಗಿಂತ ಜಾಸ್ತಿ ಹಣ ಹಾಕಿ, ಆಮೇಲೆ ಉಳಿತಾಯ ಸೇರಿಸಿ ಇಲ್ಲಾಂದ್ರೆ ಹಣ ತೆಗೆಯಿರಿ ಒತ್ತಿ.","पहले शून्य से ज़्यादा रकम डालें, फिर बचत जोड़ें या निकालें दबाएँ।");gm.style.display="";}return;}
-      if(b.dataset.addsave!==undefined)S.goals[i].saved+=amt;else S.goals[i].saved=Math.max(0,S.goals[i].saved-amt);
+      if(b.dataset.addsave!==undefined){S.goals[i].saved+=amt;S.imp.saveActual=(S.imp.saveActual||0)+amt;S.imp.lastSaveMonth=monthKey();}
+      else S.goals[i].saved=Math.max(0,S.goals[i].saved-amt);
       save();render();speak(goalSummaryText(S.goals[i]),S.lang);
     };
   });
@@ -3392,12 +3944,23 @@ function bindModule(){
   if(ar)ar.onclick=function(){
     var amt=+$("recAmt").value||0;
     if(amt<=0){var re=$("recErr");if(re){re.textContent=loc("Enter an amount more than zero first, then tap Add record.","ಮೊದಲು ಸೊನ್ನೆಗಿಂತ ಜಾಸ್ತಿ ಹಣ ಹಾಕಿ, ಆಮೇಲೆ ದಾಖಲೆ ಸೇರಿಸಿ ಒತ್ತಿ.","पहले शून्य से ज़्यादा रकम डालें, फिर रिकॉर्ड जोड़ें दबाएँ।");re.style.display="";}return;}
-    S.records.push({kind:$("recKind").value,category:$("recCat").value,amount:amt,note:""});save();render();speak(moneySummaryText(summary()),S.lang);
+    var rec={kind:$("recKind").value,category:$("recCat").value,amount:amt,note:""};
+    S.records.push(rec);
+    if(rec.kind==="income"&&/Salary|Farming income|Business income/.test(rec.category))S.imp.income=amt;
+    if(rec.kind==="expense"&&rec.category==="Savings"){S.imp.saveActual=(S.imp.saveActual||0)+amt;S.imp.lastSaveMonth=monthKey();}
+    else if(rec.kind==="expense")S.imp.expenses=summary().expenses;
+    save();render();speak(moneySummaryText(summary()),S.lang);
   };
   document.querySelectorAll("[data-delrec]").forEach(function(b){b.onclick=function(){S.records.splice(+b.dataset.delrec,1);save();render();};});
   function readBudget(){var cats={};CATS.forEach(function(c){cats[c]=Math.max(0,+$("bc_"+c).value||0);});return{income:Math.max(0,+$("budIncome").value||0),cats:cats};}
   var cb=$("calcBudget");if(cb)cb.onclick=function(){var b=readBudget();$("budgetOut").innerHTML=budgetOutHTML(b.income,b.cats);speak(budgetSummaryText(b.income,b.cats),S.lang);};
-  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">'+loc("Budget saved on this device.","ಬಜೆಟ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿದ್ದೀನಿ.","बजट इस डिवाइस पर सहेजा गया।")+'</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
+  var sb=$("saveBudget");if(sb)sb.onclick=function(){S.budget=readBudget();
+    if(S.budget.income)S.imp.income=S.budget.income;
+    var _tot=0;CATS.forEach(function(c){_tot+=S.budget.cats[c]||0;});
+    if(_tot)S.imp.budgetLimit=_tot;
+    var _exp=_tot-(S.budget.cats.Savings||0);if(_exp>0)S.imp.expenses=_exp;
+    if(S.budget.cats.Savings)S.imp.saveTarget=S.budget.cats.Savings;
+    save();$("budgetOut").innerHTML=budgetOutHTML(S.budget.income,S.budget.cats)+'<div class="okbox">'+loc("Budget saved on this device.","ಬಜೆಟ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿದ್ದೀನಿ.","बजट इस डिवाइस पर सहेजा गया।")+'</div>';speak(lbl("budgetSaved")+" "+budgetSummaryText(S.budget.income,S.budget.cats),S.lang);};
   var cl=$("calcLoan");if(cl)cl.onclick=function(){$("loanOut").innerHTML=loanCompareHTML(true);speak(loanSummaryText(),S.lang);};
   var sl=$("saveLoan");if(sl)sl.onclick=function(){
     var A=readLoan("a"),B=readLoan("b");
