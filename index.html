@@ -276,6 +276,84 @@ body{background:#f2f7f3}
   .tryrow .chip{padding:11px 16px}
   .tryrow .qlisten{width:50px;height:50px}
 }
+
+/* ===== WhatsApp-inspired redesign (18 Dec) =====
+   Login/Sign Up first screen, profile sidebar with Settings +
+   Logout, Mitra chat as the default home. Presentation + the new
+   login tabs/settings screen only: every module, handler, voice
+   path, calculation and storage key above is preserved. The
+   screenshot chat look (mint Mitra / navy Listen / navy You /
+   green Send / Try asking pills) is kept inside the chat. */
+:root{--deep:#063f2e;--deep2:#0a5c40}
+header.top{background:linear-gradient(120deg,var(--deep),var(--deep2) 62%,var(--green));padding:14px 0 12px}
+body.onlogin header.top{display:none}
+body.onlogin .content .wrap{max-width:1120px;padding-top:18px}
+input[type=email]{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.btn{background:linear-gradient(120deg,var(--green),var(--green2))}
+.btn:hover{filter:brightness(1.07)}
+.btn.navy{background:var(--navy)} .btn.ghost{background:#fff} .btn.red{background:var(--red)}
+/* --- login / sign up first screen --- */
+.loginwrap{display:grid;gap:0;background:#fff;border:1px solid #dce8de;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(6,63,46,.13);margin:6px 0 18px}
+.loginbrand{background:linear-gradient(160deg,var(--deep) 0%,var(--deep2) 55%,var(--green) 115%);color:#fff;padding:30px 28px 24px;position:relative;overflow:hidden}
+.loginbrand .logomark{width:64px;height:64px;border-radius:18px;font-size:34px;background:rgba(255,255,255,.16)}
+.loginbrand h2{margin:16px 0 2px;font-size:34px;line-height:1.12;color:#fff}
+.loginbrand .tagline{font-size:19px;font-weight:700;color:#cdeeda;margin:0 0 16px}
+.loginbrand ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15.5px;line-height:1.45}
+.loginbrand li{display:flex;gap:10px;align-items:flex-start}
+.loginbrand li .ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:16px}
+.loginart{display:block;width:100%;max-width:340px;height:auto;margin:20px auto 2px}
+.loginform{padding:26px 26px 22px;min-width:0}
+.loginform h3.welcome{margin:0;font-size:27px;color:var(--deep)}
+.loginform .sub{color:var(--mut);margin:4px 0 14px}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e9f4ec;border-radius:999px;padding:5px;margin:14px 0 6px}
+.authtabs button{min-height:50px;border:0;border-radius:999px;background:transparent;color:var(--deep);font-weight:800;font-size:16px;cursor:pointer}
+.authtabs button.on{background:#fff;color:var(--deep);box-shadow:0 2px 8px rgba(6,63,46,.16)}
+.loginform .bigbtn{border-radius:14px}
+.loginform .divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;font-weight:700;margin:16px 0 4px}
+.loginform .divider::before,.loginform .divider::after{content:"";flex:1;border-top:2px solid var(--line)}
+.authnote{background:#eef7f0;border:1px solid #cfe6d6;border-radius:14px;padding:13px 15px;margin:16px 0 0;font-size:14.5px;line-height:1.55;color:#274435}
+.authnote b{color:var(--deep)}
+@media(min-width:920px){.loginwrap{grid-template-columns:minmax(320px,5fr) 7fr}}
+@media(max-width:560px){.loginbrand{padding:22px 20px 16px}.loginbrand h2{font-size:28px}.loginart{max-width:250px;margin-top:12px}.loginform{padding:20px 18px 18px}}
+/* --- sidebar profile / settings / logout --- */
+.sideprofile{display:flex;gap:12px;align-items:center;padding:6px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px;min-width:0}
+.avatar{flex:0 0 auto;width:50px;height:50px;border-radius:50%;background:linear-gradient(140deg,var(--green2),var(--deep2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.sideprofile .who{min-width:0}
+.sideprofile .who b{display:block;color:var(--deep);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sideprofile .who span{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+#logoutBtn{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-top:8px;padding:12px 14px;border:0;border-radius:12px;background:transparent;color:var(--red);font-weight:800;font-size:16px;cursor:pointer;text-align:left}
+#logoutBtn:hover{background:#fdecec}
+#logoutBtn .ic{flex:0 0 30px;text-align:center;font-size:22px}
+nav.tabs button.on{background:#e2f2e7;color:var(--deep);box-shadow:inset 4px 0 0 var(--green)}
+nav.tabs button.on:hover{background:#e2f2e7}
+@media(min-width:1024px){
+  body.side-collapsed .sideprofile{justify-content:center;padding-left:0;padding-right:0}
+  body.side-collapsed .sideprofile .who,body.side-collapsed #logoutBtn .lbl{display:none}
+  body.side-collapsed #logoutBtn{justify-content:center;padding:12px 6px}
+}
+/* --- chat header, timestamps, typing, quick prompts --- */
+.chathead{display:flex;gap:12px;align-items:center;background:#eef7f0;border:1px solid #dce8de;border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.chathead .avatar{width:52px;height:52px;font-size:26px}
+.chathead .who{min-width:0;flex:1}
+.chathead .who b{display:block;color:var(--deep);font-size:19px;line-height:1.25}
+.chathead .who span{display:block;color:#3d6b52;font-size:14px;font-weight:700}
+.chat{background:radial-gradient(circle at 1px 1px,rgba(14,122,61,.10) 1px,transparent 1.6px) 0 0/22px 22px,#f7faf7;border:1px solid #e2ece4;border-radius:16px;padding:14px 12px 10px;scroll-behavior:smooth}
+.bub{box-shadow:0 1px 2px rgba(11,42,74,.08)}
+.bubtime{display:block;text-align:right;font-size:12px;margin-top:6px;opacity:.72;font-weight:600}
+.bub.mitra .bubtime{color:#51636e}
+.bub.user .bubtime{color:#cfe0ee}
+.typing{display:inline-flex;gap:5px;align-items:center;padding:4px 2px}
+.typing i{width:9px;height:9px;border-radius:50%;background:#7fae8f;animation:typingBounce 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-5px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}.chat{scroll-behavior:auto}}
+.quickrow{gap:8px;margin:12px 0 2px}
+.quickrow .chip{background:#e2f2e7;border:2px solid #bfe0cc;color:var(--deep);border-radius:999px;min-height:48px;padding:10px 16px;font-weight:800}
+.quickrow .chip:hover{background:#d2ecdc;border-color:var(--green)}
+.chatremind{margin:10px 0 2px}
+.settingsrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.settingsrow .grow{min-width:200px}
+.settingsrow b{color:var(--deep)}
 </style>
 </head>
 <body>
@@ -309,7 +387,7 @@ body{background:#f2f7f3}
 </details>
 </div></header>
 <div class="shell" id="shell">
-<aside class="sidebar" id="sidebar"><button type="button" id="collapseBtn" aria-expanded="true" aria-controls="tabs" aria-label="Collapse or expand menu">⇤ Collapse menu</button><nav class="tabs" id="tabs" aria-label="Money Mitra modules"></nav><div class="sidefoot" id="sideFoot"></div></aside>
+<aside class="sidebar" id="sidebar"><div class="sideprofile" id="sideProfile"></div><button type="button" id="collapseBtn" aria-expanded="true" aria-controls="tabs" aria-label="Collapse or expand menu">⇤ Collapse menu</button><nav class="tabs" id="tabs" aria-label="Money Mitra modules"></nav><button type="button" id="logoutBtn"><span class="ic" aria-hidden="true">🚪</span><span class="lbl">Logout</span></button><div class="sidefoot" id="sideFoot"></div></aside>
 <div class="drawerScrim" id="drawerScrim"></div>
 <div class="content"><div class="wrap">
 <div class="knwarn" id="knVoiceWarn" style="display:none" role="alert"><b>⚠️ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ.</b> ಅದಕ್ಕೆ ಮಿತ್ರ ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಲ್ಲ — ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಿದ್ರೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲ್ಲ, ಅರ್ಥ ಆಗಲ್ಲ.<br>
@@ -401,17 +479,17 @@ function intentText(text){
     .replace(/\s+/g," ").trim();
 }
 var T={
-en:{home:"Overview",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Schemes",scam:"Scam Safety",learn:"Learning",tag:"Your Money Friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
-kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ಮೋಸ ಸೇಫ್ಟಿ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ — ಮಾತಾಡಿ, ಪ್ಲಾನ್ ಮಾಡಿ, ಸೇಫ್ ಆಗಿರಿ.",talk:"ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ, ಮಾತಾಡಿ",listening:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಹೇಳಿ",processing:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ನಿಲ್ಲಿಸೋಕೆ ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್",speakAnswer:"ಉತ್ತರ ಮಾತಲ್ಲೇ ಹೇಳಿ",listeningAnswer:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಉತ್ತರ ಹೇಳಿ",startingAnswer:"ಮೈಕ್ ಶುರು ಆಗ್ತಿದೆ… ಕೇಳಿದ್ರೆ Allow ಒತ್ತಿ",mitraAsking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ಆಮೇಲೆ ನಿಮ್ಮ ಸರದಿ",thinkingAnswer:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",answerByVoice:"ಮಾತಲ್ಲೇ ಉತ್ತರ ಕೊಡಿ — ಬರೆಯೋದು ಬೇಡ",tapAnswer:"ಹಸಿರು ಬಟನ್ ಒತ್ತಿ ಮಾತಾಡಿ. ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ ಮೇಲೆ, ನಿಮ್ಮ ಉತ್ತರನ ತಾವೇ ಕೇಳಿಸ್ಕೊಳ್ತಾರೆ.",yourTurn:"ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ — ಉತ್ತರ ಹೇಳಿ",voiceFailedHint:"ವಾಯ್ಸ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ — ಮತ್ತೆ ಬಟನ್ ಒತ್ತಿ ಪ್ರಯತ್ನ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ."},
-hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद",speakAnswer:"अपना जवाब बोलकर दें",listeningAnswer:"सुन रहा हूँ… अब अपना जवाब बोलें",startingAnswer:"माइक शुरू हो रहा है… पूछे तो Allow दबाएँ",mitraAsking:"मित्र बोल रहा है… अगली बारी आपकी",thinkingAnswer:"मित्र सोच रहा है…",answerByVoice:"आवाज़ से जवाब दें — लिखने की ज़रूरत नहीं",tapAnswer:"हरा बटन दबाकर बोलें। जब मित्र सवाल पूछेगा, वह आपके बोले जवाब को अपने आप सुनेगा।",yourTurn:"मित्र ने सवाल पूछा है — अपना जवाब बोलें",voiceFailedHint:"आवाज़ काम नहीं की — फिर कोशिश के लिए बटन दबाएँ, या नीचे लिखें।"}};
+en:{home:"Overview",mitra:"Chat with Mitra",savings:"Savings Tracker",budget:"Smart Budget Planner",loan:"Loan & EMI Comparison",schemes:"Government Scheme Finder",scam:"Scam Safety",learn:"Financial Learning Centre",settings:"Settings",tag:"Your Money Friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
+kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ ಜೊತೆ ಚಾಟ್",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್ ಪ್ಲಾನ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ಮೋಸ ಸೇಫ್ಟಿ",learn:"ಕಲಿಯಿರಿ",settings:"ಸೆಟ್ಟಿಂಗ್ಸ್",tag:"ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ — ಮಾತಾಡಿ, ಪ್ಲಾನ್ ಮಾಡಿ, ಸೇಫ್ ಆಗಿರಿ.",talk:"ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ, ಮಾತಾಡಿ",listening:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಹೇಳಿ",processing:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ನಿಲ್ಲಿಸೋಕೆ ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್",speakAnswer:"ಉತ್ತರ ಮಾತಲ್ಲೇ ಹೇಳಿ",listeningAnswer:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಉತ್ತರ ಹೇಳಿ",startingAnswer:"ಮೈಕ್ ಶುರು ಆಗ್ತಿದೆ… ಕೇಳಿದ್ರೆ Allow ಒತ್ತಿ",mitraAsking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ಆಮೇಲೆ ನಿಮ್ಮ ಸರದಿ",thinkingAnswer:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",answerByVoice:"ಮಾತಲ್ಲೇ ಉತ್ತರ ಕೊಡಿ — ಬರೆಯೋದು ಬೇಡ",tapAnswer:"ಹಸಿರು ಬಟನ್ ಒತ್ತಿ ಮಾತಾಡಿ. ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ ಮೇಲೆ, ನಿಮ್ಮ ಉತ್ತರನ ತಾವೇ ಕೇಳಿಸ್ಕೊಳ್ತಾರೆ.",yourTurn:"ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ — ಉತ್ತರ ಹೇಳಿ",voiceFailedHint:"ವಾಯ್ಸ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ — ಮತ್ತೆ ಬಟನ್ ಒತ್ತಿ ಪ್ರಯತ್ನ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ."},
+hi:{home:"होम",mitra:"मित्र से चैट",savings:"बचत",budget:"बजट योजना",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",settings:"सेटिंग्स",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद",speakAnswer:"अपना जवाब बोलकर दें",listeningAnswer:"सुन रहा हूँ… अब अपना जवाब बोलें",startingAnswer:"माइक शुरू हो रहा है… पूछे तो Allow दबाएँ",mitraAsking:"मित्र बोल रहा है… अगली बारी आपकी",thinkingAnswer:"मित्र सोच रहा है…",answerByVoice:"आवाज़ से जवाब दें — लिखने की ज़रूरत नहीं",tapAnswer:"हरा बटन दबाकर बोलें। जब मित्र सवाल पूछेगा, वह आपके बोले जवाब को अपने आप सुनेगा।",yourTurn:"मित्र ने सवाल पूछा है — अपना जवाब बोलें",voiceFailedHint:"आवाज़ काम नहीं की — फिर कोशिश के लिए बटन दबाएँ, या नीचे लिखें।"}};
 function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
 /* Visible-page localisation: tapping ಕನ್ನಡ / हिन्दी must change what
    the user SEES, not only the tabs. loc(en,kn,hi) picks the string
    for the selected language; used for headings, labels and buttons
    on every screen. */
 function loc(en,kn,hi){return S.lang==="kn"?kn:S.lang==="hi"?hi:en;}
-var MODS=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]];
-var cur="login";var loginShowForm=false;
+var MODS=[["mitra","💬"],["home","🏠"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"],["settings","⚙️"]];
+var cur="login";var loginShowForm=false;var loginTab=null;var loginDraft={name:"",phone:"",email:""};
 function summary(){var inc=0,exp=0;S.records.forEach(function(r){if(r.kind==="income")inc+=r.amount;else exp+=r.amount;});return{income:inc,expenses:exp,remaining:inc-exp};}
 
 /* ---- Local profile, important records, reminders ----
@@ -428,7 +506,7 @@ function displayName(){
   if(S.guest)return loc("Guest","ಅತಿಥಿ","अतिथि");
   return (S.profile&&S.profile.name)||loc("friend","ಗೆಳೆಯ","दोस्त");
 }
-function doLogin(name,phone,guest){
+function doLogin(name,phone,guest,email){
   stopAllVoice();persistCurrent();
   var key=guest?"__guest__":userKeyFor(name,phone);
   var hadUsers=Object.keys(S.users||{}).length>0;
@@ -443,7 +521,7 @@ function doLogin(name,phone,guest){
   /* First-ever login keeps any figures already entered on this
      device, so nothing the user typed before logging in is lost. */
   S.currentUser=key;S.guest=!!guest;
-  S.profile=guest?{name:"Guest",phone:""}:{name:String(name).trim(),phone:String(phone||"").replace(/\D/g,"").slice(-10)};
+  S.profile=guest?{name:"Guest",phone:"",email:""}:{name:String(name).trim(),phone:String(phone||"").replace(/\D/g,"").slice(-10),email:String(email||"").trim()};
   /* Known records seed the conversation, so Mitra never re-asks
      income / EMI / saving the user already saved. */
   if(!S.ctx)S.ctx={};
@@ -451,10 +529,10 @@ function doLogin(name,phone,guest){
   if(S.imp.saveTarget&&!S.ctx.saveTarget)S.ctx.saveTarget=S.imp.saveTarget;
   if(S.imp.emi&&!S.ctx.existingEmi)S.ctx.existingEmi=S.imp.emi;
   if(S.imp.expenses&&!S.ctx.expenses)S.ctx.expenses=S.imp.expenses;
-  loginShowForm=false;confirmAction=null;cur="home";save();render();window.scrollTo(0,0);
-  var greet=S.lang==="kn"?"ನಮಸ್ಕಾರ "+displayName()+"! ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ದಾಖಲೆ, ನೆನಪುಗಳು ಕೆಳಗೆ ಇವೆ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ನಿಮ್ಮ ಆದಾಯ ಹೇಳಿ — ಉಳಿತಾಯ, ಕಂತು, ಸಾಲ, ಖರ್ಚು ಆಯ್ಕೆಗಳನ್ನು ಹೇಳ್ತೀನಿ."
-    :S.lang==="hi"?"नमस्ते "+displayName()+"! मनी मित्र में स्वागत है। आपके रिकॉर्ड और रिमाइंडर नीचे हैं। माइक दबाकर बोलें, या अपनी आय बताएँ — बचत, किस्त, ऋण और खर्च के विकल्प बताऊँगा।"
-    :"Hello "+displayName()+"! Welcome to Money Mitra. Your records and reminders are below. Tap the microphone and talk, or tell me your income — I will offer saving, EMI, loan and expense options.";
+  loginShowForm=false;confirmAction=null;loginTab=null;cur="mitra";save();render();window.scrollTo(0,0);
+  var greet=S.lang==="kn"?"ನಮಸ್ಕಾರ "+displayName()+"! ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ನಿಮ್ಮ ಆದಾಯ ಹೇಳಿ — ಉಳಿತಾಯ, ಕಂತು, ಸಾಲ, ಖರ್ಚು ಆಯ್ಕೆಗಳನ್ನು ಹೇಳ್ತೀನಿ. ನಿಮ್ಮ ದಾಖಲೆ, ನೆನಪುಗಳು ಮುಖಪುಟದಲ್ಲಿ ಇವೆ."
+    :S.lang==="hi"?"नमस्ते "+displayName()+"! मनी मित्र में स्वागत है। माइक दबाकर बोलें, या अपनी आय बताएँ — बचत, किस्त, ऋण और खर्च के विकल्प बताऊँगा। आपके रिकॉर्ड और रिमाइंडर होम में हैं।"
+    :"Hello "+displayName()+"! Welcome to Money Mitra. Tap the microphone and talk, or tell me your income — I will offer saving, EMI, loan and expense options. Your records and reminders are in Overview.";
   speak(greet,S.lang);
 }
 function switchUser(){
@@ -624,6 +702,9 @@ hi:"धोखाधड़ी सुरक्षा। क्या किसी 
 learn:{en:"Learning centre. Choose a lesson, tap Listen to hear it, then answer the quiz question. You can hear every question and every option, and replay it any time.",
 kn:"ಕಲಿಕೆ. ಒಂದು ಪಾಠ ಆರಿಸಿ. ಕೇಳಿ ಬಟನ್ ಒತ್ತಿ ಕೇಳಿಸ್ಕೊಳ್ಳಿ. ಆಮೇಲೆ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಕೊಡಿ. ಉತ್ತರ ಮಾತಲ್ಲೇ ಹೇಳಬಹುದು. ಮೈಕ್ ಒತ್ತಿ ಹೇಳಿ.",
 hi:"सीखने का केंद्र। एक पाठ चुनें, सुनने के लिए सुनें दबाएँ, फिर प्रश्न का जवाब दें। हर प्रश्न और हर विकल्प सुना जा सकता है, और फिर से भी सुना जा सकता है।"}};
+SCREEN_Q.settings={en:"Settings. Choose your language, turn voice on or off, connect the cloud voice server, switch user, or delete your data from this device.",
+kn:"ಸೆಟ್ಟಿಂಗ್ಸ್. ಭಾಷೆ ಆರಿಸಿ, ಧ್ವನಿ ಆನ್ ಇಲ್ಲಾಂದ್ರೆ ಆಫ್ ಮಾಡಿ, ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್ ಸೇರಿಸಿ, ಬೇರೆ ವ್ಯಕ್ತಿ ಆರಿಸಿ, ಇಲ್ಲಾಂದ್ರೆ ಈ ಫೋನ್‌ನಿಂದ ನಿಮ್ಮ ಮಾಹಿತಿ ಅಳಿಸಿ.",
+hi:"सेटिंग्स। भाषा चुनें, आवाज़ चालू या बंद करें, क्लाउड वॉइस सर्वर जोड़ें, उपयोगकर्ता बदलें, या इस डिवाइस से अपना डेटा हटाएँ।"};
 function screenQ(mod){var q=SCREEN_Q[mod]||SCREEN_Q.home;return q[S.lang]||q.en;}
 var CAT_L10N={Food:{kn:"ಊಟ",hi:"भोजन"},Household:{kn:"ಮನೆ ಖರ್ಚು",hi:"घर खर्च"},Education:{kn:"ಮಕ್ಕಳ ಓದು",hi:"शिक्षा"},Healthcare:{kn:"ಆರೋಗ್ಯ",hi:"स्वास्थ्य"},Transport:{kn:"ಓಡಾಟ",hi:"यात्रा"},Farming:{kn:"ಕೃಷಿ",hi:"खेती"},Savings:{kn:"ಉಳಿತಾಯ",hi:"बचत"},Other:{kn:"ಬೇರೆ",hi:"अन्य"}};
 function catName(c){return (CAT_L10N[c]&&CAT_L10N[c][S.lang])||c;}
@@ -3260,8 +3341,12 @@ function mitraReply(text){
     ?"माफ़ कीजिए, “"+heard+"” मुझे ठीक से समझ नहीं आया। आपको क्या चाहिए — मौजूदा किस्त के साथ पैसे संभालना, फोन के लिए बचत, नया ऋण, या सरकारी योजना? नीचे का उदाहरण दबा सकते हैं, या बोलकर बताइए।"
     :"Sorry, I did not fully understand “"+heard+"”. Which do you need — managing money with an EMI you already have, saving for a phone, a new loan, or government schemes? Tap an example below, or just tell me in your own words."};
 }
+var pendingReply=null;
 function askMitra(text,byVoice){
   text=normalizeTranscript(text);if(!text)return;
+  /* A new message while Mitra is "typing": finish the previous
+     reply instantly first, so nothing is lost or reordered. */
+  if(pendingReply){var flush=pendingReply;pendingReply=null;clearTimeout(flush.timer);flush.finish();}
   answerReady=false;
   /* Auto language detection first: a clear Kannada/English/Hindi
      message switches the app language before Mitra replies, so the
@@ -3271,6 +3356,8 @@ function askMitra(text,byVoice){
   var detected=applyAutoLanguage(text);
   S.chat.push({role:"user",text:text,ts:Date.now()});
   setVoiceState("processing");
+  save();renderChat(true);
+  var finishReply=function(){
   var reply=mitraReply(text);
   syncImpFromChat(text);
   S.chat.push({role:"mitra",text:reply.text,lang:reply.lang,chips:reply.chips||null,ts:Date.now()});
@@ -3300,16 +3387,34 @@ function askMitra(text,byVoice){
     return;
   }
   speak(reply.text,reply.lang,null,false,isQuestion?function(){beginAutoListen();}:null);
+  };
+  pendingReply={timer:setTimeout(function(){pendingReply=null;finishReply();},550),finish:finishReply};
 }
-function renderChat(){
+function chatTime(ts){
+  if(!ts)return "";
+  try{return new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
+  catch(e){return "";}
+}
+function renderChat(typing){
   var el=$("chat");if(!el)return;
-  el.innerHTML=S.chat.map(function(m){
+  var welcome='<div class="bub mitra"><span class="who">'+loc("Mitra","ಮಿತ್ರ","मित्र")+'</span><span class="bubtext">'+
+    esc(loc("Namaste "+displayName()+"! I am Mitra, your money friend. Tell me your income, saving, EMI, loan question or a suspicious message — speak or type, in ಕನ್ನಡ, English or हिन्दी.",
+      "ನಮಸ್ಕಾರ "+displayName()+"! ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ. ನಿಮ್ಮ ಆದಾಯ, ಉಳಿತಾಯ, ಕಂತು, ಸಾಲದ ಪ್ರಶ್ನೆ, ಇಲ್ಲಾಂದ್ರೆ ಅನುಮಾನದ ಮೆಸೇಜ್ ಹೇಳಿ — ಮಾತಾಡಿ ಇಲ್ಲಾಂದ್ರೆ ಬರೆಯಿರಿ.",
+      "नमस्ते "+displayName()+"! मैं मित्र हूँ, आपका पैसे का दोस्त। अपनी आय, बचत, किस्त, ऋण का सवाल या संदिग्ध संदेश बताएँ — बोलें या लिखें।"))+
+    '</span>'+listenBtn(loc("Namaste! I am Mitra, your money friend. Tell me your income, saving, EMI, loan question or a suspicious message.",
+      "ನಮಸ್ಕಾರ! ನಾನು ಮಿತ್ರ, ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ. ನಿಮ್ಮ ಆದಾಯ, ಉಳಿತಾಯ, ಕಂತು, ಸಾಲದ ಪ್ರಶ್ನೆ ಹೇಳಿ.",
+      "नमस्ते! मैं मित्र हूँ, आपका पैसे का दोस्त। अपनी आय, बचत, किस्त या ऋण का सवाल बताएँ।"),S.lang)+'</div>';
+  el.innerHTML=(S.chat.length?S.chat.map(function(m){
     return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?loc("You","ನೀವು","आप"):loc("Mitra","ಮಿತ್ರ","मित्र"))+'</span><span class="bubtext">'+esc(m.text)+'</span>'+
       (m.role==="mitra"?listenBtn(m.text,m.lang||textLang(m.text)):"")+
-      (m.chips&&m.chips.length?'<div class="row guidedrow">'+m.chips.map(function(ch){return '<button type="button" class="chip" data-ask="'+esc(ch)+'">'+esc(ch)+'</button>';}).join("")+'</div>':"")+'</div>';
-  }).join("")||'<p class="mut">'+loc("No conversation yet. Tap the microphone or type below.","ಇನ್ನೂ ಮಾತುಕತೆ ಶುರು ಆಗಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ.","अभी बातचीत शुरू नहीं हुई। माइक दबाकर बोलें या नीचे लिखें।")+'</p>';
+      (m.chips&&m.chips.length?'<div class="row guidedrow">'+m.chips.map(function(ch){return '<button type="button" class="chip" data-ask="'+esc(ch)+'">'+esc(ch)+'</button>';}).join("")+'</div>':"")+
+      (m.ts?'<span class="bubtime">'+esc(chatTime(m.ts))+'</span>':"")+'</div>';
+  }).join(""):welcome)+
+  (typing?'<div class="bub mitra" aria-live="polite"><span class="who">'+loc("Mitra","ಮಿತ್ರ","मित्र")+'</span><span class="typing" aria-label="'+esc(t("processing"))+'"><i></i><i></i><i></i></span></div>':"");
   el.querySelectorAll("[data-ask]").forEach(function(b){b.onclick=function(){askMitra(b.dataset.ask,false);};});
-  el.scrollTop=el.scrollHeight;
+  /* Smooth scroll to the newest message. */
+  try{el.scrollTo({top:el.scrollHeight,behavior:"smooth"});}
+  catch(e){el.scrollTop=el.scrollHeight;}
 }
 
 /* ============ rendering ============ */
@@ -3350,46 +3455,92 @@ function startPromptText(){
   if(S.lang==="hi")return "अपने खुद के आँकड़ों से शुरू करें। माइक दबाकर मित्र को एक ही वाक्य में बताएँ: मेरी मासिक आय बीस हज़ार रुपये है, मैं बारह हज़ार खर्च करता हूँ, और पाँच हज़ार बचाना चाहता हूँ। या बचत में अपनी आय और खर्च जोड़ें, और बजट में अपने महीने की योजना बनाएँ। आपकी जानकारी इस डिवाइस पर सहेजी जाती है।";
   return "Start with your own figures. Tap the microphone and tell Mitra in one sentence: my monthly income is twenty thousand rupees, I spend twelve thousand, and I want to save five thousand. Or add your income and expenses in Savings, and plan your month in Budget. Your entries are saved on this device.";
 }
+function loginArtSVG(){
+  /* Friendly financial-inclusion illustration, drawn in code:
+     a home, a growing savings plant with coins, sun and hills. */
+  return '<svg class="loginart" viewBox="0 0 340 190" role="img" aria-label="'+esc(loc("Illustration of a home and a growing savings plant","ಮನೆ ಮತ್ತು ಬೆಳೆಯೋ ಉಳಿತಾಯ ಗಿಡದ ಚಿತ್ರ","घर और बढ़ते बचत पौधे का चित्र"))+'">'+
+  '<circle cx="292" cy="38" r="24" fill="#ffd166"/><circle cx="292" cy="38" r="34" fill="rgba(255,209,102,.25)"/>'+
+  '<path d="M0 168 Q90 128 180 158 T340 150 V190 H0 Z" fill="rgba(255,255,255,.16)"/>'+
+  '<path d="M0 182 Q120 150 220 174 T340 168 V190 H0 Z" fill="rgba(0,0,0,.16)"/>'+
+  '<g><rect x="52" y="96" width="96" height="66" rx="6" fill="#ffffff"/>'+
+  '<path d="M42 100 L100 58 L158 100 Z" fill="#ffd166"/>'+
+  '<rect x="88" y="124" width="26" height="38" rx="4" fill="#0a5c40"/>'+
+  '<rect x="62" y="110" width="18" height="18" rx="3" fill="#bfe0cc"/><rect x="122" y="110" width="18" height="18" rx="3" fill="#bfe0cc"/></g>'+
+  '<g><path d="M238 162 v-52" stroke="#cdeeda" stroke-width="7" stroke-linecap="round"/>'+
+  '<path d="M238 128 q-34-4-40-34 q32 0 40 34Z" fill="#7ed3a2"/>'+
+  '<path d="M238 112 q34-4 40-34 q-32 0-40 34Z" fill="#a7e8c3"/>'+
+  '<circle cx="238" cy="66" r="21" fill="#ffd166"/><text x="238" y="75" text-anchor="middle" font-size="24" font-weight="900" fill="#7a5410">₹</text>'+
+  '<path d="M206 162 h64 l-8 24 h-48 Z" fill="#ffffff" opacity=".92"/></g>'+
+  '<circle cx="176" cy="140" r="11" fill="#ffd166"/><text x="176" y="146" text-anchor="middle" font-size="13" font-weight="900" fill="#7a5410">₹</text>'+
+  '<circle cx="34" cy="52" r="8" fill="#ffd166"/><text x="34" y="57" text-anchor="middle" font-size="10" font-weight="900" fill="#7a5410">₹</text>'+
+  '</svg>';
+}
 function viewLogin(){
   var langBtns=[["auto","🌐 Auto"],["kn","ಕನ್ನಡ"],["en","English"],["hi","हिन्दी"]].map(function(x){
     var on=x[0]==="auto"?S.langMode==="auto":(S.langMode==="manual"&&S.lang===x[0]);
     return '<button type="button" data-loginlang="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>';
   }).join("");
-  var head='<div class="card"><h2>💚 '+loc("Welcome to Money Mitra","ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ","मनी मित्र में स्वागत है")+'</h2>'+
-  '<p class="mut">'+loc("First choose your language. In <b>Auto</b>, Mitra listens in <b>ಕನ್ನಡ first</b>, then follows you — Hindi or English if Kannada is not working for you.",
+  var hasProfile=!!(S.profile&&S.currentUser&&!S.guest);
+  var hasAnyProfile=Object.keys(S.users||{}).some(function(k){return k!=="__guest__";});
+  /* Default tab: returning user -> Login (Welcome Back); a phone
+     with no profile yet -> Sign Up, so nobody is blocked. */
+  var tab=loginTab||((hasProfile&&!loginShowForm)||hasAnyProfile?"login":"signup");
+  var brand='<div class="loginbrand"><div class="logomark" aria-hidden="true">💚</div>'+
+  '<h2>Money Mitra 2.0</h2><p class="tagline">'+loc("Your Money Friend","ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ","आपका पैसे का दोस्त")+'</p>'+
+  '<ul>'+
+  '<li><span class="ic">🎙️</span><span>'+loc("Talk or type in <b>ಕನ್ನಡ, English or हिन्दी</b> — Mitra replies in your language.","<b>ಕನ್ನಡದಲ್ಲಿ</b> ಮಾತಾಡಿ ಇಲ್ಲಾಂದ್ರೆ ಬರೆಯಿರಿ — ಮಿತ್ರ ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","<b>हिन्दी में</b> बोलें या लिखें — मित्र हिन्दी में ही जवाब देगा।")+'</span></li>'+
+  '<li><span class="ic">🐷</span><span>'+loc("Savings, budget, loan &amp; EMI, government schemes and scam safety in one place.","ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲ &amp; ಕಂತು, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಮೋಸ ಸೇಫ್ಟಿ — ಎಲ್ಲಾ ಒಂದೇ ಕಡೆ.","बचत, बजट, ऋण और EMI, सरकारी योजनाएँ और धोखाधड़ी सुरक्षा — सब एक जगह।")+'</span></li>'+
+  '<li><span class="ic">🔔</span><span>'+loc("Your records, chat history and saving / EMI reminders stay saved on this device.","ನಿಮ್ಮ ದಾಖಲೆ, ಮಾತುಕತೆ, ಉಳಿತಾಯ / ಕಂತು ನೆನಪುಗಳು ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.","आपके रिकॉर्ड, बातचीत और बचत / किस्त रिमाइंडर इसी डिवाइस पर सहेजे रहते हैं।")+'</span></li>'+
+  '</ul>'+loginArtSVG()+'</div>';
+  var tabs='<div class="authtabs" role="tablist" aria-label="'+esc(loc("Login or sign up","ಲಾಗಿನ್ ಅಥವಾ ಸೈನ್ ಅಪ್","लॉगिन या साइन अप"))+'">'+
+  '<button type="button" role="tab" data-logintab="login" class="'+(tab==="login"?"on":"")+'" aria-selected="'+(tab==="login")+'">'+loc("Login","ಲಾಗಿನ್","लॉगिन")+'</button>'+
+  '<button type="button" role="tab" data-logintab="signup" class="'+(tab==="signup"?"on":"")+'" aria-selected="'+(tab==="signup")+'">'+loc("Sign Up","ಸೈನ್ ಅಪ್","साइन अप")+'</button></div>';
+  var langBlock='<p class="mut" style="margin:12px 0 0">'+loc("First choose your language. In <b>Auto</b>, Mitra listens in <b>ಕನ್ನಡ first</b>, then follows you — Hindi or English if Kannada is not working for you.",
     "ಮೊದಲು ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ. <b>Auto</b> ಇದ್ರೆ ಮಿತ್ರ ಮೊದಲು <b>ಕನ್ನಡ</b> ಕೇಳ್ತಾರೆ. ಕನ್ನಡ ಆಗದಿದ್ರೆ ಹಿಂದಿ, ಇಂಗ್ಲಿಷ್ ಕೂಡ ಆಗುತ್ತೆ.",
     "पहले अपनी भाषा चुनें। <b>Auto</b> में मित्र पहले <b>कन्नड़</b> सुनता है, फिर आपकी भाषा — हिन्दी या अंग्रेज़ी — में जवाब देता है।")+'</p>'+
   '<div class="loginlang" role="group" aria-label="Language">'+langBtns+'</div>'+
-  '<p>'+listenBtn(screenQ("login"),S.lang)+'</p>';
-  var honesty='<div class="okbox">🔒 '+loc(
-    "This login is a <b>local profile saved on this device only</b> — your name, chat history and records stay in this phone's browser. There is no server account, and Mitra <b>never asks for OTP, PIN or password</b>. Anyone with this phone can open this profile, so do not enter bank secrets.",
-    "ಇದು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯೋ ಪ್ರೊಫೈಲ್</b> ಮಾತ್ರ. ನಿಮ್ಮ ಹೆಸರು, ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತೆ. ಸರ್ವರ್ ಖಾತೆ ಇಲ್ಲ. ಮಿತ್ರ <b>ಎಂದೂ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ</b>. ಈ ಫೋನ್ ಇರೋರು ಯಾರಾದ್ರೂ ತೆಗೆಯಬಹುದು, ಹಾಗಾಗಿ ಬ್ಯಾಂಕ್ ಗುಟ್ಟು ಹಾಕಬೇಡಿ.",
-    "यह लॉगिन <b>केवल इस डिवाइस पर सहेजी गई स्थानीय प्रोफ़ाइल</b> है — आपका नाम, बातचीत और रिकॉर्ड इसी फोन के ब्राउज़र में रहते हैं। कोई सर्वर खाता नहीं है, और मित्र <b>कभी OTP, PIN या पासवर्ड नहीं माँगता</b>। इस फोन वाला कोई भी इसे खोल सकता है, इसलिए बैंक के रहस्य न डालें।")+'</div>';
-  var hasProfile=!!(S.profile&&S.currentUser&&!S.guest);
-  var welcome="";
-  if(hasProfile&&!loginShowForm){
-    welcome='<h3>👋 '+loc("Welcome back, ","ಮತ್ತೆ ಸ್ವಾಗತ, ","फिर स्वागत है, ")+esc(S.profile.name)+'!</h3>'+
-    '<p class="mut">'+loc("Your chat history and records are saved on this device.","ನಿಮ್ಮ ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿದಿದೆ.","आपकी बातचीत और रिकॉर्ड इस डिवाइस पर सहेजे हैं।")+'</p>'+
-    '<button type="button" class="btn bigbtn" id="continueBtn">▶ '+loc("Continue as ","ಮುಂದುವರಿಯಿರಿ, ","जारी रखें, ")+esc(S.profile.name)+'</button>'+
-    '<button type="button" class="btn ghost bigbtn" id="switchBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>';
-  }
-  var form="";
-  if(!hasProfile||loginShowForm){
-    form='<h3>'+loc("Your name","ನಿಮ್ಮ ಹೆಸರು","आपका नाम")+'</h3>'+
-    '<p class="mut">'+loc("Type your name, <b>or tap the green 🎙️ mic beside the box and speak your name</b> in your local language — ಕನ್ನಡ, हिन्दी or English.",
+  '<p style="margin:4px 0 0">'+listenBtn(screenQ("login"),S.lang)+'</p>';
+  var nameField=qLabel("loginName",loc("Name","ಹೆಸರು","नाम"),lbl("loginName"))+
+    '<input type="text" id="loginName" autocomplete="name" value="'+esc(loginDraft.name)+'" placeholder="'+esc(loc("e.g. Lakshmi","ಉದಾ: ಲಕ್ಷ್ಮಿ","जैसे लक्ष्मी"))+'">';
+  var emailField=qLabel("loginEmail",loc("Email (optional)","ಇಮೇಲ್ (ಬೇಕಿದ್ರೆ ಮಾತ್ರ)","ईमेल (वैकल्पिक)"),
+      loc("Email, optional. Type it only if you want it saved with your profile on this device.","ಇಮೇಲ್, ಬೇಕಿದ್ರೆ ಮಾತ್ರ. ಈ ಫೋನ್‌ನ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಉಳಿಸೋಕೆ ಬೇಕಿದ್ರೆ ಬರೆಯಿರಿ.","ईमेल, वैकल्पिक। केवल तभी लिखें जब आप इसे इस डिवाइस की प्रोफ़ाइल में सहेजना चाहें।"))+
+    '<input type="email" id="loginEmail" autocomplete="email" inputmode="email" value="'+esc(loginDraft.email)+'" placeholder="name@example.com">';
+  var phoneField=qLabel("loginPhone",loc("Mobile number (optional)","ಮೊಬೈಲ್ ನಂಬರ್ (ಬೇಕಿದ್ರೆ ಮಾತ್ರ)","मोबाइल नंबर (वैकल्पिक)"),lbl("loginPhone"))+
+    '<input type="text" id="loginPhone" inputmode="tel" autocomplete="tel" value="'+esc(loginDraft.phone)+'" placeholder="98XXXXXXXX">';
+  var voiceHint='<p class="mut">'+loc("Type your name, <b>or tap the green 🎙️ mic beside the box and speak your name</b> in your local language — ಕನ್ನಡ, हिन्दी or English.",
       "ಹೆಸರು ಬರೆಯಿರಿ, <b>ಇಲ್ಲಾಂದ್ರೆ ಬಾಕ್ಸ್ ಪಕ್ಕದ ಹಸಿರು 🎙️ ಮೈಕ್ ಒತ್ತಿ, ಹೆಸರು ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ</b>. ಹಿಂದಿ, ಇಂಗ್ಲಿಷ್ ಆದ್ರೂ ಸರಿ.",
-      "नाम लिखें, <b>या बॉक्स के पास हरा 🎙️ माइक दबाकर अपनी भाषा में नाम बोलें</b> — हिन्दी, ಕನ್ನಡ या English।")+'</p>'+
-    qLabel("loginName",loc("Name","ಹೆಸರು","नाम"),lbl("loginName"))+
-    '<input type="text" id="loginName" autocomplete="name" placeholder="'+esc(loc("e.g. Lakshmi","ಉದಾ: ಲಕ್ಷ್ಮಿ","जैसे लक्ष्मी"))+'">'+
-    qLabel("loginPhone",loc("Mobile number (optional)","ಮೊಬೈಲ್ ನಂಬರ್ (ಬೇಕಿದ್ರೆ ಮಾತ್ರ)","मोबाइल नंबर (वैकल्पिक)"),lbl("loginPhone"))+
-    '<input type="text" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">'+
+      "नाम लिखें, <b>या बॉक्स के पास हरा 🎙️ माइक दबाकर अपनी भाषा में नाम बोलें</b> — हिन्दी, ಕನ್ನಡ या English।")+'</p>';
+  var body="";
+  if(tab==="login"){
+    body='<h3 class="welcome">'+loc("Welcome Back!","ಮತ್ತೆ ಸ್ವಾಗತ!","फिर स्वागत है!")+'</h3>'+
+    '<p class="sub">'+loc("Open your saved profile on this device and continue chatting with Mitra.","ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ತೆರೆದು, ಮಿತ್ರ ಜೊತೆ ಮಾತು ಮುಂದುವರಿಸಿ.","इस डिवाइस पर सहेजी अपनी प्रोफ़ाइल खोलें और मित्र से बात जारी रखें।")+'</p>'+tabs+langBlock;
+    if(hasProfile&&!loginShowForm){
+      body+='<h3 style="color:var(--deep)">👋 '+esc(S.profile.name)+'</h3>'+
+      '<p class="mut">'+loc("Your chat history and records are saved on this device.","ನಿಮ್ಮ ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿದಿದೆ.","आपकी बातचीत और रिकॉर्ड इस डिवाइस पर सहेजे हैं।")+'</p>'+
+      '<button type="button" class="btn bigbtn" id="continueBtn">▶ '+loc("Continue as ","ಮುಂದುವರಿಯಿರಿ, ","जारी रखें, ")+esc(S.profile.name)+'</button>'+
+      '<button type="button" class="btn ghost bigbtn" id="switchBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>';
+    }else{
+      body+=voiceHint+nameField+phoneField+emailField+
+      '<div class="err" id="loginErr" style="display:none"></div>'+
+      '<button type="button" class="btn bigbtn" id="loginBtn">✅ '+loc("Login","ಲಾಗಿನ್","लॉगिन")+'</button>'+
+      (hasProfile?'<button type="button" class="btn ghost bigbtn" id="cancelSwitchBtn">↩ '+loc("Back to ","ಹಿಂದೆ, ","वापस, ")+esc(S.profile.name)+'</button>':"");
+    }
+  }else{
+    body='<h3 class="welcome">'+loc("Create your profile","ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಮಾಡಿ","अपनी प्रोफ़ाइल बनाएँ")+'</h3>'+
+    '<p class="sub">'+loc("One minute, no password. Your chat, records and reminders are then kept under your name on this device.","ಒಂದು ನಿಮಿಷ ಸಾಕು, ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ. ಆಮೇಲೆ ನಿಮ್ಮ ಮಾತುಕತೆ, ದಾಖಲೆ, ನೆನಪುಗಳು ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.","एक मिनट, कोई पासवर्ड नहीं। फिर आपकी बातचीत, रिकॉर्ड और रिमाइंडर आपके नाम से इसी डिवाइस पर रहेंगे।")+'</p>'+tabs+langBlock+
+    voiceHint+nameField+emailField+phoneField+
     '<div class="err" id="loginErr" style="display:none"></div>'+
-    '<button type="button" class="btn bigbtn" id="loginBtn">✅ '+loc("Start with my profile","ನನ್ನ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಶುರು ಮಾಡಿ","मेरी प्रोफ़ाइल से शुरू करें")+'</button>'+
-    (hasProfile?'<button type="button" class="btn ghost bigbtn" id="cancelSwitchBtn">↩ '+loc("Back to ","ಹಿಂದೆ, ","वापस, ")+esc(S.profile.name)+'</button>':"")+
-    '<button type="button" class="btn navy bigbtn" id="guestBtn">👤 '+loc("Continue as guest — no login","ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ — ಲಾಗಿನ್ ಬೇಡ","अतिथि के रूप में जारी रखें — लॉगिन नहीं")+'</button>'+
-    '<p class="mut small">'+loc("Guest records are also saved on this device, separately from named profiles.","ಅತಿಥಿ ದಾಖಲೆಯೂ ಈ ಫೋನ್‌ನಲ್ಲೇ, ಬೇರೆ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಬೇರೆಯಾಗಿ ಉಳಿಯುತ್ತೆ.","अतिथि रिकॉर्ड भी इसी डिवाइस पर, नाम वाली प्रोफ़ाइलों से अलग सहेजे जाते हैं।")+'</p>';
+    '<button type="button" class="btn bigbtn" id="loginBtn">✅ '+loc("Sign Up — start with my profile","ಸೈನ್ ಅಪ್ — ನನ್ನ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಶುರು ಮಾಡಿ","साइन अप — मेरी प्रोफ़ाइल से शुरू करें")+'</button>'+
+    (hasProfile?'<button type="button" class="btn ghost bigbtn" id="cancelSwitchBtn">↩ '+loc("Back to ","ಹಿಂದೆ, ","वापस, ")+esc(S.profile.name)+'</button>':"");
   }
-  return head+welcome+form+honesty+'</div>';
+  body+='<div class="divider">'+loc("or","ಇಲ್ಲಾಂದ್ರೆ","या")+'</div>'+
+  '<button type="button" class="btn navy bigbtn" id="guestBtn">👤 '+loc("Continue as guest — no login","ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ — ಲಾಗಿನ್ ಬೇಡ","अतिथि के रूप में जारी रखें — लॉगिन नहीं")+'</button>'+
+  '<p class="mut small">'+loc("Guest records are also saved on this device, separately from named profiles.","ಅತಿಥಿ ದಾಖಲೆಯೂ ಈ ಫೋನ್‌ನಲ್ಲೇ, ಬೇರೆ ಪ್ರೊಫೈಲ್‌ನಿಂದ ಬೇರೆಯಾಗಿ ಉಳಿಯುತ್ತೆ.","अतिथि रिकॉर्ड भी इसी डिवाइस पर, नाम वाली प्रोफ़ाइलों से अलग सहेजे जाते हैं।")+'</p>';
+  var honesty='<div class="authnote">🔒 <b>'+loc("Honest note — no fake login.","ನಿಜ ಹೇಳ್ತೀನಿ — ಸುಳ್ಳು ಲಾಗಿನ್ ಇಲ್ಲ.","सच बात — कोई झूठा लॉगिन नहीं।")+'</b> '+loc(
+    "This is a <b>local profile saved on this device only</b>: there is no server account yet, so <b>no password is asked, stored or sent</b> — and there is no “forgot password” to reset. Anyone with this phone can open this profile, so never enter OTP, PIN, password or bank secrets. <b>Secure-login plan:</b> when a backend is connected, sign-in will move to a real auth service (Supabase Auth or Firebase Auth) with email/mobile OTP, and profiles will sync safely across phones.",
+    "ಇದು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯೋ ಪ್ರೊಫೈಲ್</b> ಮಾತ್ರ. ಇನ್ನೂ ಸರ್ವರ್ ಖಾತೆ ಇಲ್ಲ, ಹಾಗಾಗಿ <b>ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ, ಉಳಿಸಲ್ಲ, ಕಳಿಸಲ್ಲ</b>. “ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿದ್ದೀನಿ” ಅಂತಾನೂ ಇಲ್ಲ. ಈ ಫೋನ್ ಇರೋರು ಯಾರಾದ್ರೂ ತೆಗೆಯಬಹುದು — OTP, PIN, ಪಾಸ್‌ವರ್ಡ್, ಬ್ಯಾಂಕ್ ಗುಟ್ಟು ಹಾಕಬೇಡಿ. <b>ಸುರಕ್ಷಿತ ಲಾಗಿನ್ ಪ್ಲಾನ್:</b> ಸರ್ವರ್ ಸೇರಿದ ಮೇಲೆ Supabase Auth ಅಥವಾ Firebase Auth ಇಂದ ಇಮೇಲ್/ಮೊಬೈಲ್ OTP ಲಾಗಿನ್ ಬರುತ್ತೆ.",
+    "यह <b>केवल इस डिवाइस पर सहेजी गई स्थानीय प्रोफ़ाइल</b> है: अभी कोई सर्वर खाता नहीं है, इसलिए <b>कोई पासवर्ड नहीं माँगा, सहेजा या भेजा जाता</b> — और “पासवर्ड भूल गए” जैसा कुछ नहीं है। इस फोन वाला कोई भी इसे खोल सकता है, इसलिए OTP, PIN, पासवर्ड या बैंक के रहस्य कभी न डालें। <b>सुरक्षित लॉगिन योजना:</b> बैकएंड जुड़ने पर साइन-इन असली auth सेवा (Supabase Auth या Firebase Auth) से ईमेल/मोबाइल OTP द्वारा होगा।")+'</div>';
+  return '<div class="loginwrap">'+brand+'<div class="loginform">'+body+honesty+'</div></div>';
 }
 function dashboardHTML(){
   var imp=S.imp;
@@ -3491,7 +3642,7 @@ function historyHTML(){
 }
 function viewHome(){
   var sm=summary(),g=S.goals[0];
-  var tiles=MODS.slice(1).map(function(m){
+  var tiles=[["mitra","💬"],["savings","🐷"],["budget","🧺"],["loan","🏦"],["schemes","🏛️"],["scam","🛡️"],["learn","📚"]].map(function(m){
     var sub={
       mitra:loc("Speak or type, 3 languages","ಮಾತಾಡಿ ಇಲ್ಲಾಂದ್ರೆ ಬರೆಯಿರಿ, 3 ಭಾಷೆ","बोलें या लिखें, 3 भाषाएँ"),
       savings:loc("Goals and progress","ಗುರಿ ಮತ್ತು ಪ್ರಗತಿ","लक्ष्य और प्रगति"),
@@ -3533,7 +3684,19 @@ function viewHome(){
 function viewMitra(){
   var sugg=["My monthly income is ₹15,000. How can I save?","I need a loan of two lakh rupees.","How do I manage money? I already have an EMI","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","I want to save for a phone","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
   var waiting=!!(S.ctx&&S.ctx.awaiting);
-  return '<div class="card"><h2 class="modtitle">🎙️ '+esc(t("mitra"))+'</h2><p class="mut">'+loc("Tap the microphone and speak, or type below. Ask about saving, your existing EMI, a new loan, schemes or a suspicious message — Mitra answers your question, in your language.","ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ. ಉಳಿತಾಯ, ನಿಮ್ಮ ಕಂತು, ಹೊಸ ಸಾಲ, ಯೋಜನೆ, ಅನುಮಾನದ ಮೆಸೇಜ್ — ಯಾವುದಾದ್ರೂ ಕೇಳಿ. ಮಿತ್ರ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ, ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","माइक दबाकर बोलें, या नीचे लिखें। बचत, आपकी किस्त, नया ऋण, योजनाएँ या संदिग्ध संदेश — कुछ भी पूछें। मित्र आपके सवाल का जवाब आपकी भाषा में देगा।")+'</p>'+micBlock()+
+  var quick=[loc("How can I save money?","ಹಣ ಹೇಗೆ ಉಳಿಸಲಿ?","पैसे कैसे बचाऊँ?"),
+    loc("Create my monthly budget","ನನ್ನ ತಿಂಗಳ ಬಜೆಟ್ ಮಾಡಿ","मेरा मासिक बजट बनाएँ"),
+    loc("Calculate my loan EMI","ನನ್ನ ಸಾಲದ ಕಂತು ಲೆಕ್ಕ ಮಾಡಿ","मेरे ऋण की EMI गिनें"),
+    loc("Find government schemes","ಸರ್ಕಾರಿ ಯೋಜನೆ ಹುಡುಕಿ","सरकारी योजनाएँ खोजें"),
+    loc("Check whether this message is a scam","ಈ ಮೆಸೇಜ್ ಮೋಸನಾ ಅಂತ ಪರೀಕ್ಷಿಸಿ","जाँचें यह संदेश धोखाधड़ी है क्या")];
+  var rems=reminderList().filter(function(r){return r.level!=="ok";});
+  var remindStrip=rems.length?'<div class="remind '+rems[0].level+' chatremind">'+esc(rems[0].text)+
+    ' <button type="button" class="chip" data-go="home" style="margin-left:6px">'+loc("Open Overview","ಮುಖಪುಟ ತೆಗೆಯಿರಿ","होम खोलें")+'</button></div>':"";
+  var chatHead='<div class="chathead"><div class="avatar" aria-hidden="true">💚</div><div class="who"><b>'+
+    loc("Mitra AI Assistant","ಮಿತ್ರ AI ಸಹಾಯಕ","मित्र AI सहायक")+'</b><span>● '+
+    loc("Ready on this device · ಕನ್ನಡ / English / हिन्दी","ಈ ಫೋನ್‌ನಲ್ಲಿ ರೆಡಿ · ಕನ್ನಡ / English / हिन्दी","इस डिवाइस पर तैयार · ಕನ್ನಡ / English / हिन्दी")+
+    '</span></div><button type="button" class="chip" data-go="home">🏠 '+loc("Overview","ಮುಖಪುಟ","होम")+'</button></div>';
+  return '<div class="card"><h2 class="modtitle">🎙️ '+esc(t("mitra"))+'</h2>'+chatHead+remindStrip+'<p class="mut">'+loc("Tap the microphone and speak, or type below. Ask about saving, your existing EMI, a new loan, schemes or a suspicious message — Mitra answers your question, in your language.","ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ. ಉಳಿತಾಯ, ನಿಮ್ಮ ಕಂತು, ಹೊಸ ಸಾಲ, ಯೋಜನೆ, ಅನುಮಾನದ ಮೆಸೇಜ್ — ಯಾವುದಾದ್ರೂ ಕೇಳಿ. ಮಿತ್ರ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ, ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","माइक दबाकर बोलें, या नीचे लिखें। बचत, आपकी किस्त, नया ऋण, योजनाएँ या संदिग्ध संदेश — कुछ भी पूछें। मित्र आपके सवाल का जवाब आपकी भाषा में देगा।")+'</p>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
   '<div class="voiceanswer" id="voiceAnswer">'+
   '<button type="button" class="answermic'+(waiting?" ready":"")+'" id="answerMicBtn" aria-label="'+esc(t("speakAnswer"))+'">🎙️ '+esc(t("speakAnswer"))+'</button>'+
@@ -3542,6 +3705,7 @@ function viewMitra(){
   '<button type="button" id="answerStopBtn" style="display:none">⏹ '+esc(t("stopVoice"))+'</button></div>'+
   '<div class="row chatrow"><input class="grow" type="text" id="chatInput" placeholder="'+esc(loc("Or type your question here — ಕನ್ನಡ / English / हिन्दी","ಇಲ್ಲಾಂದ್ರೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಇಲ್ಲಿ ಬರೆಯಿರಿ — ಕನ್ನಡ / English / हिन्दी","या अपना सवाल यहाँ लिखें — ಕನ್ನಡ / English / हिन्दी"))+'" aria-label="'+esc(loc("Type your question instead","ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ","अपना सवाल लिखें"))+'">'+
   '<button type="button" class="btn" id="chatSend">'+loc("Send","ಕಳಿಸಿ","भेजें")+'</button></div>'+
+  '<div class="row quickrow" aria-label="'+esc(loc("Quick prompts","ಬೇಗ ಕೇಳಿ","त्वरित सवाल"))+'">'+quick.map(function(q){return '<button type="button" class="chip" data-ask="'+esc(q)+'">'+esc(q)+'</button>';}).join("")+'</div>'+
   '<h3 class="tryhead">'+loc("Try asking — tap 🔊 to hear, tap the question to ask Mitra","ಕೇಳಿ ನೋಡಿ — ಕೇಳಿಸ್ಕೊಳ್ಳೋಕೆ 🔊 ಒತ್ತಿ, ಮಿತ್ರಗೆ ಕೇಳೋಕೆ ಪ್ರಶ್ನೆ ಒತ್ತಿ","पूछकर देखें — सुनने के लिए 🔊 दबाएँ, मित्र से पूछने के लिए सवाल दबाएँ")+'</h3><div class="row tryrow">'+sugg.map(function(s){return '<span class="chipwrap"><button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>'+qListen(s,textLang(s))+'</span>';}).join("")+'</div>'+
   '<p class="mut small">'+loc("Mitra remembers figures during this conversation and calculates with tested formulas. Educational guidance only — never share OTP, PIN or password.","ಈ ಮಾತುಕತೆಯಲ್ಲಿ ನೀವು ಹೇಳಿದ ಅಂಕಿಗಳನ್ನು ಮಿತ್ರ ನೆನಪಿಟ್ಕೊಳ್ತಾರೆ, ಪರೀಕ್ಷಿಸಿದ ಫಾರ್ಮುಲಾದಿಂದ ಲೆಕ್ಕ ಮಾಡ್ತಾರೆ. ಇದು ಕಲಿಕೆಗೆ ಮಾತ್ರ — OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.","मित्र इस बातचीत के आँकड़े याद रखता है और जाँचे हुए फॉर्मूले से गणना करता है। केवल शैक्षिक मार्गदर्शन — OTP, PIN या पासवर्ड कभी साझा न करें।")+'</p></div>';
 }
@@ -3922,7 +4086,45 @@ function viewLearn(){
   return '<div class="card"><h2 class="modtitle">📚 '+loc("Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र")+'</h2><p class="mut">'+loc("Short lessons with audio and a quiz.","ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.","छोटे पाठ, ऑडियो और प्रश्न के साथ।")+'</p><p>'+listenBtn(screenQ("learn"),S.lang)+'</p>'+
   '<p><b>'+loc("Your progress:","ನಿಮ್ಮ ಪ್ರಗತಿ:","आपकी प्रगति:")+' '+done+' / '+LESSONS.length+'</b></p><div class="bar"><i style="width:'+Math.round(done/LESSONS.length*100)+'%"></i></div></div>'+cards;
 }
-var VIEWS={login:viewLogin,home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
+function viewSettings(){
+  var langBtns=[["auto","🌐 Auto"],["kn","ಕನ್ನಡ"],["en","English"],["hi","हिन्दी"]].map(function(x){
+    var on=x[0]==="auto"?S.langMode==="auto":(S.langMode==="manual"&&S.lang===x[0]);
+    return '<button type="button" data-loginlang="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>';
+  }).join("");
+  var initial=(displayName()||"M").trim().charAt(0).toUpperCase();
+  return '<div class="card"><h2 class="modtitle">⚙️ '+esc(t("settings"))+'</h2>'+
+  '<div class="settingsrow"><div class="avatar" aria-hidden="true">'+esc(initial)+'</div><div class="grow"><b>'+esc(displayName())+'</b>'+
+  '<div class="mut small">'+(S.guest?loc("Guest profile on this device","ಈ ಫೋನ್‌ನ ಅತಿಥಿ ಪ್ರೊಫೈಲ್","इस डिवाइस की अतिथि प्रोफ़ाइल")
+    :loc("Local profile on this device","ಈ ಫೋನ್‌ನ ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್","इस डिवाइस की स्थानीय प्रोफ़ाइल")+
+     ((S.profile&&S.profile.email)?" · "+esc(S.profile.email):"")+
+     ((S.profile&&S.profile.phone)?" · "+esc(S.profile.phone):""))+'</div></div>'+
+  '<button type="button" class="btn ghost" data-go="home">🏠 '+loc("My records","ನನ್ನ ದಾಖಲೆ","मेरे रिकॉर्ड")+'</button></div>'+
+  '<div class="settingsrow"><div class="grow"><b>🌐 '+loc("Language","ಭಾಷೆ","भाषा")+'</b><div class="mut small">'+
+    loc("Auto listens in ಕನ್ನಡ first, then follows the language you speak.","Auto ಇದ್ರೆ ಮಿತ್ರ ಮೊದಲು ಕನ್ನಡ ಕೇಳ್ತಾರೆ, ಆಮೇಲೆ ನೀವು ಮಾತಾಡೋ ಭಾಷೆಯಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","Auto में मित्र पहले कन्नड़ सुनता है, फिर आपकी भाषा में जवाब देता है।")+
+    '</div><div class="loginlang" role="group" aria-label="Language">'+langBtns+'</div></div></div>'+
+  '<div class="settingsrow"><div class="grow"><b>🔊 '+loc("Voice","ಧ್ವನಿ","आवाज़")+'</b><div class="mut small">'+
+    loc("Spoken questions and answers. Kannada is only ever spoken by a native kn-IN voice — never an English voice reading Kannada.","ಪ್ರಶ್ನೆ, ಉತ್ತರ ಮಾತಲ್ಲಿ ಕೇಳಿಸುತ್ತೆ. ಕನ್ನಡ ಅಂದ್ರೆ ಕನ್ನಡ ಧ್ವನಿಯಲ್ಲೇ — ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಲ್ಲ.","सवाल और जवाब बोलकर सुनाए जाते हैं। कन्नड़ हमेशा मूल kn-IN आवाज़ में ही बोली जाती है।")+
+    '</div></div><button type="button" class="btn '+(S.voiceOn===false?"ghost":"")+'" id="settingsVoiceBtn">'+
+    (S.voiceOn===false?loc("🔇 Voice: Off — tap to turn on","🔇 ಧ್ವನಿ: ಆಫ್ — ಆನ್ ಮಾಡೋಕೆ ಒತ್ತಿ","🔇 आवाज़: बंद — चालू करने के लिए दबाएँ")
+                      :loc("🔊 Voice: On — tap to turn off","🔊 ಧ್ವನಿ: ಆನ್ — ಆಫ್ ಮಾಡೋಕೆ ಒತ್ತಿ","🔊 आवाज़: चालू — बंद करने के लिए दबाएँ"))+'</button></div>'+
+  '<div class="settingsrow"><div class="grow"><b>☁️ '+loc("Cloud voice server","ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್","क्लाउड वॉइस सर्वर")+'</b><div class="mut small" id="settingsCloudState">'+
+    (ttsBackendUrl()?loc("Connected: ","ಸೇರಿದೆ: ","जुड़ा है: ")+esc(ttsBackendUrl())
+                    :loc("Not connected. Without it, Kannada voice depends on this phone having a Kannada voice installed.","ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಇದು ಇಲ್ಲದಿದ್ರೆ, ಕನ್ನಡ ಧ್ವನಿ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇದೆಯಾ ಅನ್ನೋದರ ಮೇಲೆ ಇರುತ್ತೆ.","जुड़ा नहीं है। इसके बिना कन्नड़ आवाज़ इस फोन में कन्नड़ आवाज़ होने पर निर्भर है।"))+
+    '</div></div><button type="button" class="btn ghost" id="openCloudBtn">⚙️ '+loc("Cloud voice settings","ಕ್ಲೌಡ್ ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್ಸ್","क्लाउड वॉइस सेटिंग्स")+'</button></div>'+
+  '<div class="authnote">🔒 <b>'+loc("Account &amp; secure-login plan.","ಖಾತೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಲಾಗಿನ್ ಪ್ಲಾನ್.","खाता और सुरक्षित लॉगिन योजना।")+'</b> '+
+    loc("Today this is a <b>local profile on this device only</b> — no server account, no password asked, stored or sent. When a backend is connected, sign-in will move to a real auth service (<b>Supabase Auth or Firebase Auth</b>) with email/mobile OTP, so the same profile, chat and records work safely on any phone. Mitra never asks for OTP, PIN or password in chat.",
+      "ಇವತ್ತು ಇದು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯೋ ಪ್ರೊಫೈಲ್</b> ಮಾತ್ರ — ಸರ್ವರ್ ಖಾತೆ ಇಲ್ಲ, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ, ಉಳಿಸಲ್ಲ, ಕಳಿಸಲ್ಲ. ಸರ್ವರ್ ಸೇರಿದ ಮೇಲೆ <b>Supabase Auth ಅಥವಾ Firebase Auth</b> ಇಂದ ಇಮೇಲ್/ಮೊಬೈಲ್ OTP ಲಾಗಿನ್ ಬರುತ್ತೆ. ಮಿತ್ರ ಚಾಟ್‌ನಲ್ಲಿ ಎಂದೂ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ.",
+      "आज यह <b>केवल इस डिवाइस की स्थानीय प्रोफ़ाइल</b> है — कोई सर्वर खाता नहीं, कोई पासवर्ड नहीं माँगा, सहेजा या भेजा जाता। बैकएंड जुड़ने पर साइन-इन असली auth सेवा (<b>Supabase Auth या Firebase Auth</b>) से ईमेल/मोबाइल OTP द्वारा होगा। मित्र चैट में कभी OTP, PIN या पासवर्ड नहीं माँगता।")+'</div>'+
+  '<p class="row" style="margin-top:16px"><button type="button" class="btn ghost" id="switchUserBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>'+
+  (S.chat.length?(confirmAction==="clearChat"
+    ?'<button type="button" class="btn red" id="clearChatBtn">🗑️ '+loc("Tap again to delete chat history","ಮಾತುಕತೆ ಅಳಿಸೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","बातचीत हटाने के लिए फिर दबाएँ")+'</button>'
+    :'<button type="button" class="btn ghost" id="clearChatBtn">🗑️ '+loc("Delete chat history","ಮಾತುಕತೆ ಅಳಿಸಿ","बातचीत हटाएँ")+'</button>'):"")+
+  (confirmAction==="deleteData"
+    ?'<button type="button" class="btn red" id="deleteDataBtn">🗑️ '+loc("Tap again to delete ALL my data on this device","ಈ ಫೋನ್‌ನಲ್ಲಿರೋ ನನ್ನ ಎಲ್ಲಾ ಮಾಹಿತಿ ಅಳಿಸೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","इस डिवाइस पर मेरा सारा डेटा हटाने के लिए फिर दबाएँ")+'</button>'
+    :'<button type="button" class="btn ghost" id="deleteDataBtn">🗑️ '+loc("Delete my data","ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ","मेरा डेटा हटाएँ")+'</button>')+
+  '</p><p>'+listenBtn(screenQ("settings"),S.lang)+'</p></div>';
+}
+var VIEWS={login:viewLogin,home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn,settings:viewSettings};
 
 /* ---- Dashboard shell: consistent page title/description per module,
    one module visible at a time, hash routing so refresh and
@@ -3959,7 +4161,11 @@ scam:{t:["Scam Safety","ಮೋಸ ಸೇಫ್ಟಿ","धोखाधड़ी 
 learn:{t:["Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र"],
   d:["Short lessons with audio explanations and a quick quiz after each one.",
      "ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.",
-     "छोटे पाठ, ऑडियो स्पष्टीकरण और हर पाठ के बाद छोटा प्रश्न।"]}
+     "छोटे पाठ, ऑडियो स्पष्टीकरण और हर पाठ के बाद छोटा प्रश्न।"]},
+settings:{t:["Settings","ಸೆಟ್ಟಿಂಗ್ಸ್","सेटिंग्स"],
+  d:["Language, voice, cloud voice server, profile and your data on this device.",
+     "ಭಾಷೆ, ಧ್ವನಿ, ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್, ಪ್ರೊಫೈಲ್ ಮತ್ತು ಈ ಫೋನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಮಾಹಿತಿ.",
+     "भाषा, आवाज़, क्लाउड वॉइस सर्वर, प्रोफ़ाइल और इस डिवाइस पर आपका डेटा।"]}
 };
 function pageHeadHTML(mod){
   var h=PAGE_HEAD[mod];if(!h)return "";
@@ -4023,6 +4229,13 @@ function render(){
   if(wb)wb.style.display=onLogin?"none":"";
   var pb=$("profileBtn");
   if(pb)pb.textContent="👤 "+(S.guest?loc("Guest","ಅತಿಥಿ","अतिथि"):displayName());
+  var sp=$("sideProfile");
+  if(sp){var _initial=(displayName()||"M").trim().charAt(0).toUpperCase();
+    sp.innerHTML='<div class="avatar" aria-hidden="true">'+esc(_initial)+'</div><div class="who"><b>'+esc(displayName())+'</b><span>'+
+      (S.guest?loc("Guest · saved on this device","ಅತಿಥಿ · ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿದಿದೆ","अतिथि · इस डिवाइस पर सहेजा")
+              :loc("Local profile · this device","ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್ · ಈ ಫೋನ್","स्थानीय प्रोफ़ाइल · यह डिवाइस"))+'</span></div>';}
+  var lo=$("logoutBtn");
+  if(lo)lo.innerHTML='<span class="ic" aria-hidden="true">🚪</span><span class="lbl">'+esc(loc("Logout","ಲಾಗ್ ಔಟ್","लॉग आउट"))+'</span>';
   var sf=$("sideFoot");
   if(sf)sf.textContent=loc("🔒 Your profile, chat and records stay on this device. Mitra never asks for OTP, PIN or password.",
     "🔒 ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತೆ. ಮಿತ್ರ ಎಂದೂ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ.",
@@ -4037,8 +4250,8 @@ function render(){
       (cur===m[0]?' aria-current="page"':"")+' title="'+esc(head?head.t[i]:t(m[0]))+'">'+
       '<span class="ic" aria-hidden="true">'+m[1]+'</span><span class="lbl">'+esc(t(m[0]))+'</span></button>';
   }).join("");
-  var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
-  $("bottomnav").innerHTML=bn.map(function(m){return '<button type="button" data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"'+(cur===m[0]?' aria-current="page"':"")+'><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("")+
+  var bn=[["mitra","💬","Chat","ಚಾಟ್","चैट"],["home","🏠","Overview","ಮುಖಪುಟ","होम"],["savings","🐷","Savings","ಉಳಿತಾಯ","बचत"],["loan","🏦","Loan","ಸಾಲ","ऋण"],["scam","🛡️","Scam","ಮೋಸ","धोखा"]];
+  $("bottomnav").innerHTML=bn.map(function(m){return '<button type="button" data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"'+(cur===m[0]?' aria-current="page"':"")+'><span class="ic">'+m[1]+'</span>'+esc(loc(m[2],m[3],m[4]))+'</button>';}).join("")+
     '<button type="button" id="moreBtn" aria-expanded="false" aria-controls="sidebar"><span class="ic">☰</span>'+loc("More","ಇನ್ನಷ್ಟು","और")+'</button>';
   var ph=$("pageHead");if(ph)ph.innerHTML=onLogin?"":pageHeadHTML(cur);
   if(!onLogin){try{if(location.hash!=="#/"+cur)history.replaceState(null,"","#/"+cur);}catch(e){}}
@@ -4062,8 +4275,17 @@ function render(){
 }
 function bindModule(){
   /* ---- login / profile / dashboard ---- */
+  function captureLoginDraft(){
+    if($("loginName"))loginDraft.name=$("loginName").value;
+    if($("loginPhone"))loginDraft.phone=$("loginPhone").value;
+    if($("loginEmail"))loginDraft.email=$("loginEmail").value;
+  }
+  document.querySelectorAll("[data-logintab]").forEach(function(b){
+    b.onclick=function(){captureLoginDraft();loginTab=b.dataset.logintab;render();};
+  });
   document.querySelectorAll("[data-loginlang]").forEach(function(b){
     b.onclick=function(){
+      captureLoginDraft();
       stopAllVoice();
       if(b.dataset.loginlang==="auto")setAutoLanguage();
       else setManualLanguage(b.dataset.loginlang);
@@ -4071,7 +4293,7 @@ function bindModule(){
     };
   });
   var contBtn=$("continueBtn");
-  if(contBtn)contBtn.onclick=function(){doLogin(S.profile.name,S.profile.phone,false);};
+  if(contBtn)contBtn.onclick=function(){doLogin(S.profile.name,S.profile.phone,false,S.profile.email||"");};
   var swBtn=$("switchBtn");if(swBtn)swBtn.onclick=switchUser;
   var sw2=$("switchUserBtn");if(sw2)sw2.onclick=switchUser;
   var cancelSw=$("cancelSwitchBtn");
@@ -4083,13 +4305,22 @@ function bindModule(){
     var doFormLogin=function(){
       var name=($("loginName").value||"").trim();
       var phone=($("loginPhone").value||"").replace(/\D/g,"");
+      var email=($("loginEmail")?$("loginEmail").value:"").trim();
       var err=$("loginErr");
+      var tabNow=loginTab||(Object.keys(S.users||{}).some(function(k){return k!=="__guest__";})?"login":"signup");
       if(name.length<2){
         var msg=loc("Please type your name, or tap the green 🎙️ mic beside the name box and speak it. Or continue as guest below.",
           "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೆಸರಿನ ಬಾಕ್ಸ್ ಪಕ್ಕದ ಹಸಿರು 🎙️ ಮೈಕ್ ಒತ್ತಿ ಹೆಸರು ಹೇಳಿ. ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ.",
           "अपना नाम लिखें, या नाम बॉक्स के पास हरा 🎙️ माइक दबाकर नाम बोलें। या नीचे अतिथि के रूप में जारी रखें।");
         if(err){err.textContent=msg;err.style.display="";}
         speak(msg,S.lang);return;
+      }
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+        var emsg=loc("That email looks incomplete — check it, or clear the box and continue without it. Email is optional.",
+          "ಇಮೇಲ್ ಪೂರ್ತಿ ಇಲ್ಲ ಅನಿಸುತ್ತೆ. ನೋಡಿ ಸರಿ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಬಾಕ್ಸ್ ಖಾಲಿ ಮಾಡಿ ಮುಂದುವರಿಯಿರಿ. ಇಮೇಲ್ ಬೇಕೇಬೇಕು ಅಂತ ಇಲ್ಲ.",
+          "ईमेल अधूरा लग रहा है — जाँचें, या बॉक्स खाली करके बिना ईमेल जारी रखें। ईमेल वैकल्पिक है।");
+        if(err){err.textContent=emsg;err.style.display="";}
+        speak(emsg,S.lang);return;
       }
       if(phone&&phone.length<10){
         var pmsg=loc("That mobile number looks short — check it, or clear the box and continue without it. Mobile is optional.",
@@ -4098,10 +4329,31 @@ function bindModule(){
         if(err){err.textContent=pmsg;err.style.display="";}
         speak(pmsg,S.lang);return;
       }
-      doLogin(name,phone,false);
+      if(tabNow==="login"){
+        /* Login opens an existing local profile. Exact name+mobile
+           match first; a single profile with that name also opens,
+           so a forgotten optional mobile never locks anyone out. */
+        var key=userKeyFor(name,phone);
+        if(!S.users[key]){
+          var byName=Object.keys(S.users||{}).filter(function(k){
+            return k!=="__guest__"&&k.split("|")[0]===name.trim().toLowerCase();
+          });
+          if(byName.length===1){
+            var found=S.users[byName[0]].profile||{};
+            doLogin(found.name||name,found.phone||phone,false,email||found.email||"");
+            return;
+          }
+          var nmsg=loc("No profile with that name on this device yet. Tap Sign Up above to create one in a minute — no password needed — or continue as guest.",
+            "ಈ ಫೋನ್‌ನಲ್ಲಿ ಆ ಹೆಸರಿನ ಪ್ರೊಫೈಲ್ ಇನ್ನೂ ಇಲ್ಲ. ಮೇಲೆ ಸೈನ್ ಅಪ್ ಒತ್ತಿ ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಮಾಡಿ — ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ — ಇಲ್ಲಾಂದ್ರೆ ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ.",
+            "इस डिवाइस पर उस नाम की प्रोफ़ाइल अभी नहीं है। ऊपर साइन अप दबाकर एक मिनट में बनाएँ — पासवर्ड नहीं चाहिए — या अतिथि के रूप में जारी रखें।");
+          if(err){err.textContent=nmsg;err.style.display="";}
+          speak(nmsg,S.lang);return;
+        }
+      }
+      doLogin(name,phone,false,email);
     };
     loginBtn.onclick=doFormLogin;
-    ["loginName","loginPhone"].forEach(function(id){
+    ["loginName","loginPhone","loginEmail"].forEach(function(id){
       var el=$(id);if(el)el.addEventListener("keydown",function(e){if(e.key==="Enter")doFormLogin();});
     });
   }
@@ -4189,6 +4441,19 @@ function bindModule(){
   if(clearChat)clearChat.onclick=function(){
     if(confirmAction!=="clearChat"){confirmAction="clearChat";render();return;}
     confirmAction=null;S.chat=[];S.ctx={};save();render();
+  };
+  var settingsVoice=$("settingsVoiceBtn");
+  if(settingsVoice)settingsVoice.onclick=function(){
+    S.voiceOn=S.voiceOn===false?true:false;save();
+    if(!S.voiceOn)stopAllVoice();
+    render();
+    if(S.voiceOn)speak(lbl("voiceOnMsg"),S.lang,null,true);
+  };
+  var openCloud=$("openCloudBtn");
+  if(openCloud)openCloud.onclick=function(){
+    var d=$("ttsSettings");
+    if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});
+      var inp=$("ttsBackendInput");if(inp)setTimeout(function(){inp.focus();},450);}
   };
   var send=$("chatSend");
   if(send){var doSend=function(){var v=$("chatInput").value;$("chatInput").value="";askMitra(v,false);};
@@ -4390,6 +4655,8 @@ var collapseBtnEl=$("collapseBtn");
 if(collapseBtnEl)collapseBtnEl.onclick=function(){
   document.body.classList.toggle("side-collapsed");render();
 };
+var logoutBtnEl=$("logoutBtn");
+if(logoutBtnEl)logoutBtnEl.onclick=function(){closeDrawer();loginTab="login";switchUser();};
 var profileBtnEl=$("profileBtn");
 if(profileBtnEl)profileBtnEl.onclick=function(){if(cur!=="login")go("home");};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();});
