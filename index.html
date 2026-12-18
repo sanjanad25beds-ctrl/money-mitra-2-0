@@ -160,12 +160,77 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 .loginlang button{min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;cursor:pointer;font-size:16px}
 .loginlang button.on{background:var(--navy);color:#fff}
 @media(min-width:760px){.bottomnav{display:none}.wrap{padding-bottom:120px}h1{font-size:36px}#globalStop{bottom:96px}#ttsPlayer{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 28px));bottom:16px}#ttsPlayerLabel{flex:1 1 150px}}
+
+/* ===== Structural redesign: dashboard shell (header + sidebar) =====
+   Added incrementally over the original styles; every original class
+   and ID keeps working. Green is the primary brand colour. */
+:root{--radius:16px;--shadow:0 1px 3px rgba(11,42,74,.07)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.brandrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logomark{flex:0 0 auto;width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:28px}
+.brandtext{min-width:0}
+.brandtext h1{font-size:27px;line-height:1.15}
+.brandtext .tag{margin:2px 0 0}
+.headbtns{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#profileBtn{min-height:48px;padding:9px 16px;border-radius:999px;border:0;background:#fff;color:var(--navy);font-weight:800;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawerBtn{min-height:48px;padding:9px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:800;cursor:pointer}
+.shell{display:block}
+.content{min-width:0}
+.content .wrap{max-width:1080px}
+header.top .wrap{max-width:1080px}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:14px 12px}
+#collapseBtn{display:none;width:100%;min-height:44px;margin-bottom:10px;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;font-weight:800;cursor:pointer}
+nav.tabs{flex-direction:column;flex-wrap:nowrap;gap:6px;margin:0}
+nav.tabs button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:12px 14px;min-height:54px;font-size:16px}
+nav.tabs button .ic{flex:0 0 30px;text-align:center;font-size:22px}
+nav.tabs button:hover{background:var(--soft)}
+nav.tabs button.on{background:var(--green);color:#fff}
+.sidefoot{margin-top:16px;padding:12px;border-radius:12px;background:var(--soft);color:var(--navy);font-size:13px;line-height:1.5}
+.drawerScrim{display:none}
+#pageHead{margin:20px 0 2px}
+#pageHead h2{margin:0;font-size:28px;color:var(--navy);line-height:1.2}
+#pageHead p{margin:4px 0 0;color:var(--mut);max-width:760px}
+.card{border-radius:var(--radius);box-shadow:var(--shadow)}
+.modtitle{display:none}
+.utilrow{margin:14px 0 4px}
+.utilrow .bar{height:18px}
+.utilrow .bar>i.over{background:linear-gradient(90deg,#e05252,var(--red))}
+.catchip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:700;color:var(--navy)}
+.catchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.schemecat{display:inline-block;margin-bottom:6px}
+.bottomnav{grid-template-columns:repeat(6,1fr)}
+body.onlogin .sidebar,body.onlogin .bottomnav,body.onlogin #drawerBtn,body.onlogin #profileBtn{display:none!important}
+@media(min-width:1024px){
+  .shell{display:flex;align-items:flex-start;max-width:1440px;margin:0 auto}
+  .sidebar{position:sticky;top:0;flex:0 0 252px;width:252px;height:100dvh;overflow-y:auto}
+  .content{flex:1 1 auto}
+  #collapseBtn{display:block}
+  #drawerBtn{display:none}
+  .bottomnav{display:none}
+  body.side-collapsed .sidebar{flex-basis:80px;width:80px}
+  body.side-collapsed nav.tabs button{justify-content:center;padding:12px 6px}
+  body.side-collapsed nav.tabs button .lbl,body.side-collapsed .sidefoot{display:none}
+  body.side-collapsed #collapseBtn{font-size:18px}
+}
+@media(max-width:1023px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:60;width:min(302px,86vw);overflow-y:auto;transform:translateX(-106%);transition:transform .25s ease;box-shadow:0 18px 44px rgba(11,42,74,.3)}
+  body.drawer-open .sidebar{transform:translateX(0)}
+  .drawerScrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(11,42,74,.48);opacity:0;pointer-events:none;transition:opacity .25s ease}
+  body.drawer-open .drawerScrim{opacity:1;pointer-events:auto}
+  .bottomnav{display:grid}
+}
+@media(max-width:560px){.brandtext h1{font-size:23px}.logomark{width:46px;height:46px;font-size:24px}#pageHead h2{font-size:24px}.headbtns{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.sidebar,.drawerScrim{transition:none}}
+@media print{.sidebar,.bottomnav,#globalStop,#ttsPlayer,.langrow,.voicerow,.ttssettings,#drawerBtn,#profileBtn{display:none!important}.content .wrap{padding-bottom:0}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-<h1>💚 Money Mitra 2.0</h1>
-<p class="tag" id="tagline">Your money friend — talk, plan and stay safe.</p>
+<div class="brandrow"><div class="logomark" aria-hidden="true">💚</div>
+<div class="brandtext"><h1>Money Mitra 2.0</h1>
+<p class="tag" id="tagline">Your Money Friend — talk, plan and stay safe.</p></div>
+<div class="headbtns"><button type="button" id="drawerBtn" aria-expanded="false" aria-controls="sidebar">☰ Menu</button><button type="button" id="profileBtn" aria-label="My profile and records">👤 Guest</button></div>
+</div>
 <div class="langrow" role="group" aria-label="Language">
 <button data-langmode="auto" id="langAutoBtn" aria-pressed="true">🌐 Auto</button><button data-lang="kn">ಕನ್ನಡ</button><button data-lang="en">English</button><button data-lang="hi">हिन्दी</button>
 <button id="voiceToggle" class="voicetgl on" aria-pressed="true">🔊 Voice: On</button>
@@ -189,17 +254,20 @@ table.loantable td{padding:9px 6px;overflow-wrap:break-word}
 <p class="small">When connected, every voice — ಕನ್ನಡ (kn-IN), English (en-IN), हिन्दी (hi-IN) — is generated by your secure backend using Google Cloud Text-to-Speech, so Kannada sounds native even if this phone has no Kannada voice. The API key stays only on the server; this page sends text and plays the returned audio. The backend must be https. The saved URL stays in this browser.</p>
 </details>
 </div></header>
-<div class="wrap">
+<div class="shell" id="shell">
+<aside class="sidebar" id="sidebar"><button type="button" id="collapseBtn" aria-expanded="true" aria-controls="tabs" aria-label="Collapse or expand menu">⇤ Collapse menu</button><nav class="tabs" id="tabs" aria-label="Money Mitra modules"></nav><div class="sidefoot" id="sideFoot"></div></aside>
+<div class="drawerScrim" id="drawerScrim"></div>
+<div class="content"><div class="wrap">
 <div class="knwarn" id="knVoiceWarn" style="display:none" role="alert"><b>⚠️ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ.</b> ಅದಕ್ಕೆ ಮಿತ್ರ ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಲ್ಲ — ಇಂಗ್ಲಿಷ್ ಧ್ವನಿಯಲ್ಲಿ ಕನ್ನಡ ಓದಿದ್ರೆ ಸರಿಯಾಗಿ ಕೇಳಿಸಲ್ಲ, ಅರ್ಥ ಆಗಲ್ಲ.<br>
 <b>ಕನ್ನಡ ಧ್ವನಿ ಹಾಕೋದು ಹೇಗೆ:</b> ಫೋನ್ <b>Settings</b> → <b>Language / General management</b> → <b>Text-to-speech</b> → <b>Google Text-to-speech</b> → <b>Install voice data</b> → <b>ಕನ್ನಡ (Kannada)</b> ಆರಿಸಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. ಆಮೇಲೆ ಈ ಪೇಜ್ ಮತ್ತೆ ತೆಗೆಯಿರಿ, ಮೇಲೆ ಇರೋ <b>ಕನ್ನಡ ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ</b> ಬಟನ್ ಒತ್ತಿ ಕೇಳಿ.<br>
 <b>No Kannada voice found on this phone,</b> so Mitra will not read Kannada in an English voice. Install it: <b>Settings → Language → Text-to-speech → Google Text-to-speech → Install voice data → Kannada</b>, then reopen this page and tap <b>Test Kannada voice</b> above. ಇಲ್ಲಾಂದ್ರೆ ಮೇಲೆ ಇರೋ <b>ಕ್ಲೌಡ್ ಧ್ವನಿ ಸರ್ವರ್</b> ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಸರ್ವರ್ ಲಿಂಕ್ ಹಾಕಿ — ಆಗ ಕನ್ನಡ ಕ್ಲೌಡ್ ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿಸುತ್ತೆ, ಫೋನ್ ಧ್ವನಿ ಬೇಡ. <b>Or connect the cloud voice server</b> in the header settings — then Kannada is spoken by the native kn-IN cloud voice and no phone voice is needed.</div>
 <div class="knwarn" id="ttsError" style="display:none" role="alert"><button id="ttsErrorClose" type="button" aria-label="Close voice error">✕</button><span id="ttsErrorText"></span></div>
 <div class="banner" id="ttsNotice" style="display:none" role="status"></div>
 <div class="banner" id="welcomeBanner"><b>Welcome to Money Mitra.</b> Every question is spoken aloud — tap the big <b>🔊 Listen</b> button on any screen to hear it again, and <b>⏹ Stop voice</b> to stop. <b>Speak in ಕನ್ನಡ, English or हिन्दी</b> — Mitra detects your language automatically and replies in the same language, no language button needed first. When Mitra asks you a question, <b>just speak your answer</b> — Mitra listens automatically, no typing needed. <b>Every box on every screen also has a green 🎙️ mic beside it</b> — tap it, hear the question, then say your name, age, income, amount or answer instead of typing. Typing still works if you prefer. Enter your own income, expenses and savings — your entries are <b>saved on this device</b>, so they are here when you come back. Mitra never asks for OTP, PIN or password.</div>
-<nav class="tabs" id="tabs"></nav>
+<div id="pageHead"></div>
 <main id="main"></main>
 <footer id="pageFooter">Money Mitra 2.0 — educational guidance, not professional financial advice. No loan or scheme approval is guaranteed. Scheme information checked 17 December 2026; confirm on official websites. Cybercrime helpline: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a></footer>
-</div>
+</div></div></div>
 <button id="globalStop" aria-label="Stop voice">⏹ Stop voice</button>
 <div id="ttsPlayer" style="display:none" role="region" aria-label="Voice playback controls">
 <span id="ttsPlayerLabel">☁️ Voice</span>
@@ -279,7 +347,7 @@ function intentText(text){
     .replace(/\s+/g," ").trim();
 }
 var T={
-en:{home:"Home",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Govt Schemes",scam:"Scam Safety",learn:"Learn",tag:"Your money friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
+en:{home:"Overview",mitra:"Mitra AI",savings:"Savings",budget:"Budget",loan:"Loan & EMI",schemes:"Schemes",scam:"Scam Safety",learn:"Learning",tag:"Your Money Friend — talk, plan and stay safe.",talk:"Talk to Mitra",tap:"Tap the microphone and speak",listening:"Listening… speak now",processing:"Mitra is thinking…",speaking:"Mitra is speaking… tap the mic to interrupt",stop:"Stop speaking",income:"Income",expenses:"Expenses",remaining:"Remaining",welcome:"Welcome to Money Mitra",listen:"Listen",stopVoice:"Stop voice",voiceOn:"🔊 Voice: On",voiceOff:"🔇 Voice: Off",speakAnswer:"Speak your answer",listeningAnswer:"Listening… speak your answer now",startingAnswer:"Starting microphone… tap Allow if asked",mitraAsking:"Mitra is speaking… your turn next",thinkingAnswer:"Mitra is thinking…",answerByVoice:"Answer by voice — no typing needed",tapAnswer:"Tap the green button and speak. When Mitra asks a question, Mitra will listen for your spoken answer automatically.",yourTurn:"Mitra asked a question — speak your answer",voiceFailedHint:"Voice did not work — tap Speak your answer to try again, or type below instead."},
 kn:{home:"ಮುಖಪುಟ",mitra:"ಮಿತ್ರ AI",savings:"ಉಳಿತಾಯ",budget:"ಬಜೆಟ್",loan:"ಸಾಲ & EMI",schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",scam:"ಮೋಸ ಸೇಫ್ಟಿ",learn:"ಕಲಿಯಿರಿ",tag:"ನಿಮ್ಮ ಹಣದ ಗೆಳೆಯ — ಮಾತಾಡಿ, ಪ್ಲಾನ್ ಮಾಡಿ, ಸೇಫ್ ಆಗಿರಿ.",talk:"ಮಿತ್ರ ಜೊತೆ ಮಾತಾಡಿ",tap:"ಮೈಕ್ ಒತ್ತಿ, ಮಾತಾಡಿ",listening:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಹೇಳಿ",processing:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",speaking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ನಿಲ್ಲಿಸೋಕೆ ಮೈಕ್ ಒತ್ತಿ",stop:"ಮಾತು ನಿಲ್ಲಿಸಿ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",remaining:"ಉಳಿದದ್ದು",welcome:"ಮನಿ ಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",listen:"ಕೇಳಿ",stopVoice:"ಮಾತು ನಿಲ್ಲಿಸಿ",voiceOn:"🔊 ಧ್ವನಿ: ಆನ್",voiceOff:"🔇 ಧ್ವನಿ: ಆಫ್",speakAnswer:"ಉತ್ತರ ಮಾತಲ್ಲೇ ಹೇಳಿ",listeningAnswer:"ಕೇಳ್ತಿದ್ದೀನಿ… ಈಗ ಉತ್ತರ ಹೇಳಿ",startingAnswer:"ಮೈಕ್ ಶುರು ಆಗ್ತಿದೆ… ಕೇಳಿದ್ರೆ Allow ಒತ್ತಿ",mitraAsking:"ಮಿತ್ರ ಮಾತಾಡ್ತಿದ್ದಾರೆ… ಆಮೇಲೆ ನಿಮ್ಮ ಸರದಿ",thinkingAnswer:"ಮಿತ್ರ ಯೋಚನೆ ಮಾಡ್ತಿದ್ದಾರೆ…",answerByVoice:"ಮಾತಲ್ಲೇ ಉತ್ತರ ಕೊಡಿ — ಬರೆಯೋದು ಬೇಡ",tapAnswer:"ಹಸಿರು ಬಟನ್ ಒತ್ತಿ ಮಾತಾಡಿ. ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ ಮೇಲೆ, ನಿಮ್ಮ ಉತ್ತರನ ತಾವೇ ಕೇಳಿಸ್ಕೊಳ್ತಾರೆ.",yourTurn:"ಮಿತ್ರ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ — ಉತ್ತರ ಹೇಳಿ",voiceFailedHint:"ವಾಯ್ಸ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ — ಮತ್ತೆ ಬಟನ್ ಒತ್ತಿ ಪ್ರಯತ್ನ ಮಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ."},
 hi:{home:"होम",mitra:"मित्र AI",savings:"बचत",budget:"बजट",loan:"ऋण और EMI",schemes:"सरकारी योजनाएँ",scam:"धोखाधड़ी सुरक्षा",learn:"सीखें",tag:"आपका पैसे का दोस्त — बात करें, योजना बनाएँ, सुरक्षित रहें।",talk:"मित्र से बात करें",tap:"माइक दबाएँ और बोलें",listening:"सुन रहा हूँ… अब बोलें",processing:"मित्र सोच रहा है…",speaking:"मित्र बोल रहा है… रोकने के लिए माइक दबाएँ",stop:"बोलना रोकें",income:"आय",expenses:"खर्च",remaining:"बचा हुआ",welcome:"मनी मित्र में आपका स्वागत है",listen:"सुनें",stopVoice:"आवाज़ रोकें",voiceOn:"🔊 आवाज़: चालू",voiceOff:"🔇 आवाज़: बंद",speakAnswer:"अपना जवाब बोलकर दें",listeningAnswer:"सुन रहा हूँ… अब अपना जवाब बोलें",startingAnswer:"माइक शुरू हो रहा है… पूछे तो Allow दबाएँ",mitraAsking:"मित्र बोल रहा है… अगली बारी आपकी",thinkingAnswer:"मित्र सोच रहा है…",answerByVoice:"आवाज़ से जवाब दें — लिखने की ज़रूरत नहीं",tapAnswer:"हरा बटन दबाकर बोलें। जब मित्र सवाल पूछेगा, वह आपके बोले जवाब को अपने आप सुनेगा।",yourTurn:"मित्र ने सवाल पूछा है — अपना जवाब बोलें",voiceFailedHint:"आवाज़ काम नहीं की — फिर कोशिश के लिए बटन दबाएँ, या नीचे लिखें।"}};
 function t(k){return (T[S.lang]&&T[S.lang][k])||T.en[k]||k;}
@@ -3289,6 +3357,20 @@ function dashboardHTML(){
     stat(loc("Left after plan","ಪ್ಲಾನ್ ಆದ ಮೇಲೆ ಉಳಿದಿದ್ದು","योजना के बाद बचा"),
       imp.income?rs(imp.income-(imp.expenses||0)-(imp.emi||0)-(imp.saveTarget||0)):"—")+
   '</div>';
+  /* Budget utilisation from the user's own saved figures only.
+     No income/limit saved yet -> no bar, never a made-up number. */
+  var utilBase=imp.budgetLimit>0?imp.budgetLimit:(imp.income>0?imp.income:0);
+  var utilHTML="";
+  if(utilBase>0&&(imp.expenses>0||imp.budgetLimit>0)){
+    var utilPct=Math.round((imp.expenses||0)/utilBase*100);
+    utilHTML='<div class="utilrow"><p style="margin:0 0 6px"><b>'+
+      loc("Budget utilisation","ಬಜೆಟ್ ಬಳಕೆ","बजट उपयोग")+': '+utilPct+'%</b> <span class="mut small">('+
+      rs(imp.expenses||0)+' / '+rs(utilBase)+
+      (imp.budgetLimit>0?loc(" budget limit"," ಬಜೆಟ್ ಮಿತಿ"," बजट सीमा"):loc(" income"," ಆದಾಯ"," आय"))+')</span></p>'+
+      '<div class="bar" role="img" aria-label="'+esc(loc("Budget utilisation","ಬಜೆಟ್ ಬಳಕೆ","बजट उपयोग"))+' '+utilPct+'%"><i class="'+(utilPct>100?"over":"")+'" style="width:'+Math.min(100,utilPct)+'%"></i></div>'+
+      (utilPct>100?'<p class="small" style="color:var(--red);font-weight:800;margin:6px 0 0">'+loc("Expenses are above the limit — open Smart Budget Planner to adjust the plan.","ಖರ್ಚು ಮಿತಿಗಿಂತ ಜಾಸ್ತಿ ಆಗಿದೆ — ಬಜೆಟ್ ಪ್ಲಾನ್ ತೆರೆದು ಸರಿ ಮಾಡಿ.","खर्च सीमा से ऊपर है — बजट योजना खोलकर योजना ठीक करें।")+'</p>':"")+
+      '</div>';
+  }
   function numField(id,label,speak,val,min,max){
     return '<div>'+qLabel(id,label,speak)+'<input type="number" id="'+id+'" min="'+(min||0)+'"'+(max?' max="'+max+'"':"")+' value="'+(val||0)+'"></div>';
   }
@@ -3323,12 +3405,12 @@ function dashboardHTML(){
     '<p class="mut small">'+loc("Reminders are <b>in-app reminders on this device</b> — they show here when you open Money Mitra. Notifications are asked only when you tap the button above; nothing is sent to a server.",
       "ನೆನಪುಗಳು <b>ಈ ಫೋನ್‌ನಲ್ಲೇ, ಆ್ಯಪ್ ಒಳಗೆ</b> ಕಾಣಿಸುತ್ತೆ — ಮನಿ ಮಿತ್ರ ತೆರೆದಾಗ ಕಾಣಿಸುತ್ತೆ. ನೋಟಿಫಿಕೇಶನ್ ಬೇಕಿದ್ರೆ ಮೇಲಿನ ಬಟನ್ ಒತ್ತಿದಾಗ ಮಾತ್ರ ಕೇಳುತ್ತೆ. ಸರ್ವರ್‌ಗೆ ಏನೂ ಹೋಗಲ್ಲ.",
       "रिमाइंडर <b>इसी डिवाइस पर, ऐप के अंदर</b> दिखते हैं — मनी मित्र खोलने पर। नोटिफिकेशन केवल ऊपर का बटन दबाने पर माँगा जाता है; सर्वर पर कुछ नहीं भेजा जाता।")+'</p>';
-  return '<div class="card"><h2>👋 '+loc("Hello, ","ನಮಸ್ಕಾರ, ","नमस्ते, ")+esc(displayName())+
+  return '<div class="card"><h2>👋 '+(S.guest?loc("Hello ","ನಮಸ್ಕಾರ ","नमस्ते "):loc("Hello, ","ನಮಸ್ಕಾರ, ","नमस्ते, ")+esc(displayName()))+
     (S.guest?' <span class="pill info">'+loc("Guest","ಅತಿಥಿ","अतिथि")+'</span>':"")+'</h2>'+
     '<p class="mut">'+loc("Your important records — kept automatically from your chat and forms, saved on this device.",
       "ನಿಮ್ಮ ಮುಖ್ಯ ದಾಖಲೆ — ಮಾತುಕತೆ, ಫಾರ್ಮ್ ಇಂದ ತಾವೇ ಉಳಿಯುತ್ತೆ, ಈ ಫೋನ್‌ನಲ್ಲೇ.",
       "आपके महत्वपूर्ण रिकॉर्ड — बातचीत और फ़ॉर्म से अपने आप, इसी डिवाइस पर सहेजे जाते हैं।")+'</p>'+
-    remHTML+stats+actions+edit+
+    remHTML+stats+utilHTML+actions+edit+
     '<p class="row"><button type="button" class="btn ghost" id="switchUserBtn">🔄 '+loc("Switch user","ಬೇರೆ ವ್ಯಕ್ತಿ","उपयोगकर्ता बदलें")+'</button>'+
     (confirmAction==="deleteData"
       ?'<button type="button" class="btn red" id="deleteDataBtn">🗑️ '+loc("Tap again to delete ALL my data on this device","ಈ ಫೋನ್‌ನಲ್ಲಿರೋ ನನ್ನ ಎಲ್ಲಾ ಮಾಹಿತಿ ಅಳಿಸೋಕೆ ಮತ್ತೆ ಒತ್ತಿ","इस डिवाइस पर मेरा सारा डेटा हटाने के लिए फिर दबाएँ")+'</button>'
@@ -3381,16 +3463,23 @@ function viewHome(){
   }
   var goalBlock=g?'<div class="card"><h3>🐷 '+esc(g.name)+'</h3><div class="bar"><i style="width:'+Math.min(100,Math.round(g.saved/g.target*100))+'%"></i></div><p>'+rs(g.saved)+' / '+rs(g.target)+' · '+rs(Math.max(0,g.target-g.saved))+' '+loc("still to save","ಇನ್ನೂ ಉಳಿಸಬೇಕು","और बचाना है")+'</p><p>'+listenBtn(goalSummaryText(g),S.lang)+'</p></div>'
     :(S.records.length?'<div class="card"><h3>🐷 '+loc("No savings goal yet","ಇನ್ನೂ ಉಳಿತಾಯ ಗುರಿ ಇಲ್ಲ","अभी बचत लक्ष्य नहीं है")+'</h3><p class="mut">'+loc("Give your saving a name and a target — for example, an emergency fund — and watch it grow.","ನಿಮ್ಮ ಉಳಿತಾಯಕ್ಕೆ ಒಂದು ಹೆಸರು, ಒಂದು ಗುರಿ ಕೊಡಿ — ಉದಾಹರಣೆಗೆ ತುರ್ತು ಖರ್ಚಿಗೆ. ಆಮೇಲೆ ಅದು ಬೆಳೆಯೋದು ನೋಡಿ.","अपनी बचत को नाम और लक्ष्य दें — जैसे आपातकालीन कोष — और उसे बढ़ते देखें।")+'</p><p class="row">'+listenBtn(lbl("goalName")+" "+lbl("goalTarget"),S.lang)+'<button class="btn" data-go="savings">'+loc("Create a savings goal","ಉಳಿತಾಯ ಗುರಿ ಮಾಡಿ","बचत लक्ष्य बनाएँ")+'</button></p></div>':"");
+  var recentHTML="";
+  if(S.records.length){
+    recentHTML='<div class="card"><h3>🧾 '+loc("Recent activity","ಇತ್ತೀಚಿನ ದಾಖಲೆ","हाल की गतिविधि")+'</h3><table>'+
+      S.records.slice(-5).reverse().map(function(r){
+        return '<tr><td>'+(r.kind==="income"?"🟢":"🔴")+' '+esc(CATS.indexOf(r.category)>=0?catName(r.category):r.category)+'</td><td class="num">'+(r.kind==="income"?"+":"−")+rs(r.amount)+'</td></tr>';
+      }).join("")+'</table><p class="row"><button type="button" class="btn ghost" data-go="savings">'+loc("Add income &amp; expenses","ಆದಾಯ, ಖರ್ಚು ಹಾಕಿ","आय और खर्च जोड़ें")+'</button></p></div>';
+  }
   return dashboardHTML()+
   '<div class="card"><h2>'+esc(t("welcome"))+'</h2>'+micBlock()+'</div>'+
-  moneyBlock+goalBlock+historyHTML()+
+  moneyBlock+goalBlock+recentHTML+historyHTML()+
   '<h2 style="color:var(--navy);margin:22px 0 12px">'+loc("What would you like to do?","ಏನು ಮಾಡಬೇಕು?","आप क्या करना चाहते हैं?")+'</h2>'+
   '<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
   var sugg=["How do I manage money? I already have an EMI","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","I want to save for a phone","My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
   var waiting=!!(S.ctx&&S.ctx.awaiting);
-  return '<div class="card"><h2>🎙️ '+esc(t("mitra"))+'</h2>'+micBlock()+
+  return '<div class="card"><h2 class="modtitle">🎙️ '+esc(t("mitra"))+'</h2><p class="mut">'+loc("Tap the microphone and speak, or type below. Ask about saving, your existing EMI, a new loan, schemes or a suspicious message — Mitra answers your question, in your language.","ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ. ಉಳಿತಾಯ, ನಿಮ್ಮ ಕಂತು, ಹೊಸ ಸಾಲ, ಯೋಜನೆ, ಅನುಮಾನದ ಮೆಸೇಜ್ — ಯಾವುದಾದ್ರೂ ಕೇಳಿ. ಮಿತ್ರ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ, ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","माइक दबाकर बोलें, या नीचे लिखें। बचत, आपकी किस्त, नया ऋण, योजनाएँ या संदिग्ध संदेश — कुछ भी पूछें। मित्र आपके सवाल का जवाब आपकी भाषा में देगा।")+'</p>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
   '<div class="voiceanswer" id="voiceAnswer">'+
   '<button type="button" class="answermic'+(waiting?" ready":"")+'" id="answerMicBtn" aria-label="'+esc(t("speakAnswer"))+'">🎙️ '+esc(t("speakAnswer"))+'</button>'+
@@ -3412,13 +3501,25 @@ function viewSavings(){
     '<button class="btn" data-addsave="'+i+'">'+loc("Add saving","ಉಳಿತಾಯ ಸೇರಿಸಿ","बचत जोड़ें")+'</button><button class="btn ghost" data-withdraw="'+i+'">'+loc("Withdraw","ಹಣ ತೆಗೆಯಿರಿ","निकालें")+'</button>'+
     '<button class="btn ghost" data-delgoal="'+i+'">'+loc("Delete","ಅಳಿಸಿ","हटाएँ")+'</button></div><div class="err" id="gmsg'+i+'" style="display:none"></div></div>';
   }).join("")||'<div class="card"><h3>🐷 '+loc("No savings goal yet","ಇನ್ನೂ ಉಳಿತಾಯ ಗುರಿ ಇಲ್ಲ","अभी बचत लक्ष्य नहीं है")+'</h3><p class="mut">'+loc("Create your first goal above: give it a name, a target amount, and how much you have already saved. Or tap the microphone on Home and tell Mitra what you are saving for.","ಮೇಲೆ ನಿಮ್ಮ ಮೊದಲ ಗುರಿ ಮಾಡಿ: ಹೆಸರು, ಒಟ್ಟು ಎಷ್ಟು ಉಳಿಸಬೇಕು, ಈಗಾಗಲೇ ಎಷ್ಟು ಉಳಿಸಿದ್ದೀರಾ ಅಂತ ಹಾಕಿ. ಇಲ್ಲಾಂದ್ರೆ ಮುಖಪುಟದ ಮೈಕ್ ಒತ್ತಿ, ಯಾವುದಕ್ಕೆ ಉಳಿಸಬೇಕು ಅಂತ ಮಿತ್ರಗೆ ಹೇಳಿ.","ऊपर अपना पहला लक्ष्य बनाएँ: नाम, लक्ष्य रकम और अब तक की बचत डालें। या होम पर माइक दबाकर मित्र को बताएँ किसके लिए बचत कर रहे हैं।")+'</p><p>'+listenBtn(lbl("goalName")+" "+lbl("goalTarget")+" "+lbl("goalSaved"),S.lang)+'</p></div>';
-  return '<div class="card"><h2>🐷 '+loc("Savings Tracker","ಉಳಿತಾಯ","बचत")+'</h2><p class="mut">'+loc("Small, regular saving works. Even ₹50 a day becomes about ₹1,500 in a month.","ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ, ದಿನಾ ಉಳಿಸಿದ್ರೆ ಸಾಕು. ದಿನಕ್ಕೆ ₹50 ಉಳಿಸಿದ್ರೂ ತಿಂಗಳಿಗೆ ಸುಮಾರು ₹1,500 ಆಗುತ್ತೆ.","थोड़ी-थोड़ी, रोज़ की बचत काम करती है। रोज़ ₹50 भी महीने में करीब ₹1,500 बन जाता है।")+'</p>'+
+  return '<div class="card"><h2 class="modtitle">🐷 '+loc("Savings Tracker","ಉಳಿತಾಯ","बचत")+'</h2><p class="mut">'+loc("Small, regular saving works. Even ₹50 a day becomes about ₹1,500 in a month.","ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ, ದಿನಾ ಉಳಿಸಿದ್ರೆ ಸಾಕು. ದಿನಕ್ಕೆ ₹50 ಉಳಿಸಿದ್ರೂ ತಿಂಗಳಿಗೆ ಸುಮಾರು ₹1,500 ಆಗುತ್ತೆ.","थोड़ी-थोड़ी, रोज़ की बचत काम करती है। रोज़ ₹50 भी महीने में करीब ₹1,500 बन जाता है।")+'</p>'+
   '<p>'+listenBtn(screenQ("savings"),S.lang)+'</p>'+
   qLabel("goalName",loc("Goal name","ಗುರಿ ಹೆಸರು","लक्ष्य का नाम"),lbl("goalName"))+'<input type="text" id="goalName" placeholder="'+esc(loc("e.g. Emergency fund","ಉದಾ: ತುರ್ತು ಖರ್ಚಿಗೆ","जैसे आपातकालीन कोष"))+'">'+
   qLabel("goalTarget",loc("Target amount (₹)","ಒಟ್ಟು ಎಷ್ಟು ಉಳಿಸಬೇಕು (₹)","लक्ष्य रकम (₹)"),lbl("goalTarget"))+'<input type="number" id="goalTarget" min="1" placeholder="10000">'+
   qLabel("goalSaved",loc("Already saved (₹)","ಈಗಾಗಲೇ ಉಳಿಸಿದ್ದು (₹)","अब तक बचाया (₹)"),lbl("goalSaved"))+'<input type="number" id="goalSaved" min="0" placeholder="0">'+
   '<p><button class="btn" id="createGoal">'+loc("Create savings goal","ಉಳಿತಾಯ ಗುರಿ ಮಾಡಿ","बचत लक्ष्य बनाएँ")+'</button></p><div class="err" id="goalErr" style="display:none"></div></div>'+goals+
-  recordsCard();
+  savingsHistoryHTML()+recordsCard();
+}
+function savingsHistoryHTML(){
+  var rows=S.records.filter(function(r){return r.kind==="expense"&&r.category==="Savings";}).slice(-8).reverse();
+  var body=rows.length?'<table>'+rows.map(function(r){
+      return '<tr><td>🐷 '+esc(catName("Savings"))+'</td><td class="num">+'+rs(r.amount)+'</td></tr>';
+    }).join("")+'</table>'
+    :'<p class="mut">'+loc("No savings entries yet. Add saving to a goal above, or record a Savings entry below — your history will appear here, saved on this device.",
+      "ಇನ್ನೂ ಉಳಿತಾಯ ದಾಖಲೆ ಇಲ್ಲ. ಮೇಲೆ ಗುರಿಗೆ ಉಳಿತಾಯ ಸೇರಿಸಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಉಳಿತಾಯ ದಾಖಲೆ ಹಾಕಿ — ಇತಿಹಾಸ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತೆ, ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.",
+      "अभी बचत की कोई एंट्री नहीं है। ऊपर लक्ष्य में बचत जोड़ें, या नीचे बचत एंट्री डालें — इतिहास यहाँ दिखेगा, इसी डिवाइस पर सहेजा जाएगा।")+'</p>';
+  var monthLine=S.imp.saveActual>0?'<p><b>'+loc("Saved this month:","ಈ ತಿಂಗಳು ಉಳಿಸಿದ್ದು:","इस महीने बचाया:")+'</b> '+rs(S.imp.saveActual)+
+    (S.imp.saveTarget>0?' / '+rs(S.imp.saveTarget)+' '+loc("target","ಗುರಿ","लक्ष्य")+" ("+Math.min(100,Math.round(S.imp.saveActual/S.imp.saveTarget*100))+"%)":"")+'</p>':"";
+  return '<div class="card"><h3>🧾 '+loc("Savings history","ಉಳಿತಾಯ ಇತಿಹಾಸ","बचत का इतिहास")+'</h3>'+monthLine+body+'</div>';
 }
 function recordsCard(){
   var rows=S.records.slice().reverse().map(function(r,i){
@@ -3441,7 +3542,7 @@ function viewBudget(){
     var q=S.lang==="kn"?"ತಿಂಗಳಿಗೆ "+({Food:"ಊಟಕ್ಕೆ",Household:"ಮನೆ ಖರ್ಚಿಗೆ",Education:"ಮಕ್ಕಳ ಓದಿಗೆ",Healthcare:"ಆರೋಗ್ಯಕ್ಕೆ",Transport:"ಓಡಾಟಕ್ಕೆ",Farming:"ಕೃಷಿಗೆ",Savings:"ಉಳಿತಾಯಕ್ಕೆ",Other:"ಬೇರೆ ಖರ್ಚಿಗೆ"}[c]||catName(c))+" ಎಷ್ಟು ರೂಪಾಯಿ? ಹೇಳಿ.":S.lang==="hi"?"हर महीने "+catName(c)+" के लिए कितने रुपये?":"How much for "+c+" every month, in rupees?";
     return '<div>'+qLabel("bc_"+c,catName(c)+" (₹)",q)+'<input type="number" min="0" id="bc_'+c+'" value="'+Math.max(0,S.budget.cats[c]||0)+'"></div>';
   }).join("");
-  return '<div class="card"><h2>🧺 '+loc("Smart Budget Planner","ಬಜೆಟ್ ಪ್ಲಾನ್","बजट योजना")+'</h2><p class="mut">'+loc("First keep money for food, health and education. Then save. Spend what is left — do not save only what is left.","ಮೊದಲು ಊಟ, ಆರೋಗ್ಯ, ಮಕ್ಕಳ ಓದಿಗೆ ಹಣ ಇಡಿ. ಆಮೇಲೆ ಉಳಿಸಿ. ಉಳಿದಿದ್ದು ಖರ್ಚು ಮಾಡಿ — ಉಳಿದಿದ್ದನ್ನೇ ಉಳಿಸೋದು ಅಲ್ಲ.","पहले भोजन, स्वास्थ्य और शिक्षा के लिए पैसे रखें। फिर बचत करें। बचा हुआ खर्च करें — सिर्फ़ बचा हुआ न बचाएँ।")+'</p>'+
+  return '<div class="card"><h2 class="modtitle">🧺 '+loc("Smart Budget Planner","ಬಜೆಟ್ ಪ್ಲಾನ್","बजट योजना")+'</h2><p class="mut">'+loc("First keep money for food, health and education. Then save. Spend what is left — do not save only what is left.","ಮೊದಲು ಊಟ, ಆರೋಗ್ಯ, ಮಕ್ಕಳ ಓದಿಗೆ ಹಣ ಇಡಿ. ಆಮೇಲೆ ಉಳಿಸಿ. ಉಳಿದಿದ್ದು ಖರ್ಚು ಮಾಡಿ — ಉಳಿದಿದ್ದನ್ನೇ ಉಳಿಸೋದು ಅಲ್ಲ.","पहले भोजन, स्वास्थ्य और शिक्षा के लिए पैसे रखें। फिर बचत करें। बचा हुआ खर्च करें — सिर्फ़ बचा हुआ न बचाएँ।")+'</p>'+
   '<p>'+listenBtn(screenQ("budget"),S.lang)+'</p>'+
   (S.budget.income?"":'<div class="okbox">🌱 <b>'+loc("Start here:","ಇಲ್ಲಿಂದ ಶುರು ಮಾಡಿ:","यहाँ से शुरू करें:")+'</b> '+loc("enter your own monthly income, then how much you will keep for each need. Tap 🔊 beside any question to hear it, then Calculate plan.","ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ ಹಾಕಿ, ಆಮೇಲೆ ಪ್ರತಿ ಅಗತ್ಯಕ್ಕೆ ಎಷ್ಟು ಇಡ್ತೀರಾ ಅಂತ ಹಾಕಿ. ಪ್ರಶ್ನೆ ಕೇಳಿಸ್ಕೊಳ್ಳೋಕೆ ಪಕ್ಕದ 🔊 ಒತ್ತಿ, ಆಮೇಲೆ ಪ್ಲಾನ್ ಲೆಕ್ಕ ಮಾಡಿ ಒತ್ತಿ.","अपनी मासिक आय डालें, फिर हर ज़रूरत के लिए कितना रखेंगे। सवाल सुनने के लिए पास का 🔊 दबाएँ, फिर योजना की गणना करें।")+'</div>')+
   qLabel("budIncome",loc("Monthly income (₹)","ತಿಂಗಳ ಆದಾಯ (₹)","मासिक आय (₹)"),lbl("budIncome"))+'<input type="number" min="0" id="budIncome" value="'+Math.max(0,S.budget.income||0)+'">'+
@@ -3470,10 +3571,15 @@ function budgetOutHTML(income,cats){
   if(income<=0&&total<=0)return '<div class="okbox">'+loc('Enter your monthly income and amounts for each need above, then tap <b>Calculate plan</b>. Your saved budget stays on this device.','ಮೇಲೆ ನಿಮ್ಮ ತಿಂಗಳ ಆದಾಯ, ಪ್ರತಿ ಅಗತ್ಯಕ್ಕೆ ಎಷ್ಟು ಅಂತ ಹಾಕಿ, ಆಮೇಲೆ <b>ಪ್ಲಾನ್ ಲೆಕ್ಕ ಮಾಡಿ</b> ಒತ್ತಿ. ನಿಮ್ಮ ಬಜೆಟ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತೆ.','ऊपर अपनी मासिक आय और हर ज़रूरत की रकम डालें, फिर <b>योजना की गणना करें</b> दबाएँ। आपका बजट इसी डिवाइस पर रहता है।')+'</div><p>'+listenBtn(budgetSummaryText(income,cats),S.lang)+'</p>';
   var left=income-total,max=Math.max.apply(null,CATS.map(function(c){return cats[c]||0;}).concat([1]));
   var bars=CATS.filter(function(c){return cats[c]>0;}).map(function(c){
-    return '<div class="barrow"><span>'+catName(c)+'</span><div class="bar"><i style="width:'+Math.round(cats[c]/max*100)+'%"></i></div><span class="amt">'+rs(cats[c])+'</span></div>';
+    var share=income>0?" ("+Math.round(cats[c]/income*100)+"%)":"";
+    return '<div class="barrow"><span>'+catName(c)+'</span><div class="bar"><i style="width:'+Math.round(cats[c]/max*100)+'%"></i></div><span class="amt">'+rs(cats[c])+share+'</span></div>';
   }).join("");
-  return bars+'<table><tr><td>'+loc("Monthly income","ತಿಂಗಳ ಆದಾಯ","मासिक आय")+'</td><td class="num">'+rs(income)+'</td></tr>'+
-  '<tr><td>'+loc("Total planned","ಒಟ್ಟು ಪ್ಲಾನ್","कुल योजना")+'</td><td class="num">'+rs(total)+'</td></tr>'+
+  var utilRow=income>0
+    ?'<tr><td>'+loc("Budget utilisation","ಬಜೆಟ್ ಬಳಕೆ","बजट उपयोग")+'</td><td class="num">'+Math.round(total/income*100)+'%</td></tr>'
+    :'<tr><td>'+loc("Budget utilisation","ಬಜೆಟ್ ಬಳಕೆ","बजट उपयोग")+'</td><td class="num">—</td></tr>';
+  var noIncomeNote=income<=0&&total>0?'<div class="err">'+loc("Monthly income is not entered yet, so utilisation cannot be calculated. Enter your income above to see the full picture.","ತಿಂಗಳ ಆದಾಯ ಇನ್ನೂ ಹಾಕಿಲ್ಲ, ಹಾಗಾಗಿ ಬಳಕೆ ಲೆಕ್ಕ ಆಗಲ್ಲ. ಮೇಲೆ ಆದಾಯ ಹಾಕಿ, ಪೂರ್ತಿ ಚಿತ್ರ ನೋಡಿ.","मासिक आय अभी नहीं डाली गई, इसलिए उपयोग की गणना नहीं हो सकती। ऊपर आय डालकर पूरी तस्वीर देखें।")+'</div>':"";
+  return bars+noIncomeNote+'<table><tr><td>'+loc("Monthly income","ತಿಂಗಳ ಆದಾಯ","मासिक आय")+'</td><td class="num">'+rs(income)+'</td></tr>'+
+  '<tr><td>'+loc("Total planned","ಒಟ್ಟು ಪ್ಲಾನ್","कुल योजना")+'</td><td class="num">'+rs(total)+'</td></tr>'+utilRow+
   '<tr><td><b>'+loc("Left after plan","ಪ್ಲಾನ್ ಆದ ಮೇಲೆ ಉಳಿದಿದ್ದು","योजना के बाद बचा")+'</b></td><td class="num">'+rs(left)+'</td></tr></table>'+
   (left<0?'<div class="err">'+loc("Your plan is more than your income by ","ನಿಮ್ಮ ಪ್ಲಾನ್ ಆದಾಯಕ್ಕಿಂತ ","आपकी योजना आय से ")+rs(-left)+loc(" more. Reduce some categories or increase income."," ಜಾಸ್ತಿ ಆಗಿದೆ. ಕೆಲವು ಖರ್ಚು ಕಡಿಮೆ ಮಾಡಿ."," ज़्यादा है। कुछ श्रेणियाँ कम करें।")+'</div>':
    '<div class="okbox">'+loc("Good — your plan fits your income with ","ಒಳ್ಳೇದು — ನಿಮ್ಮ ಪ್ಲಾನ್ ಆದಾಯದ ಒಳಗೇ ಇದೆ, ","अच्छा — आपकी योजना आय में समा जाती है, ")+rs(left)+loc(" to spare. Consider adding it to savings."," ಉಳಿಯುತ್ತೆ. ಅದನ್ನ ಉಳಿತಾಯಕ್ಕೆ ಹಾಕಿ."," बचेगा। इसे बचत में डालने पर विचार करें।")+'</div>')+
@@ -3546,7 +3652,7 @@ function viewLoan(){
      setup is ready; every amount/rate/duration box starts empty. */
   var defA={p:"",r:"",m:"",method:"reducing",freq:"monthly",feeType:"none",feeVal:0,moratorium:0,moratoriumInterest:"capitalised",prepayAmt:0,prepayAfter:"",prepayMode:"tenure"};
   var defB={p:"",r:"",m:"",method:"flat",freq:"monthly",feeType:"none",feeVal:0,moratorium:0,moratoriumInterest:"capitalised",prepayAmt:0,prepayAfter:"",prepayMode:"tenure"};
-  return '<div class="card"><h2>🏦 '+loc("Loan &amp; EMI Comparison","ಸಾಲ ಮತ್ತು ಕಂತು ಹೋಲಿಕೆ","ऋण और EMI तुलना")+'</h2><p class="mut">'+loc('Compare reducing vs flat, monthly vs weekly vs daily repayment, with processing fees, a moratorium and a one-time part-payment. <b>Illustrative calculation from your assumptions — not a lender offer. Final terms depend on the lender agreement</b> (rate type, fees, moratorium interest, prepayment charges and rebate). A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.','ಕಡಿಮೆಯಾಗೋ ಬಾಕಿ ಬಡ್ಡಿ ಮತ್ತು ಫ್ಲಾಟ್ ಬಡ್ಡಿ ಹೋಲಿಸಿ. ತಿಂಗಳ, ವಾರದ, ದಿನದ ಕಂತು ನೋಡಿ. ಫೀಸು, ವಿರಾಮ, ಮಧ್ಯದಲ್ಲಿ ಹೆಚ್ಚು ಕಟ್ಟೋದು ಕೂಡ ಸೇರಿಸಬಹುದು. <b>ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಲೆಕ್ಕ ಮಾತ್ರ — ಸಾಲ ಕೊಡೋರ ಆಫರ್ ಅಲ್ಲ. ಕೊನೆಗೆ ಸಾಲದ ಪೇಪರ್‌ನಲ್ಲಿ ಏನು ಬರೆದಿದೆ, ಅದೇ ಮುಖ್ಯ.</b> ಫ್ಲಾಟ್ ಬಡ್ಡಿ ಅಂದ್ರೆ ತುಂಬಾ ಹೆಚ್ಚು ಆಗುತ್ತೆ. ಸಹಿ ಹಾಕೋ ಮೊದಲು ಒಟ್ಟು ಖರ್ಚು ಬರೆದು ಕೊಡಿ ಅಂತ ಕೇಳಿ.','रिड्यूसिंग और फ्लैट दर की तुलना करें। मासिक, साप्ताहिक, दैनिक भुगतान देखें। फीस, मोरेटोरियम और आंशिक भुगतान भी जोड़ सकते हैं। <b>यह आपके आँकड़ों की उदाहरण गणना है — ऋणदाता का प्रस्ताव नहीं। अंतिम शर्तें ऋण समझौते पर निर्भर हैं।</b> फ्लैट दर कहीं ज़्यादा महँगी पड़ती है। हस्ताक्षर से पहले कुल लागत लिखित में माँगें।')+'</p><p>'+listenBtn(screenQ("loan"),S.lang)+'</p></div>'+
+  return '<div class="card"><h2 class="modtitle">🏦 '+loc("Loan &amp; EMI Comparison","ಸಾಲ ಮತ್ತು ಕಂತು ಹೋಲಿಕೆ","ऋण और EMI तुलना")+'</h2><p class="mut">'+loc('Compare reducing vs flat, monthly vs weekly vs daily repayment, with processing fees, a moratorium and a one-time part-payment. <b>Illustrative calculation from your assumptions — not a lender offer. Final terms depend on the lender agreement</b> (rate type, fees, moratorium interest, prepayment charges and rebate). A flat rate costs much more than the same reducing rate. Always ask the lender for the full cost in writing before signing.','ಕಡಿಮೆಯಾಗೋ ಬಾಕಿ ಬಡ್ಡಿ ಮತ್ತು ಫ್ಲಾಟ್ ಬಡ್ಡಿ ಹೋಲಿಸಿ. ತಿಂಗಳ, ವಾರದ, ದಿನದ ಕಂತು ನೋಡಿ. ಫೀಸು, ವಿರಾಮ, ಮಧ್ಯದಲ್ಲಿ ಹೆಚ್ಚು ಕಟ್ಟೋದು ಕೂಡ ಸೇರಿಸಬಹುದು. <b>ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಲೆಕ್ಕ ಮಾತ್ರ — ಸಾಲ ಕೊಡೋರ ಆಫರ್ ಅಲ್ಲ. ಕೊನೆಗೆ ಸಾಲದ ಪೇಪರ್‌ನಲ್ಲಿ ಏನು ಬರೆದಿದೆ, ಅದೇ ಮುಖ್ಯ.</b> ಫ್ಲಾಟ್ ಬಡ್ಡಿ ಅಂದ್ರೆ ತುಂಬಾ ಹೆಚ್ಚು ಆಗುತ್ತೆ. ಸಹಿ ಹಾಕೋ ಮೊದಲು ಒಟ್ಟು ಖರ್ಚು ಬರೆದು ಕೊಡಿ ಅಂತ ಕೇಳಿ.','रिड्यूसिंग और फ्लैट दर की तुलना करें। मासिक, साप्ताहिक, दैनिक भुगतान देखें। फीस, मोरेटोरियम और आंशिक भुगतान भी जोड़ सकते हैं। <b>यह आपके आँकड़ों की उदाहरण गणना है — ऋणदाता का प्रस्ताव नहीं। अंतिम शर्तें ऋण समझौते पर निर्भर हैं।</b> फ्लैट दर कहीं ज़्यादा महँगी पड़ती है। हस्ताक्षर से पहले कुल लागत लिखित में माँगें।')+'</p><p>'+listenBtn(screenQ("loan"),S.lang)+'</p></div>'+
   '<div class="grid g2">'+loanForm("a",loc("Option A","ಮೊದಲ ಸಾಲ","विकल्प A"),defA)+loanForm("b",loc("Option B","ಎರಡನೆಯ ಸಾಲ","विकल्प B"),defB)+'</div>'+
   '<div class="card"><p class="row"><button class="btn" id="calcLoan">'+loc("Compare two loans","ಎರಡು ಸಾಲ ಹೋಲಿಸಿ","दो ऋणों की तुलना करें")+'</button><button class="btn ghost" id="saveLoan">'+loc("Save Option A","ಮೊದಲ ಸಾಲ ಉಳಿಸಿ","विकल्प A सहेजें")+'</button></p><div id="loanOut"></div>'+
   '<p class="mut small">How it is calculated: yearly rate ÷ 12 (monthly), ÷ 52 (weekly) or ÷ 365 (daily). Total cost = instalments paid + part-payment + fees. Moratorium interest is capitalised into the balance unless you choose interest-free grace. Part-payment interest is recalculated on the remaining principal — for flat loans this assumes the lender rebates unearned interest; check the agreement and add any prepayment charge under fees.</p>'+
@@ -3670,10 +3776,21 @@ function loanCompareHTML(fromCalc){
   '<p class="mut small">'+loc("Illustrative calculation from your assumptions, not a lender offer. Final terms depend on the lender agreement.","ಇದು ನಿಮ್ಮ ಅಂಕಿಗಳ ಲೆಕ್ಕ ಮಾತ್ರ. ಸಾಲ ಕೊಡೋರ ಆಫರ್ ಅಲ್ಲ. ಕೊನೆಗೆ ಸಾಲದ ಪೇಪರ್‌ನಲ್ಲಿ ಏನು ಬರೆದಿದೆ, ಅದೇ ಮುಖ್ಯ.","यह आपके आँकड़ों पर आधारित उदाहरण गणना है, ऋणदाता का प्रस्ताव नहीं। अंतिम शर्तें ऋण समझौते पर निर्भर हैं।")+'</p>';
   return html;
 }
+var SCHEME_CATS={pmjdy:"banking",pmjjby:"insurance",pmsby:"insurance",apy:"pension",mudra:"business",pmkisan:"farmer",ssy:"girl"};
+var schemeState={q:"",cat:"all",profile:null};
+function schemeCatLabel(cat){
+  return {all:loc("All schemes","ಎಲ್ಲಾ ಯೋಜನೆಗಳು","सभी योजनाएँ"),
+    banking:loc("Bank account","ಬ್ಯಾಂಕ್ ಖಾತೆ","बैंक खाता"),
+    insurance:loc("Insurance","ವಿಮೆ","बीमा"),
+    pension:loc("Pension","ಪಿಂಚಣಿ","पेंशन"),
+    business:loc("Business loan","ವ್ಯಾಪಾರ ಸಾಲ","व्यापार ऋण"),
+    farmer:loc("Farmer support","ರೈತ ಸಹಾಯ","किसान सहायता"),
+    girl:loc("Girl child savings","ಮಗಳ ಉಳಿತಾಯ","बेटी की बचत")}[cat]||cat;
+}
 function viewSchemes(){
   var yn='<option value="yes">'+loc("Yes","ಹೌದು","हाँ")+'</option><option value="no">'+loc("No","ಇಲ್ಲ","नहीं")+'</option>';
   var ny='<option value="no">'+loc("No","ಇಲ್ಲ","नहीं")+'</option><option value="yes">'+loc("Yes","ಹೌದು","हाँ")+'</option>';
-  return '<div class="card"><h2>🏛️ '+loc("Government Scheme Finder","ಸರ್ಕಾರಿ ಯೋಜನೆ ಹುಡುಕಿ","सरकारी योजना खोजें")+'</h2><p class="mut">'+loc('Answer a few questions. We show central government schemes that may match. <b>Final eligibility and approval depend on the bank or government authority.</b> Information checked 17 December 2026.','ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರ ಕೊಡಿ. ನಿಮ್ಮ ಮನೆಗೆ ಹೊಂದಬಹುದಾದ ಕೇಂದ್ರ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ತೋರಿಸ್ತೀವಿ. <b>ಕೊನೆಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಆಫೀಸೇ ನಿರ್ಧಾರ ಮಾಡುತ್ತೆ.</b> ಮಾಹಿತಿ 17 ಡಿಸೆಂಬರ್ 2026ಕ್ಕೆ ಪರೀಕ್ಷಿಸಿದ್ದು.','कुछ सवालों के जवाब दें। हम केंद्र सरकार की योजनाएँ दिखाएँगे जो आपके परिवार के लिए हो सकती हैं। <b>अंतिम पात्रता बैंक या सरकारी प्राधिकरण तय करता है।</b> जानकारी 17 दिसंबर 2026 को जाँची गई।')+'</p>'+
+  return '<div class="card"><h2 class="modtitle">🏛️ '+loc("Government Scheme Finder","ಸರ್ಕಾರಿ ಯೋಜನೆ ಹುಡುಕಿ","सरकारी योजना खोजें")+'</h2><p class="mut">'+loc('Answer a few questions. We show central government schemes that may match. <b>Final eligibility and approval depend on the bank or government authority.</b> Information checked 17 December 2026.','ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರ ಕೊಡಿ. ನಿಮ್ಮ ಮನೆಗೆ ಹೊಂದಬಹುದಾದ ಕೇಂದ್ರ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ತೋರಿಸ್ತೀವಿ. <b>ಕೊನೆಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಆಫೀಸೇ ನಿರ್ಧಾರ ಮಾಡುತ್ತೆ.</b> ಮಾಹಿತಿ 17 ಡಿಸೆಂಬರ್ 2026ಕ್ಕೆ ಪರೀಕ್ಷಿಸಿದ್ದು.','कुछ सवालों के जवाब दें। हम केंद्र सरकार की योजनाएँ दिखाएँगे जो आपके परिवार के लिए हो सकती हैं। <b>अंतिम पात्रता बैंक या सरकारी प्राधिकरण तय करता है।</b> जानकारी 17 दिसंबर 2026 को जाँची गई।')+'</p>'+
   '<p>'+listenBtn(screenQ("schemes"),S.lang)+'</p>'+
   '<div class="grid g2"><div>'+qLabel("scAge",loc("Your age","ನಿಮ್ಮ ವಯಸ್ಸು","आपकी उम्र"),lbl("scAge"))+'<input type="number" id="scAge" min="1" max="110" value="" placeholder="'+esc(loc("e.g. 32","ಉದಾ: 32","जैसे 32"))+'"></div>'+
   '<div>'+qLabel("scOcc",loc("Occupation","ನೀವು ಏನು ಕೆಲಸ ಮಾಡ್ತೀರಾ","आपका काम"),lbl("scOcc"))+'<select id="scOcc"><option value="farmer">'+loc("Farmer","ರೈತ","किसान")+'</option><option value="business">'+loc("Small business / shop","ಸಣ್ಣ ವ್ಯಾಪಾರ / ಅಂಗಡಿ","छोटा व्यापार / दुकान")+'</option><option value="worker">'+loc("Worker / daily wage","ಕೂಲಿ ಕೆಲಸ","मज़दूर / दैनिक वेतन")+'</option><option value="student">'+loc("Student","ವಿದ್ಯಾರ್ಥಿ","छात्र")+'</option><option value="homemaker">'+loc("Homemaker","ಗೃಹಿಣಿ","गृहिणी")+'</option><option value="other">'+loc("Other","ಬೇರೆ","अन्य")+'</option></select></div>'+
@@ -3681,17 +3798,36 @@ function viewSchemes(){
   '<div>'+qLabel("scLand",loc("Cultivable land in family name?","ಮನೆ ಹೆಸರಲ್ಲಿ ಬೇಸಾಯ ಜಮೀನು ಇದೆಯಾ?","परिवार के नाम खेती की ज़मीन है?"),lbl("scLand"))+'<select id="scLand">'+ny+'</select></div>'+
   '<div>'+qLabel("scGirl",loc("Daughter below 10 years?","10 ವರ್ಷದ ಒಳಗಿನ ಮಗಳು ಇದ್ದಾಳಾ?","10 साल से छोटी बेटी है?"),lbl("scGirl"))+'<select id="scGirl">'+ny+'</select></div>'+
   '<div>'+qLabel("scTax",loc("Do you pay income tax?","ಆದಾಯ ತೆರಿಗೆ ಕಟ್ಟುತ್ತೀರಾ?","क्या आप आयकर देते हैं?"),lbl("scTax"))+'<select id="scTax">'+ny+'</select></div></div>'+
-  '<p><button class="btn" id="findSchemes">'+loc("Find my schemes","ನನ್ನ ಯೋಜನೆ ಹುಡುಕಿ","मेरी योजनाएँ खोजें")+'</button></p></div><div id="schemeOut">'+schemeCards(null)+'</div>'+
+  '<p><button class="btn" id="findSchemes">'+loc("Find my schemes","ನನ್ನ ಯೋಜನೆ ಹುಡುಕಿ","मेरी योजनाएँ खोजें")+'</button></p></div>'+
+  '<div class="card"><h3>🔎 '+loc("Search schemes","ಯೋಜನೆ ಹುಡುಕಿ","योजना खोजें")+'</h3>'+
+  qLabel("schemeSearch",loc("Search by name or need","ಹೆಸರು ಇಲ್ಲಾಂದ್ರೆ ಅಗತ್ಯದಿಂದ ಹುಡುಕಿ","नाम या ज़रूरत से खोजें"),
+    loc("Search schemes. Type a name like pension, insurance or farmer, or tap the mic and say it.","ಯೋಜನೆ ಹುಡುಕಿ. ಪಿಂಚಣಿ, ವಿಮೆ, ರೈತ ಅಂತ ಬರೆಯಿರಿ, ಇಲ್ಲಾಂದ್ರೆ ಮೈಕ್ ಒತ್ತಿ ಹೇಳಿ.","योजना खोजें। पेंशन, बीमा या किसान लिखें, या माइक दबाकर बोलें।"))+
+  '<input type="text" id="schemeSearch" value="'+esc(schemeState.q)+'" placeholder="'+esc(loc("e.g. pension, insurance, farmer, daughter","ಉದಾ: ಪಿಂಚಣಿ, ವಿಮೆ, ರೈತ, ಮಗಳು","जैसे पेंशन, बीमा, किसान, बेटी"))+'">'+
+  '<p class="row" style="margin-top:12px">'+["all","banking","insurance","pension","business","farmer","girl"].map(function(c){
+    return '<button type="button" class="catchip'+(schemeState.cat===c?" on":"")+'" data-schemecat="'+c+'" aria-pressed="'+(schemeState.cat===c)+'">'+esc(schemeCatLabel(c))+'</button>';
+  }).join("")+'</p>'+
+  '<p class="mut small">'+loc("Source: official scheme websites linked on each card. Information checked 17 December 2026. Rules and amounts can change — confirm before applying. Eligibility is decided by the bank or government authority; approval is never guaranteed.",
+    "ಮೂಲ: ಪ್ರತಿ ಕಾರ್ಡ್‌ನಲ್ಲಿರೋ ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್. ಮಾಹಿತಿ 17 ಡಿಸೆಂಬರ್ 2026ಕ್ಕೆ ಪರೀಕ್ಷಿಸಿದ್ದು. ನಿಯಮ, ಹಣ ಬದಲಾಗಬಹುದು — ಅರ್ಜಿ ಹಾಕೋ ಮೊದಲು ಖಚಿತ ಮಾಡಿಕೊಳ್ಳಿ. ಕೊನೆಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಆಫೀಸೇ ನಿರ್ಧಾರ ಮಾಡುತ್ತೆ. ಗ್ಯಾರಂಟಿ ಇಲ್ಲ.",
+    "स्रोत: हर कार्ड पर जुड़ी आधिकारिक वेबसाइट। जानकारी 17 दिसंबर 2026 को जाँची गई। नियम और रकम बदल सकते हैं — आवेदन से पहले पुष्टि करें। पात्रता बैंक या सरकारी प्राधिकरण तय करता है; गारंटी नहीं है।")+'</p></div>'+
+  '<div id="schemeOut">'+schemeCards(schemeState.profile)+'</div>'+
   '<div class="card"><p class="mut small">'+loc("Scheme rules and amounts can change. Confirm on the official website or at the bank/CSC before applying. Never pay anyone who promises guaranteed approval.","ಯೋಜನೆ ನಿಯಮ, ಹಣ ಬದಲಾಗಬಹುದು. ಅರ್ಜಿ ಹಾಕೋ ಮೊದಲು ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಇಲ್ಲಾಂದ್ರೆ ಬ್ಯಾಂಕ್/CSCಯಲ್ಲಿ ಖಚಿತ ಮಾಡಿಕೊಳ್ಳಿ. ಗ್ಯಾರಂಟಿ ಅಂತ ಹೇಳೋರಿಗೆ ಹಣ ಕೊಡಬೇಡಿ.","योजना के नियम और रकम बदल सकते हैं। आवेदन से पहले आधिकारिक वेबसाइट या बैंक/CSC पर पुष्टि करें। गारंटी का वादा करने वाले को पैसे न दें।")+'</p></div>';
 }
 function schemeCards(profile){
-  return SCHEMES.map(function(s){
+  var q=(schemeState.q||"").trim().toLowerCase();
+  var list=SCHEMES.filter(function(s){
+    if(schemeState.cat!=="all"&&SCHEME_CATS[s.id]!==schemeState.cat)return false;
+    if(!q)return true;
+    var hay=(s.name+" "+s.one.en+" "+s.benefit+" "+s.eligibility+" "+schemeCatLabel(SCHEME_CATS[s.id])+" "+(s.one.kn||"")+" "+(s.one.hi||"")).toLowerCase();
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
+  });
+  if(!list.length)return '<div class="card"><h3>🔎 '+loc("No scheme matches that search","ಆ ಹುಡುಕಾಟಕ್ಕೆ ಯೋಜನೆ ಸಿಗಲಿಲ್ಲ","उस खोज से कोई योजना नहीं मिली")+'</h3><p class="mut">'+loc("Try a shorter word — pension, insurance, farmer, business, daughter — or tap All schemes above.","ಚಿಕ್ಕ ಪದ ಹಾಕಿ — ಪಿಂಚಣಿ, ವಿಮೆ, ರೈತ, ವ್ಯಾಪಾರ, ಮಗಳು — ಇಲ್ಲಾಂದ್ರೆ ಮೇಲೆ ಎಲ್ಲಾ ಯೋಜನೆಗಳು ಒತ್ತಿ.","छोटा शब्द आज़माएँ — पेंशन, बीमा, किसान, व्यापार, बेटी — या ऊपर सभी योजनाएँ दबाएँ।")+'</p></div>';
+  return list.map(function(s){
     var badge="";
     if(profile){var m=schemeMatch(s.id,profile);
       badge=m[0]==="likely"?'<span class="pill ok">'+loc("Likely match","ಹೊಂದಬಹುದು","संभवतः उपयुक्त")+'</span>':m[0]==="check"?'<span class="pill warn">'+loc("Check if this fits you","ನಿಮಗೆ ಹೊಂದುತ್ತಾ ನೋಡಿ","जाँचें क्या यह आपके लिए है")+'</span>':'<span class="pill info">'+loc("Probably not for you","ಬಹುಶಃ ನಿಮಗೆ ಅಲ್ಲ","शायद आपके लिए नहीं")+'</span>';
       badge+=' <span class="mut small">'+esc(m[1])+'</span>';}
     var detailText="What you get: "+s.benefit+" What it costs: "+s.cost+" Who can join: "+s.eligibility+" Documents needed: "+s.documents+" How to apply: "+s.apply+" Official website: "+s.portal+".";
-    return '<div class="card"><h3>'+esc(s.name)+'</h3><p>'+esc(s.one[S.lang]||s.one.en)+'</p><p>'+badge+'</p>'+
+    return '<div class="card"><span class="pill info schemecat">'+esc(schemeCatLabel(SCHEME_CATS[s.id]))+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.one[S.lang]||s.one.en)+'</p><p>'+badge+'</p>'+
     '<p>'+listenPartsBtn([{text:(s.one[S.lang]||s.one.en),lang:S.lang},{text:s.name+". "+detailText,lang:"en"}])+'</p>'+
     '<details><summary>'+loc("Benefit, eligibility, documents, how to apply","ಏನು ಸಿಗುತ್ತೆ, ಯಾರಿಗೆ, ದಾಖಲೆಗಳು, ಅರ್ಜಿ ಹೇಗೆ","लाभ, पात्रता, दस्तावेज़, आवेदन कैसे करें")+'</summary>'+
     '<p><b>'+loc("What you get:","ಏನು ಸಿಗುತ್ತೆ:","क्या मिलेगा:")+'</b> '+esc(s.benefit)+'</p><p><b>'+loc("What it costs:","ಖರ್ಚು ಎಷ್ಟು:","लागत क्या है:")+'</b> '+esc(s.cost)+'</p>'+
@@ -3701,10 +3837,13 @@ function schemeCards(profile){
   }).join("");
 }
 function viewScam(){
-  return '<div class="card"><h2>🛡️ '+loc("Scam Safety","ಮೋಸ ಸೇಫ್ಟಿ","धोखाधड़ी सुरक्षा")+'</h2>'+
+  return '<div class="card"><h2 class="modtitle">🛡️ '+loc("Scam Safety","ಮೋಸ ಸೇಫ್ಟಿ","धोखाधड़ी सुरक्षा")+'</h2>'+
   '<div class="err"><b>'+loc("The one rule:","ಒಂದೇ ನಿಯಮ:","एक नियम:")+'</b> '+loc("a bank, government office or real company will NEVER ask for your OTP, PIN or password. If someone asks, it is a scam. Stop, do not share, do not click.","ಬ್ಯಾಂಕ್, ಸರ್ಕಾರಿ ಆಫೀಸ್, ನಿಜವಾದ ಕಂಪನಿ — ಯಾರೂ ನಿಮ್ಮ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ. ಯಾರಾದ್ರೂ ಕೇಳಿದ್ರೆ ಅದು ಮೋಸ. ನಿಲ್ಲಿಸಿ, ಹೇಳಬೇಡಿ, ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ.","बैंक, सरकारी कार्यालय या असली कंपनी कभी आपका OTP, PIN या पासवर्ड नहीं माँगती। कोई माँगे तो वह धोखाधड़ी है। रुकें, साझा न करें, क्लिक न करें।")+'</div>'+
   '<p class="mut">'+loc("Paste a suspicious SMS or WhatsApp message, or describe a suspicious call. Mitra looks for warning signs. Never type your OTP, PIN or password here.","ಅನುಮಾನ ಬಂದ SMS ಇಲ್ಲಾಂದ್ರೆ WhatsApp ಮೆಸೇಜ್ ಇಲ್ಲಿ ಹಾಕಿ, ಇಲ್ಲಾಂದ್ರೆ ಅನುಮಾನದ ಕರೆ ಬಗ್ಗೆ ಹೇಳಿ. ಮಿತ್ರ ಮೋಸದ ಲಕ್ಷಣ ಹುಡುಕ್ತಾರೆ. ನಿಮ್ಮ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲಿ ಎಂದೂ ಬರೆಯಬೇಡಿ.","संदिग्ध SMS या WhatsApp संदेश यहाँ डालें, या संदिग्ध कॉल के बारे में बताएँ। मित्र चेतावनी के संकेत देखेगा। अपना OTP, PIN या पासवर्ड यहाँ कभी न लिखें।")+'</p>'+
   '<p>'+listenBtn(screenQ("scam"),S.lang)+'</p>'+
+  '<p class="mut small">'+loc("This check looks for known warning signs in the message. It is guidance, not a guarantee: a message with no warning signs can still be a scam, so always verify through the bank or office number you already trust.",
+    "ಈ ಪರೀಕ್ಷೆ ಮೆಸೇಜ್‌ನಲ್ಲಿ ಮೋಸದ ಲಕ್ಷಣ ಹುಡುಕುತ್ತೆ. ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ, ಗ್ಯಾರಂಟಿ ಅಲ್ಲ: ಲಕ್ಷಣ ಇಲ್ಲದ ಮೆಸೇಜ್ ಕೂಡ ಮೋಸ ಇರಬಹುದು. ಹಾಗಾಗಿ ನೀವು ನಂಬೋ ಬ್ಯಾಂಕ್, ಆಫೀಸ್ ನಂಬರ್‌ಗೆ ನೀವೇ ಕರೆ ಮಾಡಿ ಖಚಿತ ಮಾಡಿಕೊಳ್ಳಿ.",
+    "यह जाँच संदेश में ज्ञात चेतावनी संकेत देखती है। यह मार्गदर्शन है, गारंटी नहीं: बिना संकेत वाला संदेश भी धोखाधड़ी हो सकता है, इसलिए अपने भरोसे के बैंक/कार्यालय नंबर से हमेशा पुष्टि करें।")+'</p>'+
   qLabel("scamText",loc("Suspicious message","ಅನುಮಾನದ ಮೆಸೇಜ್","संदिग्ध संदेश"),lbl("scamMsg"))+'<textarea id="scamText" placeholder="'+esc(loc("Paste the suspicious message here…","ಅನುಮಾನದ ಮೆಸೇಜ್ ಇಲ್ಲಿ ಹಾಕಿ…","संदिग्ध संदेश यहाँ डालें…"))+'"></textarea>'+
   '<p class="row"><button class="btn" id="checkScam">'+loc("Check this message","ಈ ಮೆಸೇಜ್ ಪರೀಕ್ಷಿಸಿ","यह संदेश जाँचें")+'</button><button class="btn ghost" id="scamExample">'+loc("Try an example","ಉದಾಹರಣೆ ನೋಡಿ","उदाहरण देखें")+'</button></p>'+
   '<div id="scamOut"></div>'+
@@ -3726,10 +3865,62 @@ function viewLearn(){
     '<div id="quizOut'+i+'">'+(st.quiz!==undefined?(st.quiz?'<div class="okbox">✅ '+esc(lbl("correct"))+' '+esc(l.why)+'</div>':'<div class="err">'+esc(lbl("notQuite"))+' '+esc(l.why)+'</div>'):"")+'</div>'+
     '<p><button class="btn" data-done="'+i+'">'+(st.done?loc("Completed ✓","ಮುಗೀತು ✓","पूरा हुआ ✓"):loc("Finish lesson","ಪಾಠ ಮುಗಿಸಿ","पाठ पूरा करें"))+'</button></p></div>';
   }).join("");
-  return '<div class="card"><h2>📚 '+loc("Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र")+'</h2><p class="mut">'+loc("Short lessons with audio and a quiz.","ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.","छोटे पाठ, ऑडियो और प्रश्न के साथ।")+'</p><p>'+listenBtn(screenQ("learn"),S.lang)+'</p>'+
+  return '<div class="card"><h2 class="modtitle">📚 '+loc("Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र")+'</h2><p class="mut">'+loc("Short lessons with audio and a quiz.","ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.","छोटे पाठ, ऑडियो और प्रश्न के साथ।")+'</p><p>'+listenBtn(screenQ("learn"),S.lang)+'</p>'+
   '<p><b>'+loc("Your progress:","ನಿಮ್ಮ ಪ್ರಗತಿ:","आपकी प्रगति:")+' '+done+' / '+LESSONS.length+'</b></p><div class="bar"><i style="width:'+Math.round(done/LESSONS.length*100)+'%"></i></div></div>'+cards;
 }
 var VIEWS={login:viewLogin,home:viewHome,mitra:viewMitra,savings:viewSavings,budget:viewBudget,loan:viewLoan,schemes:viewSchemes,scam:viewScam,learn:viewLearn};
+
+/* ---- Dashboard shell: consistent page title/description per module,
+   one module visible at a time, hash routing so refresh and
+   back/forward keep the selected module. Login stays the front page. */
+var PAGE_HEAD={
+home:{t:["Overview","ಮುಖಪುಟ — ನಿಮ್ಮ ಹಣದ ಒಟ್ಟು ನೋಟ","होम — आपके पैसे का सारांश"],
+  d:["Your income, expenses, savings, reminders and quick access to every module — from your own saved records.",
+     "ನಿಮ್ಮ ಆದಾಯ, ಖರ್ಚು, ಉಳಿತಾಯ, ನೆನಪುಗಳು ಮತ್ತು ಎಲ್ಲಾ ವಿಭಾಗಗಳಿಗೆ ದಾರಿ — ನಿಮ್ಮ ಸ್ವಂತ ದಾಖಲೆಯಿಂದ.",
+     "आपकी आय, खर्च, बचत, रिमाइंडर और हर मॉड्यूल का रास्ता — आपके अपने रिकॉर्ड से।"]},
+mitra:{t:["Mitra AI Assistant","ಮಿತ್ರ AI ಸಹಾಯಕ","मित्र AI सहायक"],
+  d:["Speak or type in ಕನ್ನಡ, English or हिन्दी. Mitra detects your language, remembers your figures and calculates with tested formulas.",
+     "ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಿ ಇಲ್ಲಾಂದ್ರೆ ಬರೆಯಿರಿ. ಮಿತ್ರ ನಿಮ್ಮ ಅಂಕಿಗಳನ್ನು ನೆನಪಿಟ್ಕೊಂಡು, ಪರೀಕ್ಷಿಸಿದ ಫಾರ್ಮುಲಾದಿಂದ ಲೆಕ್ಕ ಮಾಡ್ತಾರೆ.",
+     "हिन्दी में बोलें या लिखें। मित्र आपके आँकड़े याद रखता है और जाँचे हुए फॉर्मूले से गणना करता है।"]},
+savings:{t:["Savings Tracker","ಉಳಿತಾಯ","बचत"],
+  d:["Create a goal, add savings, withdraw safely and watch your progress.",
+     "ಗುರಿ ಮಾಡಿ, ಉಳಿತಾಯ ಸೇರಿಸಿ, ಬೇಕಾದಾಗ ಹಣ ತೆಗೆಯಿರಿ, ಪ್ರಗತಿ ನೋಡಿ.",
+     "लक्ष्य बनाएँ, बचत जोड़ें, ज़रूरत पर निकालें और प्रगति देखें।"]},
+budget:{t:["Smart Budget Planner","ಬಜೆಟ್ ಪ್ಲಾನ್","बजट योजना"],
+  d:["Plan the month category by category and see what is left after the plan.",
+     "ತಿಂಗಳ ಪ್ಲಾನ್ ಮಾಡಿ. ಪ್ಲಾನ್ ಆದ ಮೇಲೆ ಎಷ್ಟು ಉಳಿಯುತ್ತೆ ಅಂತ ನೋಡಿ.",
+     "महीने की योजना श्रेणी-दर-श्रेणी बनाएँ और देखें योजना के बाद कितना बचा।"]},
+loan:{t:["Loan & EMI Comparison","ಸಾಲ ಮತ್ತು ಕಂತು ಹೋಲಿಕೆ","ऋण और EMI तुलना"],
+  d:["Compare reducing-balance and flat-rate loans on true total cost, including fees. Illustrative estimates, not lender offers.",
+     "ಕಡಿಮೆಯಾಗೋ ಬಾಕಿ ಮತ್ತು ಫ್ಲಾಟ್ ಬಡ್ಡಿ ಹೋಲಿಸಿ, ಫೀಸು ಸೇರಿಸಿ. ಇದು ಲೆಕ್ಕ ಮಾತ್ರ, ಸಾಲ ಕೊಡೋರ ಆಫರ್ ಅಲ್ಲ.",
+     "रिड्यूसिंग और फ्लैट दर की तुलना फीस समेत असली कुल लागत पर करें। उदाहरण गणना, ऋणदाता का प्रस्ताव नहीं।"]},
+schemes:{t:["Government Scheme Finder","ಸರ್ಕಾರಿ ಯೋಜನೆ ಹುಡುಕಿ","सरकारी योजना खोजें"],
+  d:["Search verified central government schemes, check who can join, and use the official links. Approval is never guaranteed.",
+     "ಪರೀಕ್ಷಿಸಿದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ, ಯಾರು ಸೇರಬಹುದು ನೋಡಿ, ಸರ್ಕಾರಿ ಲಿಂಕ್ ಬಳಸಿ. ಗ್ಯಾರಂಟಿ ಇಲ್ಲ.",
+     "जाँची हुई सरकारी योजनाएँ खोजें, कौन जुड़ सकता है देखें और आधिकारिक लिंक इस्तेमाल करें। गारंटी नहीं है।"]},
+scam:{t:["Scam Safety","ಮೋಸ ಸೇಫ್ಟಿ","धोखाधड़ी सुरक्षा"],
+  d:["Check a suspicious message for warning signs. Cybercrime helpline 1930 · cybercrime.gov.in.",
+     "ಅನುಮಾನದ ಮೆಸೇಜ್ ಪರೀಕ್ಷಿಸಿ. ಸೈಬರ್ ಕ್ರೈಮ್ ಸಹಾಯ 1930 · cybercrime.gov.in.",
+     "संदिग्ध संदेश के चेतावनी संकेत जाँचें। साइबर अपराध हेल्पलाइन 1930 · cybercrime.gov.in।"]},
+learn:{t:["Financial Learning Centre","ಹಣಕಾಸು ಕಲಿಕೆ","वित्तीय सीखने का केंद्र"],
+  d:["Short lessons with audio explanations and a quick quiz after each one.",
+     "ಸಣ್ಣ ಪಾಠಗಳು, ಆಡಿಯೋ ಮತ್ತು ಪ್ರಶ್ನೆಗಳ ಜೊತೆ.",
+     "छोटे पाठ, ऑडियो स्पष्टीकरण और हर पाठ के बाद छोटा प्रश्न।"]}
+};
+function pageHeadHTML(mod){
+  var h=PAGE_HEAD[mod];if(!h)return "";
+  var i=S.lang==="kn"?1:S.lang==="hi"?2:0;
+  return '<h2>'+esc(h.t[i])+'</h2><p>'+esc(h.d[i])+'</p>';
+}
+function closeDrawer(){
+  document.body.classList.remove("drawer-open");
+  var d=$("drawerBtn");if(d)d.setAttribute("aria-expanded","false");
+}
+function go(mod){
+  if(!VIEWS[mod]||mod==="login")return;
+  stopAllVoice();closeDrawer();cur=mod;render();window.scrollTo(0,0);
+  speak(screenQ(cur),S.lang);
+}
 function render(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll(".langrow button[data-lang]").forEach(function(b){
@@ -3768,20 +3959,46 @@ function render(){
     vt.setAttribute("aria-pressed",S.voiceOn!==false?"true":"false");}
   $("tagline").textContent=t("tag");
   updateVoiceStatus();
-  /* Login is the front page: module tabs appear after login/guest. */
+  /* Login is the front page: sidebar/bottom navigation appear after
+     login/guest. One module is visible at a time. */
   var onLogin=cur==="login";
+  document.body.classList.toggle("onlogin",onLogin);
+  if(onLogin)closeDrawer();
   $("tabs").style.display=onLogin?"none":"";
   $("bottomnav").style.display=onLogin?"none":"";
   if(wb)wb.style.display=onLogin?"none":"";
-  $("tabs").innerHTML=MODS.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'">'+m[1]+" "+esc(t(m[0]))+'</button>';}).join("");
+  var pb=$("profileBtn");
+  if(pb)pb.textContent="👤 "+(S.guest?loc("Guest","ಅತಿಥಿ","अतिथि"):displayName());
+  var sf=$("sideFoot");
+  if(sf)sf.textContent=loc("🔒 Your profile, chat and records stay on this device. Mitra never asks for OTP, PIN or password.",
+    "🔒 ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಮಾತುಕತೆ, ದಾಖಲೆ ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತೆ. ಮಿತ್ರ ಎಂದೂ OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲ್ಲ.",
+    "🔒 आपकी प्रोफ़ाइल, बातचीत और रिकॉर्ड इसी डिवाइस पर रहते हैं। मित्र कभी OTP, PIN या पासवर्ड नहीं माँगता।");
+  var cb=$("collapseBtn");
+  if(cb){var collapsed=document.body.classList.contains("side-collapsed");
+    cb.textContent=collapsed?"⇥":loc("⇤ Collapse menu","⇤ ಮೆನು ಚಿಕ್ಕದು ಮಾಡಿ","⇤ मेनू छोटा करें");
+    cb.setAttribute("aria-expanded",collapsed?"false":"true");}
+  $("tabs").innerHTML=MODS.map(function(m){
+    var head=PAGE_HEAD[m[0]],i=S.lang==="kn"?1:S.lang==="hi"?2:0;
+    return '<button type="button" data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"'+
+      (cur===m[0]?' aria-current="page"':"")+' title="'+esc(head?head.t[i]:t(m[0]))+'">'+
+      '<span class="ic" aria-hidden="true">'+m[1]+'</span><span class="lbl">'+esc(t(m[0]))+'</span></button>';
+  }).join("");
   var bn=[["home","🏠"],["mitra","🎙️"],["savings","🐷"],["loan","🏦"],["scam","🛡️"]];
-  $("bottomnav").innerHTML=bn.map(function(m){return '<button data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("");
+  $("bottomnav").innerHTML=bn.map(function(m){return '<button type="button" data-go="'+m[0]+'" class="'+(cur===m[0]?"on":"")+'"'+(cur===m[0]?' aria-current="page"':"")+'><span class="ic">'+m[1]+'</span>'+esc(t(m[0]))+'</button>';}).join("")+
+    '<button type="button" id="moreBtn" aria-expanded="false" aria-controls="sidebar"><span class="ic">☰</span>'+loc("More","ಇನ್ನಷ್ಟು","और")+'</button>';
+  var ph=$("pageHead");if(ph)ph.innerHTML=onLogin?"":pageHeadHTML(cur);
+  if(!onLogin){try{if(location.hash!=="#/"+cur)history.replaceState(null,"","#/"+cur);}catch(e){}}
   $("main").innerHTML=VIEWS[cur]();
   document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){
-    stopAllVoice();cur=b.dataset.go;render();window.scrollTo(0,0);
     /* Every screen's main question is spoken aloud when it opens. */
-    speak(screenQ(cur),S.lang);
+    go(b.dataset.go);
   };});
+  var moreBtn=$("moreBtn");
+  if(moreBtn)moreBtn.onclick=function(){
+    var open=document.body.classList.toggle("drawer-open");
+    moreBtn.setAttribute("aria-expanded",open?"true":"false");
+    var d=$("drawerBtn");if(d)d.setAttribute("aria-expanded",open?"true":"false");
+  };
   bindMic();bindModule();decorateFields();
   if(cur==="mitra"){renderChat();
     if(S.ctx&&S.ctx.awaiting&&voiceState==="idle")answerReady=true;
@@ -3935,7 +4152,17 @@ function bindModule(){
       var amt=+$("gamt"+i).value||0;
       if(amt<=0){var gm=$("gmsg"+i);if(gm){gm.textContent=loc("Enter an amount more than zero first, then tap Add saving or Withdraw.","ಮೊದಲು ಸೊನ್ನೆಗಿಂತ ಜಾಸ್ತಿ ಹಣ ಹಾಕಿ, ಆಮೇಲೆ ಉಳಿತಾಯ ಸೇರಿಸಿ ಇಲ್ಲಾಂದ್ರೆ ಹಣ ತೆಗೆಯಿರಿ ಒತ್ತಿ.","पहले शून्य से ज़्यादा रकम डालें, फिर बचत जोड़ें या निकालें दबाएँ।");gm.style.display="";}return;}
       if(b.dataset.addsave!==undefined){S.goals[i].saved+=amt;S.imp.saveActual=(S.imp.saveActual||0)+amt;S.imp.lastSaveMonth=monthKey();}
-      else S.goals[i].saved=Math.max(0,S.goals[i].saved-amt);
+      else{
+        if(amt>S.goals[i].saved){
+          var wm=$("gmsg"+i);
+          var wmsg=loc("You cannot withdraw "+rs(amt)+" — only "+rs(S.goals[i].saved)+" is saved in this goal. Enter "+rs(S.goals[i].saved)+" or less.",
+            rs(amt)+" ತೆಗೆಯೋಕೆ ಆಗಲ್ಲ — ಈ ಗುರಿಯಲ್ಲಿ "+rs(S.goals[i].saved)+" ಮಾತ್ರ ಉಳಿಸಿದ್ದೀರಾ. "+rs(S.goals[i].saved)+" ಇಲ್ಲಾಂದ್ರೆ ಅದಕ್ಕಿಂತ ಕಡಿಮೆ ಹಾಕಿ.",
+            rs(amt)+" नहीं निकाल सकते — इस लक्ष्य में केवल "+rs(S.goals[i].saved)+" बचाया है। "+rs(S.goals[i].saved)+" या उससे कम डालें।");
+          if(wm){wm.textContent=wmsg;wm.style.display="";}
+          speak(wmsg,S.lang);return;
+        }
+        S.goals[i].saved-=amt;
+      }
       save();render();speak(goalSummaryText(S.goals[i]),S.lang);
     };
   });
@@ -3984,6 +4211,7 @@ function bindModule(){
       return;
     }
     var p={age:age,occ:$("scOcc").value,bank:$("scBank").value==="yes",land:$("scLand").value==="yes",girl:$("scGirl").value==="yes",tax:$("scTax").value==="yes"};
+    schemeState.profile=p;
     $("schemeOut").innerHTML=schemeCards(p);
     $("schemeOut").scrollIntoView({behavior:"smooth"});
     var likely=SCHEMES.filter(function(sc){return schemeMatch(sc.id,p)[0]==="likely";});
@@ -3993,6 +4221,19 @@ function bindModule(){
     speakParts([{text:intro,lang:S.lang},
       {text:likely.length?("Likely matches: "+likely.map(function(sc){return sc.name;}).join(". ")+"."):"",lang:"en"}]);
   };
+  var schemeSearch=$("schemeSearch");
+  if(schemeSearch)schemeSearch.addEventListener("input",function(){
+    schemeState.q=schemeSearch.value;
+    var out=$("schemeOut");if(out)out.innerHTML=schemeCards(schemeState.profile);
+  });
+  document.querySelectorAll("[data-schemecat]").forEach(function(b){b.onclick=function(){
+    schemeState.cat=b.dataset.schemecat;
+    document.querySelectorAll("[data-schemecat]").forEach(function(x){
+      var on=x.dataset.schemecat===schemeState.cat;
+      x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");
+    });
+    var out=$("schemeOut");if(out)out.innerHTML=schemeCards(schemeState.profile);
+  };});
   var cs=$("checkScam");
   if(cs)cs.onclick=function(){
     var text=$("scamText").value.trim();
@@ -4085,6 +4326,26 @@ if(knTestBtn)knTestBtn.onclick=function(){
     speak(KN_VOICE_TEST,"kn",knTestBtn,true);
   },true);
 };
+var drawerBtnEl=$("drawerBtn");
+if(drawerBtnEl)drawerBtnEl.onclick=function(){
+  var open=document.body.classList.toggle("drawer-open");
+  drawerBtnEl.setAttribute("aria-expanded",open?"true":"false");
+};
+var scrimEl=$("drawerScrim");if(scrimEl)scrimEl.onclick=closeDrawer;
+var collapseBtnEl=$("collapseBtn");
+if(collapseBtnEl)collapseBtnEl.onclick=function(){
+  document.body.classList.toggle("side-collapsed");render();
+};
+var profileBtnEl=$("profileBtn");
+if(profileBtnEl)profileBtnEl.onclick=function(){if(cur!=="login")go("home");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();});
+window.addEventListener("hashchange",function(){
+  /* Back/forward: follow the hash once logged in. The login front
+     page always comes first on a fresh open. */
+  if(cur==="login")return;
+  var mod=(location.hash||"").replace(/^#\//,"");
+  if(VIEWS[mod]&&mod!=="login"&&mod!==cur)go(mod);
+});
 wireTtsPlayer();
 wireTtsSettings();
 updateTtsPlayer();
