@@ -2073,9 +2073,9 @@ function parseMonths(text){
    are never taken as amounts. */
 var FACT_KEYWORDS=[
 ["income",/\b(income|earn|earns|earning|earnings|salary|wages?|aamdani|amdani|tankha|aadaya|adaya|sambala|sambal)\b|(ಆದಾಯ|ಸಂಬಳ|ಗಳಿಕೆ|ಗಳಿಸ|ಬರುತ್ತದೆ|ಬರುತ್ತೆ|आय|वेतन|कमाई|कमाता|कमाती|कमाते|मिलती|मिलता)/gi],
-["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|kharcha|kharch|kharchu|karchu)\b|(ಖರ್ಚು|खर्च)/gi],
+["expenses",/\b(spend|spends|spent|spending|expenses?|expenditure|essentials?|kharcha|kharch|kharchu|karchu)\b|(ಖರ್ಚು|खर्च)/gi],
 ["saveTarget",/\b(save|saves|saving|savings|bachat|bachana|ulitaya|ulithaya|ulisbeku|ulisi|ulisthini|set aside|keep aside)\b|(ಉಳಿತಾಯ|ಉಳಿಸ|बचत|बचाना|बचाऊ|बचाकर|बचाएँ)/gi],
-["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar|sala)\b|(ಸಾಲ|ऋण|कर्ज़|कर्ज|उधार|लोन)/gi]];
+["loanAmount",/\b(loan|borrow|borrowing|emi|karz|udhar|sala|kantu|kist)\b|(ಸಾಲ|ಕಂತು|ಕಂತಿನ|ऋण|कर्ज़|कर्ज|उधार|लोन|किस्त)/gi]];
 function findAmounts(text){
   var out=[],m;
   var digitRe=/₹?\s*(\d[\d,]*(?:\.\d+)?)(\s*)(lakh|lac|crore|thousand|k|savira|laksha|hazar|ಲಕ್ಷ|ಸಾವಿರ|करोड़|लाख|हज़ार|हजार)?(?![\dA-Za-z])/gi;
@@ -2385,6 +2385,189 @@ function loanExtraAck(lang,ex){
   if(!bits.length)return "";
   return (lang==="kn"?"ಸರಿ, ಬರೆದಿಟ್ಟಿದ್ದೀನಿ. ":lang==="hi"?"ठीक है, नोट किया: ":"Noted: ")+bits.join(", ")+". ";
 }
+/* ---- Conversation understanding (rule-based, on-device) ----
+   Intent + entity detection in English, Kannada script, Hindi and
+   romanised/Kanglish. The key distinction the old engine missed:
+   "I already have an EMI" is a money-management situation, NOT a
+   new-loan enquiry, so it must never ask "how much loan do you
+   need?". Slots (income, existing EMI, essentials, goal) and the
+   pending question live in S.ctx across turns, so follow-up answers
+   fill the slot that was asked and given numbers are never re-asked. */
+function convSignals(text,si){
+  var s=text.toLowerCase();
+  var existingEmi=
+    /\b(already|existing|currently|current)\b[^.]{0,32}\b(emi|instalment|installment|loan|kantu|kist)\b/.test(si)||
+    /\b(have|having|paying|pay|paid)\b[^.]{0,24}\b(emi|instalment|installment)\b/.test(si)||
+    /\bmy emi\b|\bemi is\b|\bemi burden\b|\bemi\b[^.]{0,20}\b(difficult|hard|heavy|burden|manage)\b/.test(si)||
+    /(ಈಗಾಗಲೇ|ಈಗಾಗಲೆ)[^.]{0,32}(EMI|ಕಂತು|ಸಾಲ)/i.test(text)||
+    /(EMI|ಕಂತು)\s*(ಇದೆ|ಕಟ್ಟುತ್ತ|ಕಟ್ಟುತ್ತಿದ್ದೇನೆ|ಕಟ್ಟುತ್ತಿದ್ದೀನಿ)/i.test(text)||
+    /ನನಗೆ[^.]{0,24}(EMI|ಕಂತು)/i.test(text)||
+    /\b(emi|kantu)\s+(ide|idhe|katthini|kattuthini|kattutiddini)\b/.test(si)||
+    /\bnanage\b[^.]{0,24}\b(emi|kantu)\b/.test(si)||
+    /(पहले से|मेरी|मेरा)[^.]{0,32}(EMI|किस्त|ऋण)/i.test(text)||
+    /(EMI|किस्त)\s*(है|दे रहा|दे रही)/i.test(text)||
+    /\b(meri|mera|pehle se)\b[^.]{0,24}\b(emi|kist)\b/.test(si)||
+    /\bkist\s+(de raha|de rahi|hai)\b/.test(si);
+  var manage=
+    /\bmanage\b|\bmanaging\b|\bbudget\b|money management|handle my money|how (do|can|should) i (manage|handle|plan)/.test(si)||
+    /ನಿರ್ವಹಿಸ|ಹಣ\s*ಹೇಗೆ|ಹೇಗೆ[^.]{0,20}ಹಣ|ಖರ್ಚು\s*ಹೇಗೆ|ದುಡ್ಡು\s*ಹೇಗೆ/.test(text)||
+    /\b(manage|nirvahis\w*)\s+(mad\w*|maad\w*|hege)\b|\b(hana|duddu|kharchu)\s+hege\b|\bhege\s+(manage|nirvahis\w*)\b/.test(si)||
+    /पैसे\s*कैसे|पैसा\s*कैसे|संभाल|बजट\s*कैसे|खर्च\s*कैसे/.test(text)||
+    /\b(paisa|paise)\s+kaise\b|\bkaise\s+(manage|sambhal\w*)\b/.test(si);
+  var newLoan=
+    /\b(want|need|take|get|apply|borrow|looking for)\b[^.]{0,28}\b(loan|emi|karz|udhar|sala)\b/.test(si)||
+    /\b(loan|sala)\s+(beku|chahiye)\b|\bbeku\b[^.]{0,16}\bsala\b|\bchahiye\b[^.]{0,16}\bkarz\b/.test(si)||
+    /ಸಾಲ\s*ಬೇಕು|ಬೇಕು[^.]{0,16}ಸಾಲ|ऋण\s*चाहिए|कर्ज़?\s*चाहिए|चाहिए[^.]{0,16}(ऋण|कर्ज)/.test(text)||
+    /\b(calculate|compute)\b[^.]{0,20}\bemi\b|\bhow much (is|will) (the )?emi\b/.test(si)||
+    /ಕಂತು\s*ಎಷ್ಟು|किस्त\s*कितनी/.test(text);
+  var goal=
+    /\b(save|saving|savings)\b[^.]{0,36}\bfor\b/.test(si)||
+    /\b(phone|bike|car|laptop|house|marriage|education|emergency fund)\b[^.]{0,24}\b(save|saving)\b/.test(si)||
+    /(ಫೋನ್|ಮನೆ|ಬೈಕ್|ಕಾರು|ಮದುವೆ|ಓದು|ತುರ್ತು)[^.]{0,24}(ಉಳಿಸ|ಗಾಗಿ|ಗೆ)/.test(text)||
+    /ಉಳಿಸಬೇಕು|ಉಳಿತಾಯ\s*ಗುರಿ/.test(text)||
+    /\b(ulisbeku|ulitaya|ulithaya)\b/.test(si)&&/\b(phone|bike|mane|goal|guri)\b/.test(si)||
+    /(फोन|बाइक|घर|शादी|पढ़ाई)[^.]{0,24}(बचत|लिए)/.test(text)||
+    /बचत\s*(करना|करनी|लक्ष्य)/.test(text)||
+    /\b(bachat)\b[^.]{0,24}\b(phone|bike|ghar|liye)\b/.test(si);
+  return{existingEmi:existingEmi,manage:manage,newLoan:newLoan,goal:goal};
+}
+function goalNameFrom(text,si,lang){
+  var known={phone:["phone","ಫೋನ್","फोन"],bike:["bike","ಬೈಕ್","बाइक"],car:["car","ಕಾರು","कार"],
+    laptop:["laptop","ಲ್ಯಾಪ್‌ಟಾಪ್","लैपटॉप"],house:["house","ಮನೆ","घर"],marriage:["marriage","ಮದುವೆ","शादी"],
+    education:["education","ಓದು","पढ़ाई"],emergency:["emergency fund","ತುರ್ತು ಖರ್ಚು","आपातकालीन खर्च"]};
+  for(var k in known){
+    if(new RegExp("\\b"+k+"\\b").test(si)||text.indexOf(known[k][1])>=0||text.indexOf(known[k][2])>=0)
+      return lang==="kn"?known[k][1]:lang==="hi"?known[k][2]:known[k][0];
+  }
+  var m=si.match(/\bfor (?:a |an |the )?([a-z]{3,20})\b/);
+  if(m&&["month","months","year","saving","savings","example"].indexOf(m[1])<0)return m[1];
+  return null;
+}
+function switchAck(lang,prev,next){
+  if(!prev||prev===next)return "";
+  var names={
+    en:{manageExisting:"managing your money with your existing EMI",manage:"managing your money",goal:"your savings goal",newLoan:"a new loan",greeting:"that",health:"your health",scam:"staying safe from scams",scheme:"government schemes"},
+    kn:{manageExisting:"ಈಗಿರುವ ಕಂತು ಇಟ್ಟುಕೊಂಡು ಹಣ ನಿರ್ವಹಿಸೋದು",manage:"ಹಣ ನಿರ್ವಹಿಸೋದು",goal:"ನಿಮ್ಮ ಉಳಿತಾಯ ಗುರಿ",newLoan:"ಹೊಸ ಸಾಲ",greeting:"ಅದು",health:"ನಿಮ್ಮ ಆರೋಗ್ಯ",scam:"ಮೋಸದಿಂದ ಸೇಫ್ ಆಗಿರೋದು",scheme:"ಸರ್ಕಾರಿ ಯೋಜನೆ"},
+    hi:{manageExisting:"मौजूदा किस्त के साथ पैसे संभालना",manage:"पैसे संभालना",goal:"आपका बचत लक्ष्य",newLoan:"नया ऋण",greeting:"वह",health:"आपकी तबीयत",scam:"धोखाधड़ी से सुरक्षा",scheme:"सरकारी योजनाएँ"}};
+  var n=(names[lang]||names.en)[next]||next;
+  return lang==="kn"?"ಸರಿ, ಈಗ "+n+" ಬಗ್ಗೆ ಮಾತಾಡೋಣ. "
+    :lang==="hi"?"ठीक है, अब "+n+" की बात करते हैं। "
+    :"Okay, let us switch to "+n+". ";
+}
+function manageReply(lang,c,prefix,mode){
+  /* Ask only the missing piece, one question at a time. */
+  if(!c.income){
+    c.awaiting="manageIncome";
+    if(mode==="manage"&&!c.existingEmi)return{lang:lang,text:prefix+(lang==="kn"
+      ?"ಸರಿ, ಹಣ ನಿರ್ವಹಿಸೋ ಪ್ಲಾನ್ ಮಾಡೋಣ. ಮೊದಲು ಒಂದು ವಿಷಯ ಹೇಳಿ: ತಿಂಗಳಿಗೆ ನಿಮ್ಮ ಆದಾಯ ಎಷ್ಟು ರೂಪಾಯಿ? ಉದಾಹರಣೆಗೆ, ಮೂವತ್ತು ಸಾವಿರ."
+      :lang==="hi"
+      ?"ठीक है, पैसे संभालने की योजना बनाते हैं। पहले एक बात बताइए: आपकी मासिक आय कितनी है? जैसे तीस हज़ार रुपये।"
+      :"Okay, let us make a plan to manage your money. First, one thing: how much is your monthly income? For example, ₹30,000.")};
+    return{lang:lang,text:prefix+(lang==="kn"
+      ?"ನಿಮಗೆ ಈಗಾಗಲೇ ಕಂತು ಇದೆ ಅಂತ ಅರ್ಥ ಆಯ್ತು. ಇದು ಹೊಸ ಸಾಲ ಅಲ್ಲ, ಹಣ ನಿರ್ವಹಿಸೋ ಪ್ಲಾನ್ ಮಾಡೋಣ. ಮೊದಲು ಒಂದು ವಿಷಯ ಹೇಳಿ: ತಿಂಗಳಿಗೆ ನಿಮ್ಮ ಆದಾಯ ಎಷ್ಟು ರೂಪಾಯಿ? ಉದಾಹರಣೆಗೆ, ಮೂವತ್ತು ಸಾವಿರ."
+      :lang==="hi"
+      ?"समझ गया — आपकी पहले से एक किस्त चल रही है, यह नया ऋण नहीं है। पैसे संभालने की योजना बनाते हैं। पहले एक बात बताइए: आपकी मासिक आय कितनी है? जैसे तीस हज़ार रुपये।"
+      :"Got it — you already have an EMI to pay, so this is not a new loan. Let us make a plan to manage your money around it. First, one thing: how much is your monthly income? For example, ₹30,000.")};
+  }
+  if(mode==="manage"&&!c.existingEmi){
+    var ess0=c.essentials||c.expenses||0;
+    if(!ess0){
+      c.awaiting="essentials";
+      return{lang:lang,text:prefix+(lang==="kn"
+        ?"ಸರಿ, ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+". ಈಗ ಹೇಳಿ: ಊಟ, ಮನೆ, ಓದು, ಆರೋಗ್ಯ ಸೇರಿ ಅಗತ್ಯ ಖರ್ಚು ತಿಂಗಳಿಗೆ ಎಷ್ಟು ರೂಪಾಯಿ?"
+        :lang==="hi"
+        ?"ठीक है, आपकी आय "+rs(c.income)+" है। अब बताइए: भोजन, घर, पढ़ाई और स्वास्थ्य मिलाकर ज़रूरी खर्च महीने में कितना है?"
+        :"Okay, your income is "+rs(c.income)+". Now tell me: how much are your essential expenses in a month — food, home, education and health together?")};
+    }
+    c.awaiting=null;
+    var rem0=c.income-ess0,save0=Math.max(0,Math.floor(Math.max(0,rem0)*0.4/100)*100);
+    return{lang:lang,text:prefix+(lang==="kn"
+      ?"ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+". ಅಗತ್ಯ ಖರ್ಚು "+rs(ess0)+". ಉಳಿಯೋದು "+rs(rem0)+". ಪ್ಲಾನ್ ಹೀಗೆ: ಒಂದು, ಸಂಬಳ ಬಂದ ದಿನವೇ ಅಗತ್ಯ ಖರ್ಚಿನ ಹಣ ಬೇರೆ ಇಡಿ. ಎರಡು, ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(save0)+" ಉಳಿಸಿ. ಮೂರು, ಉಳಿದ ಹಣದಲ್ಲಿ ಬೇರೆ ಖರ್ಚು ಮಾಡಿ, ಸಾಲ ಮಾಡಬೇಡಿ. ಕಂತು ಏನಾದ್ರೂ ಇದ್ರೆ ಹೇಳಿ, ಅದನ್ನೂ ಪ್ಲಾನ್‌ಗೆ ಸೇರಿಸ್ತೀನಿ."
+      :lang==="hi"
+      ?"आपकी आय "+rs(c.income)+" है। ज़रूरी खर्च "+rs(ess0)+" है। बचता है "+rs(rem0)+"। योजना: एक, वेतन आते ही ज़रूरी खर्च की रकम अलग रखें। दो, हर महीने करीब "+rs(save0)+" बचाएँ। तीन, बचे पैसे में बाकी खर्च करें, उधार न लें। कोई किस्त हो तो बताइए, उसे भी योजना में जोड़ूँगा।"
+      :"Your income is "+rs(c.income)+" and essentials are "+rs(ess0)+", leaving "+rs(rem0)+". Plan: one, keep the essentials money aside on salary day. Two, save about "+rs(save0)+" a month. Three, do other spending only from what remains, without borrowing. If you also have an EMI, tell me and I will add it to the plan.")};
+  }
+  if(!c.existingEmi){
+    c.awaiting="existingEmi";
+    return{lang:lang,text:prefix+(lang==="kn"
+      ?"ಸರಿ, ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+". ಈಗ ಹೇಳಿ: ಪ್ರತಿ ತಿಂಗಳು ಕಂತು ಎಷ್ಟು ರೂಪಾಯಿ ಕಟ್ಟ್ತೀರಾ? ಉದಾಹರಣೆಗೆ, ಹನ್ನೆರಡು ಸಾವಿರ."
+      :lang==="hi"
+      ?"ठीक है, आपकी आय "+rs(c.income)+" है। अब बताइए: हर महीने किस्त कितनी देते हैं? जैसे बारह हज़ार रुपये।"
+      :"Okay, your income is "+rs(c.income)+". Now tell me: how much EMI do you pay every month? For example, ₹12,000.")};
+  }
+  var pct=Math.round(c.existingEmi/c.income*100);
+  var rem=c.income-c.existingEmi;
+  var ess=c.essentials||c.expenses||0;
+  var afterEss=rem-ess;
+  var saveSuggest=Math.max(0,Math.floor(Math.max(0,ess?afterEss:rem)*0.2/100)*100);
+  var verdict,plan;
+  if(lang==="kn"){
+    verdict=pct<=40?"ಇದು ಸುಮಾರು ನಲವತ್ತು ಶೇಕಡಾದ ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನದ ಒಳಗಿದೆ. ಇದು ಬ್ಯಾಂಕ್ ನಿಯಮ ಅಲ್ಲ, ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ."
+      :pct<=50?"ಇದು ಸುಮಾರು ನಲವತ್ತು ಶೇಕಡಾದ ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನಕ್ಕಿಂತ ಜಾಸ್ತಿ, ಹಾಗಾಗಿ ಸ್ವಲ್ಪ ಕಷ್ಟ ಆಗಬಹುದು. ಇದು ಬ್ಯಾಂಕ್ ನಿಯಮ ಅಲ್ಲ, ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ."
+      :"ಇದು ಆದಾಯದ ಅರ್ಧಕ್ಕಿಂತ ಜಾಸ್ತಿ, ತುಂಬಾ ಭಾರ. ಹೊಸ ಸಾಲ ತಗೋಬೇಡಿ. ಕಂತು ಕಟ್ಟೋಕೆ ಕಷ್ಟ ಆದ್ರೆ, ತಪ್ಪಿಸೋ ಮೊದಲೇ ಸಾಲ ಕೊಟ್ಟವರ ಹತ್ರ ಮಾತಾಡಿ.";
+    plan="ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+". ಕಂತು "+rs(c.existingEmi)+", ಅಂದ್ರೆ ಆದಾಯದ "+pct+" ಶೇಕಡಾ. ಕಂತು ಹೋದ ಮೇಲೆ "+rs(rem)+" ಉಳಿಯುತ್ತೆ. "+verdict+
+      (ess?" ಅಗತ್ಯ ಖರ್ಚು "+rs(ess)+" ಹೋದ ಮೇಲೆ "+rs(afterEss)+" ಉಳಿಯುತ್ತೆ."+(afterEss<0?" ಅಂದ್ರೆ ಪ್ರತಿ ತಿಂಗಳು "+rs(-afterEss)+" ಕಡಿಮೆ ಬೀಳುತ್ತೆ. ಮೊದಲು ಅಗತ್ಯವಲ್ಲದ ಖರ್ಚು ಕಡಿಮೆ ಮಾಡಿ, ಸಾಲ ಕೊಟ್ಟವರ ಹತ್ರ ಕಂತು ಬಗ್ಗೆ ಮಾತಾಡಿ.":""):"")+
+      " ಪ್ಲಾನ್ ಹೀಗೆ ಮಾಡಿ. ಒಂದು: ಸಂಬಳ ಬಂದ ದಿನವೇ ಕಂತಿನ ಹಣ ಬೇರೆ ಇಡಿ, ಖರ್ಚು ಮಾಡಬೇಡಿ. ಎರಡು: ಊಟ, ಮನೆ, ಓದು, ಆರೋಗ್ಯಕ್ಕೆ ಮೊದಲು ಹಣ ಇಡಿ. ಮೂರು: "+(saveSuggest>0?"ತಿಂಗಳಿಗೆ ಸುಮಾರು "+rs(saveSuggest)+" ತುರ್ತು ಖರ್ಚಿಗೆ ಉಳಿಸಿ.":"ಈಗ ಉಳಿತಾಯ ಕಷ್ಟ, ಮೊದಲು ಕಂತು ಮತ್ತು ಅಗತ್ಯ ಖರ್ಚು ಸರಿ ಮಾಡಿ.")+
+      " ನಾಲ್ಕು: ಈ ಕಂತು ಮುಗಿಯೋವರೆಗೆ ಹೊಸ ಸಾಲ, ಹೊಸ ಕಂತು ಬೇಡ."+
+      (ess?" ಇನ್ನೊಂದು ಖರ್ಚು ಬದಲಾದ್ರೆ ಹೇಳಿ, ಪ್ಲಾನ್ ಮತ್ತೆ ಲೆಕ್ಕ ಮಾಡ್ತೀನಿ.":" ಈಗ ಹೇಳಿ: ಊಟ, ಮನೆ, ಓದು, ಆರೋಗ್ಯ ಸೇರಿ ಅಗತ್ಯ ಖರ್ಚು ತಿಂಗಳಿಗೆ ಎಷ್ಟು? ಆಗ ಪ್ಲಾನ್ ಇನ್ನೂ ಸರಿಯಾಗಿ ಮಾಡಿಕೊಡ್ತೀನಿ.");
+  }else if(lang==="hi"){
+    verdict=pct<=40?"यह करीब चालीस प्रतिशत के सामान्य मार्गदर्शन के अंदर है। यह बैंक का नियम नहीं, सिर्फ़ सामान्य मार्गदर्शन है।"
+      :pct<=50?"यह करीब चालीस प्रतिशत के सामान्य मार्गदर्शन से ज़्यादा है, इसलिए थोड़ा कठिन हो सकता है। यह बैंक का नियम नहीं, सिर्फ़ सामान्य मार्गदर्शन है।"
+      :"यह आय के आधे से ज़्यादा है, बहुत भारी है। नया ऋण न लें। किस्त में कठिनाई हो तो चूकने से पहले ऋणदाता से बात करें।";
+    plan="आपकी आय "+rs(c.income)+" है। किस्त "+rs(c.existingEmi)+" है, यानी आय का "+pct+" प्रतिशत। किस्त के बाद "+rs(rem)+" बचता है। "+verdict+
+      (ess?" ज़रूरी खर्च "+rs(ess)+" के बाद "+rs(afterEss)+" बचता है।"+(afterEss<0?" यानी हर महीने "+rs(-afterEss)+" कम पड़ता है। पहले गैर-ज़रूरी खर्च घटाएँ और ऋणदाता से किस्त पर बात करें।":""):"")+
+      " योजना ऐसे बनाएँ। एक: वेतन आते ही किस्त की रकम अलग रख दें। दो: भोजन, घर, पढ़ाई और स्वास्थ्य के लिए पहले पैसे रखें। तीन: "+(saveSuggest>0?"हर महीने करीब "+rs(saveSuggest)+" आपातकालीन खर्च के लिए बचाएँ।":"अभी बचत कठिन है, पहले किस्त और ज़रूरी खर्च संभालें।")+
+      " चार: यह किस्त खत्म होने तक नया ऋण न लें।"+
+      (ess?" कोई खर्च बदले तो बताइए, योजना फिर से निकालूँगा।":" अब बताइए: भोजन, घर, पढ़ाई और स्वास्थ्य मिलाकर ज़रूरी खर्च महीने में कितना है? तब योजना और ठीक बनाऊँगा।");
+  }else{
+    verdict=pct<=40?"That is within the general guidance of about 40% of income — general guidance only, not a bank rule."
+      :pct<=50?"That is above the general guidance of about 40% of income, so money will feel tight — general guidance only, not a bank rule."
+      :"That is more than half your income, which is a heavy burden. Avoid any new loan, and if a payment looks difficult, talk to the lender before missing it.";
+    plan="Your income is "+rs(c.income)+" and your existing EMI is "+rs(c.existingEmi)+", which is "+pct+"% of your income. After the EMI, "+rs(rem)+" remains. "+verdict+
+      (ess?" After essentials of "+rs(ess)+", "+rs(afterEss)+" is left."+(afterEss<0?" That means you fall short by "+rs(-afterEss)+" every month — cut non-essential spending first and talk to the lender about the instalment.":""):"")+
+      " Here is a concrete plan. One: on salary day, keep the EMI amount aside first and do not spend it. Two: next keep money for food, home, education and health. Three: "+(saveSuggest>0?"try to save about "+rs(saveSuggest)+" a month for emergencies.":"saving is hard right now, so first stabilise the EMI and essentials.")+
+      " Four: take no new loan or new EMI until this one finishes."+
+      (ess?" If any expense changes, tell me and I will recalculate the plan.":" Now tell me: how much are your essential expenses in a month — food, home, education and health together? Then I will refine this plan with your real figure.");
+  }
+  c.awaiting=ess?null:"essentials";
+  return{lang:lang,text:prefix+plan};
+}
+function goalReply(lang,c,prefix){
+  var name=c.goalName||(lang==="kn"?"ನಿಮ್ಮ ಗುರಿ":lang==="hi"?"आपका लक्ष्य":"your goal");
+  if(!c.goalAmount){
+    c.awaiting="goalAmount";
+    return{lang:lang,text:prefix+(lang==="kn"
+      ?"ಸರಿ, "+name+"ಗಾಗಿ ಉಳಿಸಬೇಕು. ಒಟ್ಟು ಎಷ್ಟು ರೂಪಾಯಿ ಬೇಕು? ಉದಾಹರಣೆಗೆ, ಇಪ್ಪತ್ತು ಸಾವಿರ. ಹೇಳಿ, ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಉಳಿಸಬೇಕು ಅಂತ ಲೆಕ್ಕ ಮಾಡಿಕೊಡ್ತೀನಿ."
+      :lang==="hi"
+      ?"ठीक है, "+name+" के लिए बचत करनी है। कुल कितने रुपये चाहिए? जैसे बीस हज़ार। बताइए, हर महीने कितना बचाना है, यह निकाल दूँगा।"
+      :"Okay, saving for "+name+" — good goal. How much do you need in total? For example, ₹20,000. Tell me, and I will work out the monthly saving.")};
+  }
+  if(!c.goalMonths){
+    c.awaiting="goalMonths";
+    var in6=Math.ceil(c.goalAmount/6),in12=Math.ceil(c.goalAmount/12);
+    return{lang:lang,text:prefix+(lang==="kn"
+      ?name+"ಗಾಗಿ ಒಟ್ಟು "+rs(c.goalAmount)+" ಬೇಕು. ಆರು ತಿಂಗಳಲ್ಲಿ ಬೇಕಿದ್ರೆ ತಿಂಗಳಿಗೆ "+rs(in6)+" ಉಳಿಸಬೇಕು. ಹನ್ನೆರಡು ತಿಂಗಳಲ್ಲಿ ಬೇಕಿದ್ರೆ ತಿಂಗಳಿಗೆ "+rs(in12)+" ಉಳಿಸಬೇಕು. ನಿಮಗೆ ಎಷ್ಟು ತಿಂಗಳಲ್ಲಿ ಬೇಕು? ಹೇಳಿ."
+      :lang==="hi"
+      ?name+" के लिए कुल "+rs(c.goalAmount)+" चाहिए। छह महीने में चाहिए तो हर महीने "+rs(in6)+", बारह महीने में चाहिए तो हर महीने "+rs(in12)+" बचाना होगा। आपको कितने महीनों में चाहिए?"
+      :"For "+name+" you need "+rs(c.goalAmount)+" in total. In 6 months that is "+rs(in6)+" a month; in 12 months, "+rs(in12)+" a month. In how many months do you want it?")};
+  }
+  var monthly=Math.ceil(c.goalAmount/c.goalMonths/10)*10;
+  c.awaiting=null;
+  var afford="";
+  if(c.income){
+    var left=c.income-(c.existingEmi||0)-(c.essentials||c.expenses||0);
+    afford=lang==="kn"
+      ?(monthly<=left?" ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+" ಇಂದ ಇದು ಸಾಧ್ಯ ಆಗುತ್ತೆ.":" ನಿಮ್ಮ ಆದಾಯ "+rs(c.income)+" ಇಂದ ಇದು ಕಷ್ಟ ಆಗಬಹುದು. ಸ್ವಲ್ಪ ಹೆಚ್ಚು ತಿಂಗಳು ತಗೊಳ್ಳಿ, ಇಲ್ಲಾಂದ್ರೆ ಕಡಿಮೆ ಬೆಲೆದು ನೋಡಿ.")
+      :lang==="hi"
+      ?(monthly<=left?" आपकी आय "+rs(c.income)+" से यह संभव है।":" आपकी आय "+rs(c.income)+" से यह कठिन हो सकता है। कुछ महीने और लें या कम कीमत वाला देखें।")
+      :(monthly<=left?" With your income of "+rs(c.income)+", that looks doable.":" With your income of "+rs(c.income)+", that may be difficult — take a few more months or choose a lower price.");
+  }
+  return{lang:lang,text:prefix+(lang==="kn"
+    ?name+"ಗಾಗಿ "+rs(c.goalAmount)+", "+c.goalMonths+" ತಿಂಗಳಲ್ಲಿ ಬೇಕು. ಹಾಗಾಗಿ ಪ್ರತಿ ತಿಂಗಳು "+rs(monthly)+" ಉಳಿಸಿ. ಸಂಬಳ ಬಂದ ದಿನವೇ ಈ ಹಣ ಬೇರೆ ಖಾತೆಗೆ ಇಲ್ಲಾಂದ್ರೆ ಬೇರೆ ಕಡೆ ಇಡಿ, ಖರ್ಚು ಮಾಡಬೇಡಿ."+afford+" ಒಂದು ತಿಂಗಳು ತಪ್ಪಿದ್ರೆ, ಮುಂದಿನ ತಿಂಗಳು ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಉಳಿಸಿ ಸರಿ ಮಾಡಿ."
+    :lang==="hi"
+    ?name+" के लिए "+rs(c.goalAmount)+", "+c.goalMonths+" महीनों में चाहिए। इसलिए हर महीने "+rs(monthly)+" बचाएँ। वेतन आते ही यह रकम अलग रख दें, खर्च न करें।"+afford+" एक महीना छूट जाए तो अगले महीने थोड़ा ज़्यादा बचाकर पूरा करें।"
+    :"For "+name+": "+rs(c.goalAmount)+" in "+c.goalMonths+" months means saving "+rs(monthly)+" every month. Keep that amount aside on salary day itself, before spending."+afford+" If you miss one month, save a little extra the next month to catch up.")};
+}
 function mitraReply(text){
   text=normalizeDigits(normalizeTranscript(text));
   var lang=detectLang(text),r=R[lang]||R.en,c=S.ctx,s=text.toLowerCase(),si=intentText(text);
@@ -2394,8 +2577,10 @@ function mitraReply(text){
     var bn=bareNumber(text);
     if(bn!==null)f.unassigned=[bn];
   }
-  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|ಮೋಸ|ಧೋಖಾ|धोखा|ठग/.test(s)||/\b(mosa|thagalu)\b/.test(si)){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.scam};}
-  if((/scheme|yojana|ಯೋಜನೆ|ಯೋಜನೆಗಳು|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)||/\b(yojane|sarkari yojane)\b/.test(si))&&!f.captured.length){c.awaiting=null;c.pendingAmount=null;return{lang:lang,text:r.schemes};}
+  var sig=convSignals(text,si);
+  c.turn=(c.turn||0)+1;
+  if(/otp|pin|password|scam|fraud|ವಂಚನೆ|ಮೋಸ|ಧೋಖಾ|धोखा|ठग/.test(s)||/\b(mosa|thagalu)\b/.test(si)){c.awaiting=null;c.pendingAmount=null;c.intent="scam";return{lang:lang,text:r.scam};}
+  if((/scheme|yojana|ಯೋಜನೆ|ಯೋಜನೆಗಳು|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)||/\b(yojane|sarkari yojane)\b/.test(si))&&!f.captured.length){c.awaiting=null;c.pendingAmount=null;c.intent="scheme";return{lang:lang,text:r.schemes};}
   /* ---- Natural conversation: greeting, wellbeing, help, thanks,
      health worries — Kannada script, romanised Kannada and Kanglish
      (Kannada-English mixed), understood by meaning, answered in
@@ -2414,7 +2599,7 @@ function mitraReply(text){
   var healthQ=/(ಜ್ವರ|ಆರೋಗ್ಯ|ಹುಷಾರಿಲ್ಲ|ನೋವು|ಕಾಯಿಲೆ|ಆಸ್ಪತ್ರೆ|ಔಷಧಿ|बुखार|तबीयत|बीमार|दर्द)/.test(s)||
     /\b(fever|jwara|jvara|aarogya|arogya|husharilla|hushaarilla|novu|sick|unwell)\b/.test(si);
   if(healthQ&&noFigures){
-    c.awaiting="healthCare";c.pendingAmount=null;
+    c.awaiting="healthCare";c.pendingAmount=null;c.intent="health";
     var wantsInfo=/(ಮಾಹಿತಿ|mahiti|information|info|जानकारी)/.test(si)&&
       !/(ಜ್ವರ|ಹುಷಾರಿಲ್ಲ|ನೋವು|बुखार|बीमार)/.test(s)&&!/\b(fever|jwara|husharilla|sick)\b/.test(si);
     if(lang==="kn")return{lang:lang,text:wantsInfo
@@ -2425,24 +2610,25 @@ function mitraReply(text){
     return{lang:lang,text:
       "I am sorry you are unwell — please rest and drink plenty of water first. I cannot say what illness this is; if the fever is high, does not come down, or breathing feels difficult, please go to the nearest government hospital or doctor straight away. Do not worry about money first: treatment at a government hospital costs much less. Afterwards we can plan a small emergency fund for times like this, and you can also check the insurance schemes in the Govt Schemes module. Will you rest a little now?"};
   }
-  if(noFigures&&/(ಹೇಗಿದ್ದೀರಿ|ಹೇಗಿದ್ದೀರಾ|ಹೇಗಿದ್ದೀಯಾ|ಹೇಗಿದೆ)/.test(s)||
-     noFigures&&/\b(hegiddiri|hegiddira|hegiddiya|how are you)\b/.test(si)){
-    c.awaiting=null;
+  var financeSig=sig.existingEmi||sig.manage||sig.newLoan||sig.goal;
+  if(!financeSig&&(noFigures&&/(ಹೇಗಿದ್ದೀರಿ|ಹೇಗಿದ್ದೀರಾ|ಹೇಗಿದ್ದೀಯಾ|ಹೇಗಿದೆ)/.test(s)||
+     noFigures&&/\b(hegiddiri|hegiddira|hegiddiya|how are you)\b/.test(si))){
+    c.awaiting=null;c.intent="greeting";
     return{lang:lang,text:lang==="kn"
       ?"ನಮಸ್ಕಾರ! ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಧನ್ಯವಾದ. ನೀವು ಹೇಗಿದ್ದೀರಾ? ಹಣದ ವಿಷಯದಲ್ಲಿ ಏನಾದ್ರೂ ಸಹಾಯ ಬೇಕಾ — ಉಳಿತಾಯ, ಬಜೆಟ್, ಸಾಲದ ಕಂತು, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಇಲ್ಲಾಂದ್ರೆ ಮೋಸ ಸೇಫ್ಟಿ?"
       :lang==="hi"
       ?"नमस्ते! मैं ठीक हूँ, धन्यवाद। आप कैसे हैं? पैसे के बारे में कोई मदद चाहिए — बचत, बजट, ऋण की किस्त, सरकारी योजना या धोखाधड़ी सुरक्षा?"
       :"Hello! I am doing well, thank you. How are you? Would you like help with money — savings, budget, a loan instalment, government schemes, or scam safety?"};
   }
-  if(noFigures&&/(ನಮಸ್ಕಾರ|ಹಲೋ|नमस्ते|नमस्कार)/.test(s)||
-     noFigures&&/\b(namaskara|namaste|hello|hi|hey)\b/.test(si)){
-    c.awaiting=null;return{lang:lang,text:r.hello};
+  if(!financeSig&&(noFigures&&/(ನಮಸ್ಕಾರ|ಹಲೋ|नमस्ते|नमस्कार)/.test(s)||
+     noFigures&&/\b(namaskara|namaste|hello|hi|hey)\b/.test(si))){
+    c.awaiting=null;c.intent="greeting";return{lang:lang,text:r.hello};
   }
   if(noFigures&&(/(ಸಹಾಯ|मदद)/.test(s)||/\b(sahaya|madad|help)\b/.test(si)||/what can you/.test(si))){
     c.awaiting=null;return{lang:lang,text:r.help};
   }
-  if(noFigures&&(/(ಧನ್ಯವಾದ|शुक्रिया|धन्यवाद)/.test(s)||/\b(dhanyavada|dhanyavaad|shukriya|thanks|thank you)\b/.test(si))){
-    c.awaiting=null;
+  if(!financeSig&&noFigures&&(/(ಧನ್ಯವಾದ|शुक्रिया|धन्यवाद)/.test(s)||/\b(dhanyavada|dhanyavaad|shukriya|thanks|thank you)\b/.test(si))){
+    c.awaiting=null;c.intent="thanks";
     return{lang:lang,text:lang==="kn"
       ?"ಪರವಾಗಿಲ್ಲ, ಸಂತೋಷ ಆಯ್ತು! ಇನ್ನೇನಾದ್ರೂ ಬೇಕಿದ್ರೆ ಹೇಳಿ — ಉಳಿತಾಯ ಪ್ಲಾನ್, ಸಾಲದ ಕಂತು ಲೆಕ್ಕ, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಯಾವುದಾದ್ರೂ ಕೇಳಿ."
       :lang==="hi"
@@ -2456,6 +2642,64 @@ function mitraReply(text){
       :lang==="hi"
       ?"ठीक है, फिर मिलेंगे! अपना ध्यान रखिए। पैसे के बारे में कुछ चाहिए तो फिर आइए।"
       :"Goodbye, take care! Come back any time you need help with money."};
+  }
+  /* ---- Intent layer: existing EMI / manage / savings goal ----
+     Runs before the new-loan flow, so "already have EMI" can never
+     be mistaken for a loan enquiry. Explicit new topics switch
+     intent with an acknowledgement; otherwise a pending question's
+     answer fills its slot. Given numbers are kept in c.* and are
+     never asked again. */
+  var pendingManage=["manageIncome","existingEmi","essentials"].indexOf(c.awaiting)>=0;
+  var pendingGoal=["goalAmount","goalMonths"].indexOf(c.awaiting)>=0;
+  var wantsNewLoanPhrase=/\bnew loan\b|ಹೊಸ ಸಾಲ|नया ऋण/.test(si)||/\bnew loan\b/.test(s);
+  var convIntent=null;
+  if(sig.goal&&!sig.existingEmi)convIntent="goal";
+  else if(sig.existingEmi&&!wantsNewLoanPhrase)convIntent="manageExisting";
+  else if(sig.manage)convIntent=(c.existingEmi||pendingManage&&c.intent==="manageExisting")?"manageExisting":"manage";
+  else if(pendingGoal)convIntent="goal";
+  else if(pendingManage)convIntent=c.intent==="manage"?"manage":"manageExisting";
+  else if(c.intent==="manageExisting"&&(f.income!==null||f.loanAmount!==null||f.expenses!==null))convIntent="manageExisting";
+  else if(c.intent==="goal"&&(f.saveTarget!==null||f.unassigned.length||f.months))convIntent="goal";
+  if(convIntent){
+    var prevIntent=c.intent;
+    var prefix=switchAck(lang,prevIntent,convIntent);
+    /* Capture every labelled figure in this message into slots. */
+    if(f.income!==null)c.income=f.income;
+    if(f.expenses!==null){c.expenses=f.expenses;c.essentials=f.expenses;}
+    if(convIntent==="manageExisting"||convIntent==="manage"){
+      var emiAmt=null;
+      if(sig.existingEmi||c.awaiting==="existingEmi"||convIntent==="manageExisting"){
+        emiAmt=f.loanAmount!==null?f.loanAmount:((sig.existingEmi||c.awaiting==="existingEmi")&&f.unassigned.length?f.unassigned[0]:null);
+      }
+      if(emiAmt)c.existingEmi=emiAmt;
+      /* Bare-number answer fills exactly the slot that was asked. */
+      if(f.unassigned.length&&!f.captured.length){
+        if(c.awaiting==="manageIncome")c.income=f.unassigned[0];
+        else if(c.awaiting==="existingEmi"&&!emiAmt)c.existingEmi=f.unassigned[0];
+        else if(c.awaiting==="essentials"){c.essentials=f.unassigned[0];c.expenses=f.unassigned[0];}
+      }
+      if(c.existingEmi)convIntent="manageExisting";
+      c.intent=convIntent;
+      return manageReply(lang,c,prefix,convIntent);
+    }
+    /* Savings goal slots. */
+    var gn=goalNameFrom(text,si,lang);
+    if(gn)c.goalName=gn;
+    if(f.months&&c.awaiting!=="goalAmount")c.goalMonths=f.months;
+    var goalAmt=null;
+    if(c.awaiting==="goalAmount")goalAmt=f.saveTarget!==null?f.saveTarget:(f.unassigned.length?f.unassigned[0]:(f.loanAmount!==null?f.loanAmount:null));
+    else if(sig.goal)goalAmt=f.saveTarget!==null&&!/per month|every month|monthly|ತಿಂಗಳಿಗೆ|हर महीने/.test(s)?f.saveTarget:(f.unassigned.length?f.unassigned[0]:null);
+    if(goalAmt)c.goalAmount=goalAmt;
+    if(c.awaiting==="goalMonths"&&!f.months&&f.unassigned.length&&f.unassigned[0]<=120)c.goalMonths=f.unassigned[0];
+    if(f.saveTarget!==null&&/per month|every month|monthly|ತಿಂಗಳಿಗೆ|हर महीने/.test(s))c.saveTarget=f.saveTarget;
+    c.intent="goal";
+    return goalReply(lang,c,prefix);
+  }
+  if(sig.newLoan||wantsNewLoanPhrase){
+    /* Explicit new-loan topic: fall through to the loan flow below,
+       carrying a switch acknowledgement if the topic changed. */
+    if(c.intent&&c.intent!=="newLoan")c._ack=switchAck(lang,c.intent,"newLoan");
+    c.intent="newLoan";
   }
   /* Answer to "Is ₹X your income, spending, savings or a loan?" —
      the spoken reply may be just "income" / "ಉಳಿತಾಯ" / "बचत". */
@@ -2511,6 +2755,8 @@ function mitraReply(text){
     if(extras.freq||extras.weakFreq)c.loanFreq=extras.freq||extras.weakFreq;
     if(extras.method)c.loanMethod=extras.method;
     var parts=[];
+    if(c._ack){parts.push(c._ack.trim());c._ack=null;}
+    c.intent="newLoan";
     var ack=loanExtraAck(lang,extras);
     if(c.income&&c.expenses)parts.push(r.plan(c.income,c.expenses,c.saveTarget||0));
     if(!c.loanAmount){c.awaiting="loanAmount";parts.push(ack+r.askLoanAmount);}
@@ -2573,8 +2819,21 @@ function mitraReply(text){
   if(/^(hi|hello|namaste|namaskara|ನಮಸ್ಕಾರ|नमस्ते|ಹಲೋ)/.test(s)){c.awaiting=null;return{lang:lang,text:r.hello};}
   if(/help|sahaya|ಸಹಾಯ|मदद|what can you/.test(s)){c.awaiting=null;return{lang:lang,text:r.help};}
   if(/scheme|yojana|yojane|ಯೋಜನೆ|योजना|government|ಸರ್ಕಾರಿ|सरकारी/.test(s)){c.awaiting=null;return{lang:lang,text:r.schemes};}
-  c.awaiting=null;
-  return{lang:lang,text:r.fallback};
+  /* Unclear input: one clarifying question that references what the
+     user actually said, with tappable examples — never a repeat of
+     the previous output. */
+  c.awaiting="clarify";
+  var heard=text.length>60?text.slice(0,60)+"…":text;
+  var clarifyChips=lang==="kn"
+    ?["ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","ಫೋನ್‌ಗಾಗಿ ಉಳಿಸಬೇಕು","ನನಗೆ ಹೊಸ ಸಾಲ ಬೇಕು","ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆ ಸಿಗುತ್ತೆ?"]
+    :lang==="hi"
+    ?["मेरी पहले से EMI है, पैसे कैसे संभालूँ?","फोन के लिए बचत करनी है","मुझे नया ऋण चाहिए","कौन सी सरकारी योजना मिलेगी?"]
+    :["How do I manage money? I already have an EMI","I want to save for a phone","I want a new loan","Which government schemes can help my family?"];
+  return{lang:lang,chips:clarifyChips,text:lang==="kn"
+    ?"ಕ್ಷಮಿಸಿ, “"+heard+"” ಅಂತ ನೀವು ಹೇಳಿದ್ದು ನನಗೆ ಸರಿಯಾಗಿ ಅರ್ಥ ಆಗಲಿಲ್ಲ. ನಿಮಗೆ ಯಾವುದು ಬೇಕು? ಈಗಿರುವ ಕಂತು ಇಟ್ಟುಕೊಂಡು ಹಣ ನಿರ್ವಹಿಸೋದಾ, ಫೋನ್‌ಗಾಗಿ ಉಳಿಸೋದಾ, ಹೊಸ ಸಾಲನಾ, ಇಲ್ಲಾಂದ್ರೆ ಸರ್ಕಾರಿ ಯೋಜನೆನಾ? ಕೆಳಗಿನ ಉದಾಹರಣೆ ಒತ್ತಬಹುದು, ಇಲ್ಲಾಂದ್ರೆ ಮಾತಲ್ಲೇ ಹೇಳಿ."
+    :lang==="hi"
+    ?"माफ़ कीजिए, “"+heard+"” मुझे ठीक से समझ नहीं आया। आपको क्या चाहिए — मौजूदा किस्त के साथ पैसे संभालना, फोन के लिए बचत, नया ऋण, या सरकारी योजना? नीचे का उदाहरण दबा सकते हैं, या बोलकर बताइए।"
+    :"Sorry, I did not fully understand “"+heard+"”. Which do you need — managing money with an EMI you already have, saving for a phone, a new loan, or government schemes? Tap an example below, or just tell me in your own words."};
 }
 function askMitra(text,byVoice){
   text=normalizeTranscript(text);if(!text)return;
@@ -2588,7 +2847,7 @@ function askMitra(text,byVoice){
   S.chat.push({role:"user",text:text});
   setVoiceState("processing");
   var reply=mitraReply(text);
-  S.chat.push({role:"mitra",text:reply.text,lang:reply.lang});
+  S.chat.push({role:"mitra",text:reply.text,lang:reply.lang,chips:reply.chips||null});
   if(S.chat.length>60)S.chat=S.chat.slice(-60);
   save();renderChat();
   var tr=$("transcript");if(tr)tr.textContent="🎧 "+text;
@@ -2620,8 +2879,10 @@ function renderChat(){
   var el=$("chat");if(!el)return;
   el.innerHTML=S.chat.map(function(m){
     return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?loc("You","ನೀವು","आप"):loc("Mitra","ಮಿತ್ರ","मित्र"))+'</span>'+esc(m.text)+
-      (m.role==="mitra"?'<br>'+listenBtn(m.text,m.lang||textLang(m.text)):"")+'</div>';
+      (m.role==="mitra"?'<br>'+listenBtn(m.text,m.lang||textLang(m.text)):"")+
+      (m.chips&&m.chips.length?'<div class="row" style="margin-top:10px">'+m.chips.map(function(ch){return '<button type="button" class="chip" data-ask="'+esc(ch)+'">'+esc(ch)+'</button>';}).join("")+'</div>':"")+'</div>';
   }).join("")||'<p class="mut">'+loc("No conversation yet. Tap the microphone or type below.","ಇನ್ನೂ ಮಾತುಕತೆ ಶುರು ಆಗಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ.","अभी बातचीत शुरू नहीं हुई। माइक दबाकर बोलें या नीचे लिखें।")+'</p>';
+  el.querySelectorAll("[data-ask]").forEach(function(b){b.onclick=function(){askMitra(b.dataset.ask,false);};});
   el.scrollTop=el.scrollHeight;
 }
 
@@ -2689,7 +2950,7 @@ function viewHome(){
   '<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
-  var sugg=["My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
+  var sugg=["How do I manage money? I already have an EMI","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","I want to save for a phone","My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
   var waiting=!!(S.ctx&&S.ctx.awaiting);
   return '<div class="card"><h2>🎙️ '+esc(t("mitra"))+'</h2>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
