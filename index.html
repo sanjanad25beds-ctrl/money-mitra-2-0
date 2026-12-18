@@ -222,6 +222,60 @@ body.onlogin .sidebar,body.onlogin .bottomnav,body.onlogin #drawerBtn,body.onlog
 @media(max-width:560px){.brandtext h1{font-size:23px}.logomark{width:46px;height:46px;font-size:24px}#pageHead h2{font-size:24px}.headbtns{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.sidebar,.drawerScrim{transition:none}}
 @media print{.sidebar,.bottomnav,#globalStop,#ttsPlayer,.langrow,.voicerow,.ttssettings,#drawerBtn,#profileBtn{display:none!important}.content .wrap{padding-bottom:0}}
+
+/* ===== Prototype chat look (Sanjana's screenshot, 17 Dec) =====
+   Pale mint Mitra bubbles on the left, dark navy user bubbles on the
+   right, navy Listen pill inside each Mitra bubble, white rounded
+   input with green Send, white pill example questions each paired
+   with a circular speaker button. Presentation only — every feature,
+   handler and storage key above is untouched. */
+body{background:#f2f7f3}
+.card{border-radius:20px;border-color:#dce8de;box-shadow:0 2px 10px rgba(11,42,74,.05)}
+.stat{background:#e9f4ec}
+.modtile{border-radius:18px;border-color:#dce8de}
+.chat{gap:14px;margin:18px 0 6px;max-height:560px;padding:4px 2px 8px;scrollbar-width:thin;scrollbar-color:#b9c9be transparent}
+.chat::-webkit-scrollbar{width:8px}
+.chat::-webkit-scrollbar-thumb{background:#b9c9be;border-radius:999px}
+.bub{max-width:86%;padding:18px 20px;border-radius:18px;font-size:17px;line-height:1.55;overflow-wrap:break-word}
+.bub.mitra{align-self:flex-start;background:#e7f3ea;color:#1c2b33;border-bottom-left-radius:18px}
+.bub.user{align-self:flex-end;background:#0a2d4d;color:#fff;border-bottom-right-radius:18px;padding:14px 18px}
+.bub .who{font-size:13px;font-weight:800;opacity:1;margin-bottom:6px;letter-spacing:.01em}
+.bub.mitra .who{color:#51636e}
+.bub.user .who{color:#cfe0ee}
+.bubtext{display:block}
+.bub .listenbtn{min-height:50px;padding:12px 26px;margin-top:14px;border-radius:999px;background:#0a2d4d;color:#fff;font-size:16px;font-weight:800;gap:9px;box-shadow:none}
+.bub .listenbtn:hover{background:#103a66}
+.bub .guidedrow{margin-top:14px;gap:8px}
+.bub .chip{background:#fff;border:2px solid #c4dccb;color:var(--navy);border-radius:999px;min-height:46px;padding:10px 16px;font-weight:700}
+.bub .chip:hover{border-color:var(--green);background:#f4faf5}
+.lastreply{background:#e7f3ea;border-radius:18px;padding:18px 20px;color:#1c2b33;line-height:1.55}
+.lastreply b{color:#51636e;font-size:13px;font-weight:800;margin-bottom:6px}
+.transcript{background:#fff;border:2px solid #dce8de;border-radius:14px}
+.chatrow{gap:10px;align-items:stretch;margin-top:14px}
+.chatrow input{border:2px solid #cfddd2;border-style:solid;border-radius:14px;min-height:58px;padding:12px 16px;background:#fff}
+.chatrow input::placeholder{color:#7a8a90;opacity:1}
+.chatrow input:focus{border-color:var(--green);outline:3px solid rgba(18,161,80,.22);outline-offset:1px}
+.chatrow .fieldmic{min-height:58px;border-radius:14px}
+#chatSend{background:var(--green);color:#fff;border:0;border-radius:14px;min-height:58px;padding:12px 28px;font-size:17px;font-weight:800;justify-content:center}
+#chatSend:hover{background:#0b6b34}
+.tryhead{color:var(--navy);font-size:19px;font-weight:800;margin:24px 0 12px}
+.tryrow{gap:10px 14px}
+.tryrow .chipwrap{gap:8px}
+.tryrow .chip{background:#fff;border:2px solid #d7e3da;border-radius:999px;min-height:54px;padding:12px 20px;font-size:16px;font-weight:600;color:var(--ink)}
+.tryrow .chip:hover{border-color:var(--green);background:#f4faf5}
+.qlisten{background:#fff}
+.tryrow .qlisten{width:54px;height:54px;border:2px solid var(--navy);font-size:22px}
+.tryrow .qlisten:hover{background:#eef5ff}
+@media(max-width:560px){
+  .bub{max-width:92%;padding:16px}
+  .bub.user{padding:12px 16px}
+  .chat{max-height:520px}
+  .chatrow .fieldrow{flex:1 1 0;min-width:0}
+  .chatrow .fieldmic{min-width:64px;padding:8px 10px}
+  #chatSend{padding:12px 18px}
+  .tryrow .chip{padding:11px 16px}
+  .tryrow .qlisten{width:50px;height:50px}
+}
 </style>
 </head>
 <body>
@@ -3250,9 +3304,9 @@ function askMitra(text,byVoice){
 function renderChat(){
   var el=$("chat");if(!el)return;
   el.innerHTML=S.chat.map(function(m){
-    return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?loc("You","ನೀವು","आप"):loc("Mitra","ಮಿತ್ರ","मित्र"))+'</span>'+esc(m.text)+
-      (m.role==="mitra"?'<br>'+listenBtn(m.text,m.lang||textLang(m.text)):"")+
-      (m.chips&&m.chips.length?'<div class="row" style="margin-top:10px">'+m.chips.map(function(ch){return '<button type="button" class="chip" data-ask="'+esc(ch)+'">'+esc(ch)+'</button>';}).join("")+'</div>':"")+'</div>';
+    return '<div class="bub '+m.role+'"><span class="who">'+(m.role==="user"?loc("You","ನೀವು","आप"):loc("Mitra","ಮಿತ್ರ","मित्र"))+'</span><span class="bubtext">'+esc(m.text)+'</span>'+
+      (m.role==="mitra"?listenBtn(m.text,m.lang||textLang(m.text)):"")+
+      (m.chips&&m.chips.length?'<div class="row guidedrow">'+m.chips.map(function(ch){return '<button type="button" class="chip" data-ask="'+esc(ch)+'">'+esc(ch)+'</button>';}).join("")+'</div>':"")+'</div>';
   }).join("")||'<p class="mut">'+loc("No conversation yet. Tap the microphone or type below.","ಇನ್ನೂ ಮಾತುಕತೆ ಶುರು ಆಗಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ.","अभी बातचीत शुरू नहीं हुई। माइक दबाकर बोलें या नीचे लिखें।")+'</p>';
   el.querySelectorAll("[data-ask]").forEach(function(b){b.onclick=function(){askMitra(b.dataset.ask,false);};});
   el.scrollTop=el.scrollHeight;
@@ -3477,7 +3531,7 @@ function viewHome(){
   '<div class="modgrid">'+tiles+'</div>';
 }
 function viewMitra(){
-  var sugg=["How do I manage money? I already have an EMI","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","I want to save for a phone","My monthly income is ₹15,000. How can I save?","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
+  var sugg=["My monthly income is ₹15,000. How can I save?","I need a loan of two lakh rupees.","How do I manage money? I already have an EMI","ನನಗೆ ಈಗಾಗಲೇ EMI ಇದೆ, ಹಣ ಹೇಗೆ ನಿರ್ವಹಿಸಲಿ?","I want to save for a phone","Loan one lakh at 12 percent for 36 months, processing fee 2000, moratorium 3 months, prepay 20000 after 12 months.","What is a moratorium?","Which government schemes can help my family?","Someone called asking for my OTP. What should I do?","ಒಂದು ಲಕ್ಷ ಸಾಲ, ಬಡ್ಡಿ 12 ಶೇಕಡಾ, 36 ತಿಂಗಳು, ಫೀಸು 2000, ಕಂತು ಶುರು ಮಾಡೋಕೆ 3 ತಿಂಗಳು ವಿರಾಮ, ವಾರಕ್ಕೊಂದು ಕಂತು.","एक लाख ऋण 12% 36 महीने, फीस 2000, मोरेटोरियम 3 महीने, साप्ताहिक भुगतान।"];
   var waiting=!!(S.ctx&&S.ctx.awaiting);
   return '<div class="card"><h2 class="modtitle">🎙️ '+esc(t("mitra"))+'</h2><p class="mut">'+loc("Tap the microphone and speak, or type below. Ask about saving, your existing EMI, a new loan, schemes or a suspicious message — Mitra answers your question, in your language.","ಮೈಕ್ ಒತ್ತಿ ಮಾತಾಡಿ, ಇಲ್ಲಾಂದ್ರೆ ಕೆಳಗೆ ಬರೆಯಿರಿ. ಉಳಿತಾಯ, ನಿಮ್ಮ ಕಂತು, ಹೊಸ ಸಾಲ, ಯೋಜನೆ, ಅನುಮಾನದ ಮೆಸೇಜ್ — ಯಾವುದಾದ್ರೂ ಕೇಳಿ. ಮಿತ್ರ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ, ಕನ್ನಡದಲ್ಲೇ ಉತ್ತರ ಕೊಡ್ತಾರೆ.","माइक दबाकर बोलें, या नीचे लिखें। बचत, आपकी किस्त, नया ऋण, योजनाएँ या संदिग्ध संदेश — कुछ भी पूछें। मित्र आपके सवाल का जवाब आपकी भाषा में देगा।")+'</p>'+micBlock()+
   '<div class="chat" id="chat"></div>'+
@@ -3486,9 +3540,9 @@ function viewMitra(){
   '<div class="answerhint"><b id="answerPrompt">'+esc(waiting?t("yourTurn"):t("answerByVoice"))+'</b>'+
   '<span id="answerHint">'+esc(t("tapAnswer"))+'</span></div>'+
   '<button type="button" id="answerStopBtn" style="display:none">⏹ '+esc(t("stopVoice"))+'</button></div>'+
-  '<div class="row chatrow"><input class="grow" type="text" id="chatInput" placeholder="'+esc(loc("Or type instead, only if you prefer — ಕನ್ನಡ / English / हिन्दी","ಬೇಕಿದ್ರೆ ಇಲ್ಲಿ ಬರೆಯಿರಿ — ಕನ್ನಡ / English / हिन्दी","चाहें तो यहाँ लिखें — ಕನ್ನಡ / English / हिन्दी"))+'" aria-label="'+esc(loc("Type your question instead","ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ","अपना सवाल लिखें"))+'">'+
-  '<button class="btn ghost" id="chatSend">'+loc("Send","ಕಳಿಸಿ","भेजें")+'</button></div>'+
-  '<h3>'+loc("Try asking — tap 🔊 to hear, tap the question to ask Mitra","ಕೇಳಿ ನೋಡಿ — ಕೇಳಿಸ್ಕೊಳ್ಳೋಕೆ 🔊 ಒತ್ತಿ, ಮಿತ್ರಗೆ ಕೇಳೋಕೆ ಪ್ರಶ್ನೆ ಒತ್ತಿ","पूछकर देखें — सुनने के लिए 🔊 दबाएँ, मित्र से पूछने के लिए सवाल दबाएँ")+'</h3><div class="row">'+sugg.map(function(s){return '<span class="chipwrap"><button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>'+qListen(s,textLang(s))+'</span>';}).join("")+'</div>'+
+  '<div class="row chatrow"><input class="grow" type="text" id="chatInput" placeholder="'+esc(loc("Or type your question here — ಕನ್ನಡ / English / हिन्दी","ಇಲ್ಲಾಂದ್ರೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಇಲ್ಲಿ ಬರೆಯಿರಿ — ಕನ್ನಡ / English / हिन्दी","या अपना सवाल यहाँ लिखें — ಕನ್ನಡ / English / हिन्दी"))+'" aria-label="'+esc(loc("Type your question instead","ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ","अपना सवाल लिखें"))+'">'+
+  '<button type="button" class="btn" id="chatSend">'+loc("Send","ಕಳಿಸಿ","भेजें")+'</button></div>'+
+  '<h3 class="tryhead">'+loc("Try asking — tap 🔊 to hear, tap the question to ask Mitra","ಕೇಳಿ ನೋಡಿ — ಕೇಳಿಸ್ಕೊಳ್ಳೋಕೆ 🔊 ಒತ್ತಿ, ಮಿತ್ರಗೆ ಕೇಳೋಕೆ ಪ್ರಶ್ನೆ ಒತ್ತಿ","पूछकर देखें — सुनने के लिए 🔊 दबाएँ, मित्र से पूछने के लिए सवाल दबाएँ")+'</h3><div class="row tryrow">'+sugg.map(function(s){return '<span class="chipwrap"><button class="chip" data-ask="'+esc(s)+'">'+esc(s)+'</button>'+qListen(s,textLang(s))+'</span>';}).join("")+'</div>'+
   '<p class="mut small">'+loc("Mitra remembers figures during this conversation and calculates with tested formulas. Educational guidance only — never share OTP, PIN or password.","ಈ ಮಾತುಕತೆಯಲ್ಲಿ ನೀವು ಹೇಳಿದ ಅಂಕಿಗಳನ್ನು ಮಿತ್ರ ನೆನಪಿಟ್ಕೊಳ್ತಾರೆ, ಪರೀಕ್ಷಿಸಿದ ಫಾರ್ಮುಲಾದಿಂದ ಲೆಕ್ಕ ಮಾಡ್ತಾರೆ. ಇದು ಕಲಿಕೆಗೆ ಮಾತ್ರ — OTP, PIN, ಪಾಸ್‌ವರ್ಡ್ ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.","मित्र इस बातचीत के आँकड़े याद रखता है और जाँचे हुए फॉर्मूले से गणना करता है। केवल शैक्षिक मार्गदर्शन — OTP, PIN या पासवर्ड कभी साझा न करें।")+'</p></div>';
 }
 function viewSavings(){
